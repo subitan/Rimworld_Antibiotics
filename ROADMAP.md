@@ -105,6 +105,9 @@ Same niche, for the non-bacterial diseases. Built on the 0.3 mechanism.
 ## Later
 
 - Mechanites (fibrous, sensory): a separate, glitterworld-tier treatment.
+- Optional support for diseases added by popular mods. First survey which common mods add
+  diseases and how they progress; then cover them with patches that apply only when that mod is
+  loaded (`MayRequire` / `PatchOperationFindMod`). Not planned in detail yet.
 
 ## Ideas
 
