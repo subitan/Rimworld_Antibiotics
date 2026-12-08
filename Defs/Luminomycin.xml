@@ -9,7 +9,7 @@ Luminomycin is created purely through nano-robotics, at a Fabrication bench, thr
 
 Tetracycline is a broad-spectrum antibiotic, which has a stronger impact than Penicillin.</description>
         <graphicData>
-            <texPath>Things/Item/Drug/Tetracycline</texPath>
+            <texPath>Things/Item/Drug/Luminomycin</texPath>
             <graphicClass>Graphic_StackCount</graphicClass>
         </graphicData>
         <statBases>
