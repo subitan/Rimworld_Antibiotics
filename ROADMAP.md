@@ -99,6 +99,10 @@ The new drugs get new defNames. The current three stay in the mod, unchanged in 
 legacy items: existing stock keeps working, but nothing makes more of them, so they are used up
 and then gone.
 
+Keep all legacy handling as isolated as possible: legacy defs, patches and converters in their
+own files (for example `Defs/Legacy/` and a separate namespace in the assembly), with nothing in
+the new mechanism depending on them, so final removal is deleting those files.
+
 - **Keep** their ThingDefs and effect hediffs under the same defNames (`Penicillin`,
   `Tetracycline`, `Luminomycin`, `BasicAntibioticEffect`, `AdvancedAntibioticEffect`,
   `GlitterworldAntibioticEffect`). Saves load with no conversion, and colonists who are mid-dose
