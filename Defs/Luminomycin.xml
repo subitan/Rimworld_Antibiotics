@@ -3,11 +3,10 @@
     <ThingDef ParentName="AntibioticsBase">
         <defName>Luminomycin</defName>
         <label>luminomycin</label>
-        <description>A glitterworld drug which actively targets an infection, using nano-robotics to stimulate the body's immunity.
-        
-Luminomycin is created purely through nano-robotics, at a Fabrication bench, through advanced fabrication techniques.
+        <description>A glitterworld drug whose nanorobots stimulate the immune system. It greatly speeds up the body's immunity gain for four days, helping a sick person fight off disease.
 
-Tetracycline is a broad-spectrum antibiotic, which has a stronger impact than Penicillin.</description>
+It does not slow or cure the disease itself.</description>
+        <descriptionHyperlinks><HediffDef>GlitterworldAntibioticEffect</HediffDef></descriptionHyperlinks>
         <graphicData>
             <texPath>Things/Item/Drug/Luminomycin</texPath>
             <graphicClass>Graphic_StackCount</graphicClass>

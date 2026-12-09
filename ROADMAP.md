@@ -7,7 +7,7 @@ under "Ideas" is a candidate, not a commitment.
 
 - Workshop: 140 subscribers, 11 favourites, in 49 collections; no ratings yet. No bug reports or
   discussion threads.
-- Live release (Jul 2025) supports 1.4–1.6. Three drugs: Penicillin, Tetracycline and
+- Live release (0.1.2, Dec 2026) supports 1.4–1.7. Three drugs: Penicillin, Tetracycline and
   Luminomycin, each giving a short boost to `ImmunityGainSpeed` against *every* disease.
 - The stated direction (Workshop description and the author's Dec 2024 comment) is different:
   **slow the disease's progress so the colonist has more time to gain immunity**, and **limit
@@ -15,32 +15,32 @@ under "Ideas" is a candidate, not a commitment.
   release, because the preferred mechanic ran into problems.
 - Player feedback so far:
   - Confusion about what the drugs do: the descriptions say they "reduce the progress of
-    infection", but they actually raise immunity gain (Dec 2024 comment). Still unfixed.
+    infection", but they actually raise immunity gain (Dec 2024 comment). Fixed in 0.2.
   - Interest in using them against malaria (Apr 2026 comment), which raises the question of
     which diseases antibiotics should cover.
 
-## 0.1.2: RimWorld 1.6 and 1.7
+## 0.1.2: RimWorld 1.6 and 1.7 (released)
 
 - [x] Mark compatible with 1.6 and 1.7 (#1).
 - [x] Static validation in CI, and an in-game release gate (#2, `RELEASE.md`).
-- [ ] Spawn and use the three drugs in game on 1.7 (`RELEASE.md` step 4).
-- [ ] Commit or set aside the in-progress Penicillin art, then run the gate on a clean tree.
-- [ ] Release; add 1.7 to the Workshop tags.
+- [x] Spawn and use the three drugs in game on 1.7 (`RELEASE.md` step 4).
+- [x] Commit or set aside the in-progress Penicillin art, then run the gate on a clean tree.
+- [x] Release; add 1.7 to the Workshop tags.
 
 ## 0.2: Say what it does (data only)
 
 Make the mod honest and polished before changing how it works.
 
-- Rewrite the descriptions to match the current mechanic: `About.xml`, the three drugs, the
+- [x] Rewrite the descriptions to match the current mechanic: `About.xml`, the three drugs, the
   shared hediff description ("Reduces the progress of infection"), and the Workshop page.
-- Fix copy-paste and typo text: Luminomycin's description ends with Tetracycline's paragraph;
+- [x] Fix copy-paste and typo text: Luminomycin's description ends with Tetracycline's paragraph;
   Tetracycline's is missing a verb; the Workshop page spells "Lunimomycin".
-- Art: distinct textures for each drug (all three currently share placeholder art); remove the
+- [ ] Art: distinct textures for each drug (all three currently share placeholder art); remove the
   stray `Textures/Penicillin_a.png`.
-- Balance pass. Today Penicillin gives +5% immunity gain for 1 day, Tetracycline +25% for 1 day,
+- [ ] Balance pass. Today Penicillin gives +5% immunity gain for 1 day, Tetracycline +25% for 1 day,
   and Luminomycin +100% for 4 days. Compare with vanilla medicine and Penoxycyline on cost and
-  research; consider `listOrder`, `possessionCount`, `techLevel`, and `descriptionHyperlinks`
-  to the effect hediffs.
+  research; consider `listOrder`, `possessionCount`, and `techLevel`.
+  (`descriptionHyperlinks` to the effect hediffs: done.)
 
 ## 0.3: The intended mechanic (needs C#)
 
