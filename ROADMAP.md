@@ -49,7 +49,7 @@ Antibiotics slow the disease instead of boosting immunity, and only work on bact
 parasites. This was expected to need C#, but the 1.7 game data can do all of it, so the mod stays
 data only: no assembly, no Harmony.
 
-| Disease | How the game runs it | What an antibiotic does | How (all in `Patches/Diseases.xml`) |
+| Disease | How the game runs it | What an antibiotic does | How (in `Patches/`) |
 | --- | --- | --- | --- |
 | Wound infection, plague, animal plague | Races against immunity | Slows it | The game's `severityFactorsFromHediffs` |
 | Lung rot | Steady worsening, then goes away | Slows it | Same; its `SeverityPerDay` comp is swapped for an `Immunizable` one with the same rate and no immunity |
@@ -68,11 +68,11 @@ mechanites maybe later). Existing saves keep loading. DLC and other mods' conten
 
 **Still to do:**
 
-- [ ] Check that RimWorld 1.4, 1.5 and 1.6 have `severityFactorsFromHediffs`,
-  `HediffCompProperties_RemoveIfOtherHediff` and the rest. Without them the drugs would do nothing
-  on those versions. If one doesn't, either keep the old drugs there (a version folder and
-  `LoadFolders.xml`) or drop that version.
-- [ ] Load a save made with 0.2 that has the old drugs, a dose in progress, and bills for them.
+- [x] Check that RimWorld 1.4, 1.5 and 1.6 have the game features this uses. They do, going by their
+  reference assemblies, except that 1.4 spells one setting differently, so it has its own
+  `1.4/Patches/Parasites.xml` (see `LoadFolders.xml`).
+- [x] Load a save made with 0.2 that has the old drugs, doses in progress, and bills for them.
+- [ ] Run it on an older version of the game, if one is to hand. Only 1.7 has been run.
 
 **Known side effects:**
 

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+    <!-- For RimWorld 1.4 only, replacing Patches/Parasites.xml: 1.4 spells one setting differently
+         (otherHediff, where later versions have hediffs). -->
+
+    <!-- Parasites don't get worse; they go away after enough tending. A dose of antibiotics may clear
+         them at once (each drug's chance is in its own file). -->
+    <Operation Class="PatchOperationConditional">
+        <xpath>Defs/HediffDef[defName="GutWorms"]/comps</xpath>
+        <match Class="PatchOperationAdd">
+            <xpath>Defs/HediffDef[defName="GutWorms"]/comps</xpath>
+            <value>
+                <li Class="HediffCompProperties_RemoveIfOtherHediff">
+                    <otherHediff>Antibiotics_ParasiteClearance</otherHediff>
+                    <message>{0}'s gut worms have been cleared out by antibiotics.</message>
+                    <messageType>PositiveEvent</messageType>
+                </li>
+            </value>
+        </match>
+    </Operation>
+
+    <Operation Class="PatchOperationConditional">
+        <xpath>Defs/HediffDef[defName="MuscleParasites"]/comps</xpath>
+        <match Class="PatchOperationAdd">
+            <xpath>Defs/HediffDef[defName="MuscleParasites"]/comps</xpath>
+            <value>
+                <li Class="HediffCompProperties_RemoveIfOtherHediff">
+                    <otherHediff>Antibiotics_ParasiteClearance</otherHediff>
+                    <message>{0}'s muscle parasites have been cleared out by antibiotics.</message>
+                    <messageType>PositiveEvent</messageType>
+                </li>
+            </value>
+        </match>
+    </Operation>
+</Patch>

@@ -17,7 +17,7 @@
         <isBad>false</isBad>
     </HediffDef>
 
-    <!-- A dose that clears parasites gives this, hidden and for a moment. Patches/Diseases.xml makes
+    <!-- A dose that clears parasites gives this, hidden and for a moment. Patches/Parasites.xml makes
          the parasites go away when it's there. -->
     <HediffDef>
         <defName>Antibiotics_ParasiteClearance</defName>
