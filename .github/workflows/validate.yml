@@ -17,5 +17,21 @@ jobs:
         with:
           python-version: "3.12"
       # The game's own Defs aren't available in CI, so cross-mod def references are only
-      # checked locally by scripts/release-check.ps1 (validate_mod.py --game-data).
+      # checked locally by `scripts/release.py check` (validate_mod.py --game-data).
       - run: python scripts/validate_mod.py
+
+  # The release tooling has to work wherever the mod is developed: Windows (junctions) and
+  # macOS (symlinks). These tests need no game.
+  release-tooling:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/test_release.py
+      - run: python scripts/validate_mod.py --mod-root dist
