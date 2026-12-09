@@ -27,11 +27,14 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, macos-latest, ubuntu-latest]
+        # 3.9 is what macOS ships, and the oldest the tooling supports.
+        python: ["3.9", "3.12"]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python }}
       - run: python scripts/test_release.py
+      - run: python scripts/release.py build
       - run: python scripts/validate_mod.py --mod-root dist

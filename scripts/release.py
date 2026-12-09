@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build, link and release-check this RimWorld mod. Works on Windows and macOS; needs only
-Python 3.8+ and git.
+Python 3.9+ (the version macOS ships) and git.
 
 The game sees this mod through one link in its Mods folder, Mods/Antibiotics: a junction on
 Windows, a symlink on macOS. It points at one of two places:
@@ -129,7 +129,7 @@ def dirty_shipped_paths():
         if not e:
             continue
         code, path = e[:2], e[3:]
-        if code[0] in "RC":  # renames and copies carry the old path as the next entry
+        if "R" in code or "C" in code:  # renames and copies carry the old path as the next entry
             i += 1
         if is_shipped(path, extra):
             dirty.append(f"{code} {path}")
@@ -139,10 +139,13 @@ def dirty_shipped_paths():
 # --- build ----------------------------------------------------------------------------------
 
 def _rmtree(path):
-    def onerror(func, p, _exc):
+    def retry_writable(func, p, _exc):  # read-only files (e.g. from git on Windows)
         os.chmod(p, stat.S_IWRITE)
         func(p)
-    shutil.rmtree(path, onerror=onerror)
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(path, onexc=retry_writable)
+    else:
+        shutil.rmtree(path, onerror=retry_writable)
 
 
 def build(from_worktree=False):
@@ -153,6 +156,8 @@ def build(from_worktree=False):
     files = shipped_paths(None if from_worktree else "HEAD")
     if "About/About.xml" not in files:
         raise Fail("About/About.xml is not in the build")
+    if BUILD_INFO.exists():  # so a build that fails partway is never described as a good one
+        BUILD_INFO.unlink()
     if DIST.exists():
         _rmtree(DIST)
     DIST.mkdir()
@@ -170,6 +175,9 @@ def build(from_worktree=False):
             tmp.seek(0)
             with tarfile.open(fileobj=tmp) as tar:
                 members = [m for m in tar.getmembers() if m.isfile() and m.name in wanted]
+                if len(members) != len(wanted):
+                    missing = sorted(wanted - {m.name for m in members})
+                    raise Fail("these shipped paths are not regular files (symlinks?): " + ", ".join(missing))
                 if hasattr(tarfile, "data_filter"):
                     tar.extractall(DIST, members=members, filter="data")
                 else:
@@ -223,11 +231,19 @@ def remove_link(p):
 
 
 def make_link(target, p):
-    if IS_WINDOWS:
-        import _winapi  # junctions need no admin rights or developer mode, unlike symlinks
-        _winapi.CreateJunction(str(target), str(p))
-    else:
-        os.symlink(str(target), str(p), target_is_directory=True)
+    try:
+        if IS_WINDOWS:
+            import _winapi  # junctions need no admin rights or developer mode, unlike symlinks
+            _winapi.CreateJunction(str(target), str(p))
+        else:
+            os.symlink(str(target), str(p), target_is_directory=True)
+    except OSError as e:
+        raise Fail(f"could not link {p} -> {target}: {e}")
+
+
+def require_mods_dir(mods_dir):
+    if not Path(mods_dir).is_dir():
+        raise Fail(f"Mods folder {mods_dir} not found; pass --mods-dir")
 
 
 def package_id(mod_dir):
@@ -268,6 +284,7 @@ def link_mode(target):
 
 
 def set_link(mods_dir, mode):
+    require_mods_dir(mods_dir)
     link = Path(mods_dir) / LINK_NAME
     target = REPO if mode == "dev" else DIST
     if mode == "release" and not (DIST / "About" / "About.xml").is_file():
@@ -288,6 +305,7 @@ def set_link(mods_dir, mode):
 
 
 def link_status(mods_dir):
+    require_mods_dir(mods_dir)
     link = Path(mods_dir) / LINK_NAME
     if not os.path.lexists(link):
         print(f"  {link} does not exist")
@@ -375,6 +393,8 @@ def locate_game(arg):
     found = steam_roots()
     if not found:
         raise Fail("RimWorld not found in any Steam library. Pass --game-dir or set RIMWORLD_DIR.")
+    if len(found) > 1:
+        print(f"  RimWorld found in {len(found)} places; using {found[0]} (pass --game-dir to choose)")
     return Game(found[0])
 
 
@@ -572,19 +592,32 @@ def check(args):
             raise Fail("the XML-error marker never appeared, so dist/'s Defs may not be the ones the game loaded")
         print(f"  loading finished and the log settled after {time.time() - started:.0f} s")
     finally:
-        if marker.exists():
-            marker.unlink()
-        if proc and proc.poll() is None:
-            proc.kill()
+        # Each cleanup step is best effort, so that a failure in one (or a second Ctrl+C during
+        # the waits) still leaves ModsConfig.xml restored by the innermost finally.
+        try:
             try:
-                proc.wait(30)
-            except subprocess.TimeoutExpired:
-                pass
-        if game_running(game.exe):  # e.g. relaunched through Steam; nothing else was running at start
-            kill_game(game.exe)
-        shutil.copy2(backup, mods_config)
-        backup.unlink()
-        print("  ModsConfig.xml restored")
+                if proc and proc.poll() is None:
+                    proc.kill()
+                    proc.wait(30)
+                # The game may have relaunched itself through Steam. Nothing else was running at
+                # the start, so any RimWorld now is ours; give a relaunch a moment to show up.
+                for _ in range(5):
+                    if game_running(game.exe):
+                        kill_game(game.exe)
+                        time.sleep(2)
+                        break
+                    time.sleep(2)
+            except Exception as e:
+                print(f"  WARNING: could not stop the game: {e}")
+            try:
+                if marker.exists():
+                    marker.unlink()
+            except Exception as e:
+                print(f"  WARNING: could not remove {marker}: {e}. Delete it by hand.")
+        finally:
+            shutil.copy2(backup, mods_config)
+            backup.unlink()
+            print("  ModsConfig.xml restored")
 
     step("Scan log")
     out_dir = Path(tempfile.gettempdir()) / "rimworld-release-check"

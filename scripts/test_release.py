@@ -13,6 +13,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release  # noqa: E402
 
+# Build into a temporary folder, never the real dist/: the game may be using it (release mode).
+_TMP = Path(tempfile.mkdtemp(prefix="antibiotics-test-"))
+release.DIST = _TMP / "dist"
+release.BUILD_INFO = _TMP / "dist.build.json"
+
+
+def tearDownModule():
+    shutil.rmtree(_TMP, ignore_errors=True)
+
 
 class ShippedRules(unittest.TestCase):
     def test_rules(self):
@@ -76,6 +85,10 @@ class Link(unittest.TestCase):
         with self.assertRaises(release.Fail):
             release.set_link(self.mods, "dev")
         self.assertFalse(os.path.lexists(self.link))
+
+    def test_missing_mods_folder_fails_cleanly(self):
+        with self.assertRaises(release.Fail):
+            release.set_link(self.mods / "nope", "dev")
 
     def test_other_mods_are_fine(self):
         (self.mods / "SomeOtherMod" / "About").mkdir(parents=True)

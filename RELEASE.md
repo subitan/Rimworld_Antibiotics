@@ -1,8 +1,8 @@
 # Developing and releasing
 
-The tooling is `scripts/release.py`. It needs Python 3.8+ and git, and works on Windows and
-macOS. Run it as `py -3 scripts/release.py …` on Windows and `python3 scripts/release.py …` on
-macOS; the examples below use `release.py` for short.
+The tooling is `scripts/release.py`. It needs Python 3.9+ (macOS ships 3.9) and git, and works
+on Windows and macOS. Run it as `py -3 scripts/release.py …` on Windows and
+`python3 scripts/release.py …` on macOS; the examples below use `release.py` for short.
 
 ## How the game sees the mod
 
@@ -16,8 +16,9 @@ places:
 | release | `dist/`, built from a clean commit | the release gate, the spawn test and the Workshop upload |
 
 `dist/` holds only what ships (`About`, `Defs`, `Textures` and the other content folders, version
-folders, `LoadFolders.xml`, `LICENSE*`, `README.md`, `Version.txt`), so scripts, docs, CI and
-`.git` are never uploaded. It is git-ignored.
+folders, `LoadFolders.xml`, `LICENSE`, `LICENSE.md`, `README.md`, `Version.txt`), so scripts,
+docs, CI and `.git` are never uploaded. It is git-ignored. `release.py build` builds it from
+HEAD; `release.py build --worktree` builds your uncommitted working tree instead, for testing.
 
 Only one copy of the mod may be in the Mods folder: the game loads one copy of a packageId and
 logs an error for the rest. `release.py link` refuses to run while another copy is there. A
@@ -57,11 +58,12 @@ it claims in `About/About.xml`. Static checks and the tooling's own tests run in
    mod. A temporary marker def proves the game loaded `dist/` and shows when loading has
    finished. It fails on load errors, and restores your mod list afterwards. The log and a
    summary are kept in `rimworld-release-check` in your temp folder. The link stays in release
-   mode afterwards.
+   mode afterwards. (`--allow-dirty` builds the working tree instead, for a test run; such a run
+   never qualifies a release.)
 3. Both runs must print `PASS`. Repeat on each other game version in `supportedVersions` that you
-   can run (for example through Steam's beta branches); list any version you could not run in
-   the release notes. The gate reads the 1.7 log format; on older versions it stops with a clear
-   message.
+   can run (for example through Steam's beta branches). The gate reads the 1.7 log format and
+   stops with a clear message on older versions, so for those, load the game by hand in release
+   mode and check the debug log. List every version you could not test in the release notes.
 4. Spawn test, still in release mode, so it tests the bytes you will upload. Start the game with
    dev mode on, check that `release.py link status` shows release mode, then spawn Penicillin,
    Tetracycline and Luminomycin. Check that singles and stacks render and the info cards open,
