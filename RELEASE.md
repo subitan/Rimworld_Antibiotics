@@ -71,17 +71,49 @@ it claims in `About/About.xml`. Static checks and the tooling's own tests run in
    Health tab. The debug log must show no errors.
 5. Tag the commit (`git tag v<version>`), push the tag, and create the GitHub release with the
    game versions tested and the gate's summary lines.
-6. Upload, still in release mode:
-   1. In game with dev mode on, open **Mods**, open the menu on **Antibiotics** and choose
-      **Update on Steam Workshop**.
-   2. In the confirm dialog, untick **Build asset pack** (the gate tests the plain files, and
-      packs are 1.7 only), leave **Don't upload source textures** and **Tag as translation**
-      unticked, and confirm.
-   3. The upload sets the title, preview image and version tags (from `supportedVersions`). It
-      never changes the description, and its change note is auto-generated.
-7. On the Workshop page: update the description if it changed, replace the auto-generated change
-   note with real notes, and check the tags, preview and visibility.
+6. Close RimWorld and upload:
+
+   ```
+   release.py upload --dry-run
+   release.py upload
+   ```
+
+   This uploads `dist/` through the Steam client that is running and logged in on this machine,
+   with the same Steamworks calls the game's own **Update on Steam Workshop** makes: title,
+   preview, content and tags (`Mod` plus each version in `supportedVersions`). It needs no
+   password; it uses Steam's existing login. It refuses unless:
+   - `dist/` is a build of HEAD and the shipped files are committed;
+   - HEAD is tagged `v<version>` (from `Version.txt`);
+   - both gate runs passed for HEAD on the installed game version;
+   - the logged-in Steam account owns the Workshop item (`About/PublishedFileId.txt`).
+
+   `--dry-run` checks all of that and shows what would be uploaded. Without `--yes` it asks you
+   to confirm. The change note defaults to a link to the GitHub release; use `--change-note` or
+   `--change-note-file` for your own. `--description-file` replaces the Workshop description
+   (Steam BBCode); without it the description is left alone.
+
+   Fallback, if the script can't reach Steam: in game with dev mode on, open **Mods**, open the
+   menu on **Antibiotics** and choose **Update on Steam Workshop**. Untick **Build asset pack**
+   (the gate tests the plain files, and packs are 1.7 only), leave the other boxes unticked, and
+   confirm. That upload never changes the description and writes an auto-generated change note,
+   so fix both on the Workshop page.
+7. Check the Workshop page: tags, preview and visibility.
 8. Run `release.py link dev` to go back to everyday work.
+
+## Releasing from a distance
+
+Everything except the spawn test (step 4) runs from a terminal, so it works over SSH on the
+machine that has RimWorld and Steam: `check` starts and stops the game itself, and
+`upload --yes` needs no prompts. What has to be true on that machine:
+
+- Steam is running and logged in as the mod's owner, in the desktop session of the same user.
+- The gate opens the game's window, so someone must be logged in to the desktop (a locked
+  screen is fine).
+
+Neither has been tried over SSH yet. On Windows, SSH sessions run apart from the desktop
+session, so the game window and the Steam connection may not work from one; macOS is more
+likely to. If they don't, run the commands in a terminal inside a remote-desktop session
+instead.
 
 ## What the gate does not check
 

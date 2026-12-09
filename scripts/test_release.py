@@ -17,6 +17,7 @@ import release  # noqa: E402
 _TMP = Path(tempfile.mkdtemp(prefix="antibiotics-test-"))
 release.DIST = _TMP / "dist"
 release.BUILD_INFO = _TMP / "dist.build.json"
+release.CHECKS = _TMP / "dist.checks.json"
 
 
 def tearDownModule():
@@ -96,6 +97,32 @@ class Link(unittest.TestCase):
             "<ModMetaData><packageId>someone.other</packageId></ModMetaData>", encoding="utf-8")
         release.set_link(self.mods, "dev")
         self.assertTrue(release.is_link(self.link))
+
+
+class GateRecords(unittest.TestCase):
+    def test_passes_are_kept_per_commit(self):
+        release.record_pass("aaa", "1.7.1", False, "log1")
+        release.record_pass("aaa", "1.7.1", True, "log2")
+        self.assertEqual({p["expansions"] for p in release.load_passes()}, {False, True})
+        release.record_pass("bbb", "1.7.1", False, "log3")  # a new commit drops the old records
+        self.assertEqual([p["commit"] for p in release.load_passes()], ["bbb"])
+
+
+class Workshop(unittest.TestCase):
+    def test_struct_layout_matches_steam(self):
+        import ctypes
+        import steam_workshop as sw
+        self.assertEqual(ctypes.sizeof(sw._SubmitResult), 16)
+        self.assertEqual(sw._SubmitResult.file_id.offset, 8)
+
+    def test_missing_library_fails_cleanly(self):
+        import steam_workshop as sw
+        with self.assertRaises(sw.SteamError):
+            sw.find_library(_TMP)
+
+    def test_github_url(self):
+        url = release.github_url()
+        self.assertTrue(url is None or url.startswith("https://github.com/"))
 
 
 class Log(unittest.TestCase):
