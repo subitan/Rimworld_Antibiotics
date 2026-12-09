@@ -3,11 +3,10 @@
     <ThingDef ParentName="AntibioticsBase">
         <defName>Tetracycline</defName>
         <label>tetracycline</label>
-        <description>A drug which substantially the progress of an infection, allowing the body to catch up and develop an immunity.
-        
-Tetracycline is created from a modification of Penoxycyline, a drug which prevents infection.
+        <description>A broad-spectrum antibiotic drug, made by modifying penoxycyline. It speeds up the body's immunity gain for one day, helping a sick person fight off disease. It's much stronger than penicillin.
 
-Tetracycline is a broad-spectrum antibiotic, which has a stronger impact than Penicillin.</description>
+It does not slow or cure the disease itself.</description>
+        <descriptionHyperlinks><HediffDef>AdvancedAntibioticEffect</HediffDef></descriptionHyperlinks>
         <graphicData>
             <texPath>Things/Item/Drug/Tetracycline</texPath>
             <graphicClass>Graphic_StackCount</graphicClass>

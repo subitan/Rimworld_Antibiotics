@@ -3,11 +3,10 @@
     <ThingDef ParentName="AntibioticsBase">
         <defName>Penicillin</defName>
         <label>penicillin</label>
-        <description>A drug which reduces the progress of an infection, allowing the body to catch up and develop an immunity.
-        
-Penicillin is created from a form of mold known as a Penicillium, from which an essence is separated and purified.
+        <description>A simple antibiotic drug, refined from mold grown in a fermenting brew. It slightly speeds up the body's immunity gain for one day, helping a sick person fight off disease.
 
-Penicillin is a weak antibiotics, which mostly just reduces the pace of an infection, slowing its rate of progress. More powerful antibiotics can greatly reduce the infection level.</description>
+It does not slow or cure the disease itself.</description>
+        <descriptionHyperlinks><HediffDef>BasicAntibioticEffect</HediffDef></descriptionHyperlinks>
         <graphicData>
             <texPath>Things/Item/Drug/Penicillin</texPath>
             <graphicClass>Graphic_StackCount</graphicClass>
