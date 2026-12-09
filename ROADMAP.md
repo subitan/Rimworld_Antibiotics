@@ -43,88 +43,61 @@ Make the mod honest and polished before changing how it works.
   three next to Penoxycyline.
   (`descriptionHyperlinks` to the effect hediffs: done.)
 
-## 0.3: The intended mechanic (needs C#)
+## 0.3: The intended mechanic
 
-Neither of the two stated goals can be done in XML: the game has no stat for how fast a disease
-progresses, and `ImmunityGainSpeed` applies to every disease at once. This milestone adds the
-mod's first assembly.
+Antibiotics slow the disease instead of boosting immunity, and only work on bacterial diseases and
+parasites. This was expected to need C#, but the 1.7 game data can do all of it, so the mod stays
+data only: no assembly, no Harmony.
 
-**Decided:**
+| Disease | How the game runs it | What an antibiotic does | How (all in `Patches/Diseases.xml`) |
+| --- | --- | --- | --- |
+| Wound infection, plague, animal plague | Races against immunity | Slows it | The game's `severityFactorsFromHediffs` |
+| Lung rot | Steady worsening, then goes away | Slows it | Same; its `SeverityPerDay` comp is swapped for an `Immunizable` one with the same rate and no immunity |
+| Gut worms, muscle parasites | Go away after enough tending | May clear them | The dose gives a hidden hediff, and `RemoveIfOtherHediff` removes the parasites |
 
-- **No Harmony unless it becomes necessary.** Keep "no dependencies other than the base game".
-- **Scope: bacterial infections and parasites, not mechanites** (mechanites maybe later).
-  Malaria and viral diseases get their own drugs in 0.4.
-- **Saves:** existing saves must keep loading. The current drugs become legacy items that are
-  used up, not converted (see "Legacy drugs" below).
-- **DLC and other mods' content is optional and non-breaking.** Every disease targeted so far is
-  in Core (wound infection, plague, lung rot, gut worms, muscle parasites, malaria, sleeping
-  sickness, flu, and the animal variants `Animal_Plague` and `Animal_Flu`). Anything that touches
-  a DLC's or another mod's defs goes in patches that apply only when that content is loaded
-  (`MayRequire` / `PatchOperationFindMod`), so the mod loads cleanly with or without it.
+| Drug | Disease gets worse | Lasts | Chance per dose to clear parasites |
+| --- | --- | --- | --- |
+| Penicillin | 10% more slowly | 1 day | 20% |
+| Tetracycline | 20% more slowly | 1 day | 40% |
+| Luminomycin | 50% more slowly | 4 days | 100% |
 
-**How each target disease progresses** (from the 1.7 data). The game uses three mechanisms, so
-the drug needs a different effect for each:
+Untended, only Luminomycin beats a wound infection or plague; the others still need a doctor.
 
-| Disease | Mechanism in game | What the antibiotic should do |
-| --- | --- | --- |
-| Wound infection, plague (+ animal plague) | Immunity race (`HediffComp_Immunizable`) | Slow the severity gain until the pawn becomes immune |
-| Lung rot ("a bacterial disease" in its description) | Steady severity gain (`HediffComp_SeverityPerDay`), then goes away after a set time (`Disappears`) | Slow the severity gain |
-| Gut worms, muscle parasites | No progression; cleared by enough tending (`HediffComp_TendDuration`) | Help clear them: count toward tend quality, or clear faster |
+**Decided:** bacterial diseases and parasites only (malaria and viruses get their own drugs in 0.4,
+mechanites maybe later). Existing saves keep loading. DLC and other mods' content is optional.
 
-**Approach, without Harmony:** an XML patch swaps the targeted diseases' progression comp for a
-subclass in this mod, which overrides the rate (`SeverityChangePerDay`) when an antibiotic is
-active. Because the rate changes where the game computes it, the health tab, the immunity-race
-readout and the lethal-severity check all see the slowed rate. The list of targeted diseases
-lives in XML patches, so it can be tuned and extended for other mods' diseases.
+**Still to do:**
 
-- To verify first: that `HediffComp_Immunizable` and `HediffComp_SeverityPerDay` are subclassable
-  and that `SeverityChangePerDay` can be overridden in 1.6 and 1.7, and how the parasites'
-  accumulated tend quality can be reached.
-- Fallback, still without Harmony: a comp on the antibiotic's own hediff that subtracts back
-  part of each targeted disease's severity gain. It's less accurate: it acts after the game has
-  already applied the rise, the health tab shows the unslowed rate, and near the lethal
-  threshold the disease can kill before the correction runs.
-- Harmony would only be needed if the overrides aren't possible, or to coexist with another mod
-  that swaps the same comp on the same disease (Harmony patches stack; class swaps don't).
+- [ ] Check that RimWorld 1.4, 1.5 and 1.6 have `severityFactorsFromHediffs`,
+  `HediffCompProperties_RemoveIfOtherHediff` and the rest. Without them the drugs would do nothing
+  on those versions. If one doesn't, either keep the old drugs there (a version folder and
+  `LoadFolders.xml`) or drop that version.
+- [ ] Load a save made with 0.2 that has the old drugs, a dose in progress, and bills for them.
 
-Also in 0.3:
+**Known side effects:**
 
-- Rewrite the descriptions to match the new mechanic.
-- Legacy drugs (below).
-- Build pipeline: compile in CI, ship per-version `Assemblies` folders with a `LoadFolders.xml`
-  when 1.6 and 1.7 need different builds, and extend the release gate to cover it.
+- The game applies the same factor to recovery. While a dose lasts, a colonist who is already immune
+  also gets better more slowly (tending is not affected).
+- Different antibiotics taken together stack.
+- Resurrecting a colonist, and the game's other cures that look for diseases with immunity, now treat
+  lung rot as one.
 
 ### Legacy drugs
 
-The new drugs get new defNames. The current three stay in the mod, unchanged in behaviour, as
-legacy items: existing stock keeps working, but nothing makes more of them, so they are used up
-and then gone.
+The original three drugs stay as "(Legacy)" items in `Defs/Legacy/`: same defNames, same effects (as
+of 0.2), so saves load with no conversion and stock can be used up. Nothing new supplies them:
 
-Keep all legacy handling as isolated as possible: legacy defs, patches and converters in their
-own files (for example `Defs/Legacy/` and a separate namespace in the assembly), with nothing in
-the new mechanism depending on them, so final removal is deleting those files.
+- No recipes: they inherit from `DrugPillBase`, not `MakeableDrugPillBase`.
+- `tradeability` is `Sellable`: colonists can sell them, traders never stock them.
+- `techLevel` is `Archotech`: the game's random loot picks drugs up to a tech level.
 
-- **Keep** their ThingDefs and effect hediffs under the same defNames (`Penicillin`,
-  `Tetracycline`, `Luminomycin`, `BasicAntibioticEffect`, `AdvancedAntibioticEffect`,
-  `GlitterworldAntibioticEffect`). Saves load with no conversion, and colonists who are mid-dose
-  finish the dose.
-- **Relabel** them "Penicillin (Legacy)" and so on, and say in the description that they've been
-  replaced and what by.
-- **Stop new supply:**
-  - Remove their `recipeMaker`, so there are no recipes to craft them.
-  - Traders: they're in the `Drugs` thing category, which several Core and Royalty traders stock
-    by category, so traders probably sell them today. Set `tradeability` to `Sellable`: colonists
-    can still sell their stock, but traders never generate it.
-  - Check the other ways items appear and exclude the legacy drugs there too: quest rewards,
-    ancient caches and other loot, and pawn inventories.
-- **Saved bills:** a colony's existing bills to make the old drugs would point at removed
-  recipes. Map the old recipe defNames to the new drugs' recipes with a back-compatibility
-  converter (`BackCompatibilityConverter`, C#), so those bills switch to the new drug instead of
-  erroring.
-- **Research:** keep the research projects' defNames and point them at the new recipes, so
-  research already done in a save still counts.
-- **Final removal**, a few releases later: delete the legacy defs and add a converter that maps
-  any leftover legacy items to the new drugs, so the oldest saves still load.
+Saved bills: the new drugs' recipes use the names the game generated for the old ones
+(`Make_Penicillin`, `Make_PenicillinBulk` and so on), so old bills make the new drug. Research
+projects keep their defNames.
+
+Nothing outside `Defs/Legacy/` refers to these, so **final removal**, a few releases later, is
+deleting that folder. Doing it cleanly, by turning leftover items into the new drugs, would need a
+back-compatibility converter, which is C#. Without one, leftovers disappear with a load error.
 
 ## 0.4: Antibiotics+ (anti-malarials and antivirals)
 
