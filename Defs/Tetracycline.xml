@@ -3,7 +3,7 @@
     <ThingDef ParentName="AntibioticsBase">
         <defName>Tetracycline</defName>
         <label>tetracycline</label>
-        <description>A broad-spectrum antibiotic drug, made by modifying penoxycyline. It speeds up the body's immunity gain for one day, helping a sick person fight off disease. It's much stronger than penicillin.
+        <description>A broad-spectrum antibiotic drug, made by modifying penoxycyline. It speeds up the body's immunity gain for one day, helping a sick person fight off disease. It's stronger than penicillin.
 
 It does not slow or cure the disease itself.</description>
         <descriptionHyperlinks><HediffDef>AdvancedAntibioticEffect</HediffDef></descriptionHyperlinks>
@@ -38,7 +38,7 @@ It does not slow or cure the disease itself.</description>
         </ingestible>
         <comps>
 			<li Class="CompProperties_Drug">
-                <listOrder>40</listOrder>
+                <listOrder>1002</listOrder>
             </li>
 		</comps>
     </ThingDef>

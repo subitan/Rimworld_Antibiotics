@@ -13,7 +13,7 @@ It does not slow or cure the disease itself.</description>
         </graphicData>
         <statBases>
             <WorkToMake>1000</WorkToMake>
-            <MarketValue>50</MarketValue>
+            <MarketValue>120</MarketValue>
             <Mass>0.005</Mass>
             <Flammability>0.7</Flammability>
         </statBases>
@@ -38,7 +38,7 @@ It does not slow or cure the disease itself.</description>
         </ingestible>
         <comps>
 			<li Class="CompProperties_Drug">
-                <listOrder>40</listOrder>
+                <listOrder>1003</listOrder>
             </li>
 		</comps>
     </ThingDef>
