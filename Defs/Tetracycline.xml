@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
     <ThingDef ParentName="AntibioticsBase">
-        <defName>Tetracycline</defName>
+        <defName>Antibiotics_Tetracycline</defName>
         <label>tetracycline</label>
-        <description>A broad-spectrum antibiotic drug, made by modifying penoxycyline. It speeds up the body's immunity gain for one day, helping a sick person fight off disease. It's stronger than penicillin.
+        <description>A broad-spectrum antibiotic drug, made by modifying penoxycyline. It slows bacterial diseases for one day, giving a sick person more time to develop immunity. Each dose also has a 40% chance to clear out parasites.
 
-It does not slow or cure the disease itself.</description>
-        <descriptionHyperlinks><HediffDef>AdvancedAntibioticEffect</HediffDef></descriptionHyperlinks>
+It works on infections, plague, lung rot, gut worms and muscle parasites. It does nothing for malaria, sleeping sickness, flu or mechanites.</description>
+        <descriptionHyperlinks><HediffDef>Antibiotics_TetracyclineEffect</HediffDef></descriptionHyperlinks>
+        <techLevel>Industrial</techLevel>
         <graphicData>
             <texPath>Things/Item/Drug/Tetracycline</texPath>
             <graphicClass>Graphic_StackCount</graphicClass>
@@ -17,46 +18,119 @@ It does not slow or cure the disease itself.</description>
             <Mass>0.005</Mass>
             <Flammability>0.7</Flammability>
         </statBases>
-        <costList>
-            <Penoxycyline>1</Penoxycyline>
-            <Neutroamine>2</Neutroamine>
-        </costList>
-        <recipeMaker>
-            <researchPrerequisite>AdvancedAntibioticsProduction</researchPrerequisite>
-            <recipeUsers>
-                <li>DrugLab</li>
-            </recipeUsers>
-            <soundWorking>Recipe_Drug</soundWorking>
-        </recipeMaker>
         <ingestible>
             <outcomeDoers>
                 <li Class="IngestionOutcomeDoer_GiveHediff">
-                    <hediffDef>AdvancedAntibioticEffect</hediffDef>
+                    <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
                     <severity>1.0</severity>
+                </li>
+                <li Class="IngestionOutcomeDoer_GiveHediff">
+                    <hediffDef>Antibiotics_ParasiteClearance</hediffDef>
+                    <chance>0.4</chance>
                 </li>
             </outcomeDoers>
         </ingestible>
         <comps>
-			<li Class="CompProperties_Drug">
+            <li Class="CompProperties_Drug">
                 <listOrder>1002</listOrder>
             </li>
-		</comps>
+        </comps>
     </ThingDef>
+
+    <!-- What this does to each disease is set in Patches/Diseases.xml. -->
     <HediffDef ParentName="AntibioticsBaseHediff">
-        <defName>AdvancedAntibioticEffect</defName>
-        <label>broad-spectrum antibiotic effect</label>
+        <defName>Antibiotics_TetracyclineEffect</defName>
+        <label>tetracycline</label>
+        <description>Infections, plague and lung rot get worse 20% more slowly.</description>
         <comps>
             <li Class="HediffCompProperties_SeverityPerDay">
                 <showHoursToRecover>true</showHoursToRecover>
-                <severityPerDay>-1.00</severityPerDay>
+                <severityPerDay>-1</severityPerDay>
             </li>
         </comps>
-        <stages>
-            <li>
-                <statOffsets>
-                    <ImmunityGainSpeed>0.25</ImmunityGainSpeed>
-                </statOffsets>
-            </li>
-        </stages>
     </HediffDef>
+
+    <RecipeDef ParentName="AntibioticsRecipeBase">
+        <defName>Make_Tetracycline</defName>
+        <label>make tetracycline</label>
+        <description>Make tetracycline.</description>
+        <jobString>Making tetracycline.</jobString>
+        <descriptionHyperlinks><ThingDef>Antibiotics_Tetracycline</ThingDef></descriptionHyperlinks>
+        <workAmount>1000</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Penoxycyline</li>
+                    </thingDefs>
+                </filter>
+                <count>1</count>
+            </li>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Neutroamine</li>
+                    </thingDefs>
+                </filter>
+                <count>2</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>Penoxycyline</li>
+                <li>Neutroamine</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Antibiotics_Tetracycline>1</Antibiotics_Tetracycline>
+        </products>
+        <targetCountAdjustment>1</targetCountAdjustment>
+        <researchPrerequisite>AdvancedAntibioticsProduction</researchPrerequisite>
+        <recipeUsers>
+            <li>DrugLab</li>
+        </recipeUsers>
+        <displayPriority>2102</displayPriority>
+    </RecipeDef>
+
+    <RecipeDef ParentName="AntibioticsRecipeBase">
+        <defName>Make_TetracyclineBulk</defName>
+        <label>make tetracycline x4</label>
+        <description>Make tetracycline x4.</description>
+        <jobString>Making tetracycline x4.</jobString>
+        <descriptionHyperlinks><ThingDef>Antibiotics_Tetracycline</ThingDef></descriptionHyperlinks>
+        <workAmount>4000</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Penoxycyline</li>
+                    </thingDefs>
+                </filter>
+                <count>4</count>
+            </li>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Neutroamine</li>
+                    </thingDefs>
+                </filter>
+                <count>8</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>Penoxycyline</li>
+                <li>Neutroamine</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Antibiotics_Tetracycline>4</Antibiotics_Tetracycline>
+        </products>
+        <targetCountAdjustment>4</targetCountAdjustment>
+        <researchPrerequisite>AdvancedAntibioticsProduction</researchPrerequisite>
+        <recipeUsers>
+            <li>DrugLab</li>
+        </recipeUsers>
+        <displayPriority>2112</displayPriority>
+    </RecipeDef>
 </Defs>
