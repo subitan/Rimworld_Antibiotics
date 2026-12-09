@@ -86,7 +86,8 @@ it claims in `About/About.xml`. Static checks and the tooling's own tests run in
      both gate runs on the installed game version. Every file in `dist/` is compared with the
      build's checksums, so nothing added or edited since (for example through the link during
      the spawn test) can slip into the upload;
-   - HEAD is tagged `v<version>` (from `Version.txt`) and the tag is pushed to origin;
+   - the tag `v<version>` (from `Version.txt`) is pushed to origin and points at a commit that
+     ships exactly what HEAD ships (later commits that change only tooling or docs are fine);
    - the logged-in Steam account owns the Workshop item (`About/PublishedFileId.txt`). This is
      checked through Steam's public web API, and the upload refuses if that check can't be made.
 

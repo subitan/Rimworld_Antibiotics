@@ -755,16 +755,33 @@ def build_refusals(head, game_version):
     return refusals
 
 
+def shipped_blobs(rev):
+    """{path: blob id} of the shipped files at a commit."""
+    names = set(shipped_paths(rev))
+    out = {}
+    for line in git("ls-tree", "-r", rev).splitlines():
+        meta, path = line.split("	", 1)
+        if path in names:
+            out[path] = meta.split()[2]
+    return out
+
+
 def tag_refusals(head, tag):
+    """The release tag must exist, be pushed, and point at a commit that ships exactly what HEAD
+    ships. Later commits that change only tooling or docs don't matter."""
+    try:
+        tagged = git("rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}").strip()
+    except subprocess.CalledProcessError:
+        return [f"no tag {tag} (tag the release first)"]
     refusals = []
-    if tag not in git("tag", "--points-at", "HEAD").split():
-        return [f"HEAD is not tagged {tag} (tag the release first)"]
+    if tagged != head and shipped_blobs(tagged) != shipped_blobs(head):
+        refusals.append(f"the shipped files at HEAD differ from those at {tag} ({tagged[:7]})")
     try:
         out = git("ls-remote", "--tags", "origin", f"refs/tags/{tag}", f"refs/tags/{tag}^{{}}")
     except subprocess.CalledProcessError:
-        return [f"could not reach origin to check that {tag} is pushed"]
-    if head not in out.split():
-        refusals.append(f"tag {tag} is not pushed to origin at HEAD (git push origin {tag})")
+        return refusals + [f"could not reach origin to check that {tag} is pushed"]
+    if tagged not in out.split():
+        refusals.append(f"tag {tag} is not pushed to origin (git push origin {tag})")
     return refusals
 
 

@@ -159,6 +159,19 @@ class UploadRefusals(unittest.TestCase):
         self.assertTrue(any("not a build of HEAD" in r for r in release.build_refusals("0" * 40, "1.7.1")))
 
 
+class TagRule(unittest.TestCase):
+    def test_tooling_only_commits_after_the_tag_are_fine(self):
+        # v0.1.2 (9631b95) shipped the same files as the first tooling commit on top of it.
+        try:
+            release.git("cat-file", "-e", "9631b95^{commit}")
+        except Exception:
+            self.skipTest("history not available (shallow clone)")
+        a = release.shipped_blobs("9631b95")
+        self.assertIn("About/About.xml", a)
+        self.assertEqual(a, release.shipped_blobs("a772b85"))
+        self.assertNotEqual(a, release.shipped_blobs("559205d"))  # before 1.6/1.7 support
+
+
 class WorkshopTags(unittest.TestCase):
     def test_tags_like_the_game(self):
         self.assertEqual(release.workshop_tags(["1.4", "1.6.4000", "1.6", "1.7"]), ["Mod", "1.4", "1.6", "1.7"])
