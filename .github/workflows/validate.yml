@@ -1,0 +1,21 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The game's own Defs aren't available in CI, so cross-mod def references are only
+      # checked locally by scripts/release-check.ps1 (validate_mod.py --game-data).
+      - run: python scripts/validate_mod.py
