@@ -40,7 +40,7 @@ It works on infections, plague, lung rot, gut worms and muscle parasites. It doe
     <HediffDef ParentName="AntibioticsBaseHediff">
         <defName>Antibiotics_PenicillinEffect</defName>
         <label>penicillin</label>
-        <description>Infections, plague and lung rot get worse 20% more slowly.</description>
+        <description>Infections, plague and lung rot get worse 20% more slowly.\n\nThe bacteria that survive the drug do it by going dormant. Dormant bacteria barely spread, but they are also harder for the immune system to find, so recovery takes longer until the drug wears off.</description>
         <comps>
             <li Class="HediffCompProperties_SeverityPerDay">
                 <showHoursToRecover>true</showHoursToRecover>

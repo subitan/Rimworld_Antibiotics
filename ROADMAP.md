@@ -81,7 +81,9 @@ been run either, but load the same files as 1.7.
 **Known side effects:**
 
 - The game applies the same factor to recovery. While a dose lasts, a colonist who is already immune
-  also gets better more slowly (tending is not affected).
+  also gets better more slowly (tending is not affected). The in-game reason is in
+  [docs/BALANCE.md](docs/BALANCE.md): the drug makes bacteria dormant, or walls them off. Undoing it
+  would need C#.
 - Different antibiotics taken together stack.
 - Resurrecting a colonist, and the game's other cures that look for diseases with immunity, now treat
   lung rot as one.

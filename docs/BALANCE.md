@@ -23,10 +23,24 @@ pace we're aiming for:
 | No doctor, starving and exhausted | 0% | 0% | 0% | 12% |
 
 Plague odds are similar or a little better. A drug also slows recovery while it lasts, so a
-colonist on luminomycin takes longer to get back on their feet after becoming immune.
+colonist on luminomycin takes longer to get back on their feet after becoming immune (see below).
 
 In the game, a dirty room makes catching an infection more likely, but doesn't make one a colonist
 already has any worse. In the table, poor care, hunger and exhaustion are what sink people.
+
+## Why recovery is slower
+
+The game applies a drug's slowdown to the whole disease, so it slows recovery as well as decline.
+That has a reason in the world, too:
+
+- **Penicillin and tetracycline:** the bacteria that survive the drug do it by going dormant.
+  Dormant bacteria barely spread, but the immune system also has a harder time finding them. Real
+  bacteria do this, sometimes hiding inside immune cells. They're called
+  [persisters](https://pmc.ncbi.nlm.nih.gov/articles/PMC11252167/).
+- **Luminomycin:** its nanorobots wall the bacteria up in tiny capsules. That stops them spreading,
+  but it also shields them from the immune system until the nanorobots shut down.
+
+So once a colonist is immune, they recover faster if you stop dosing them.
 
 ## Where the numbers come from
 
