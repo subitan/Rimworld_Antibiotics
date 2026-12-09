@@ -162,8 +162,8 @@
         </match>
     </Operation>
 
-    <!-- Parasites don't get worse; they go away after enough tending. A drug gives them a chance to
-         clear up while it lasts (mtbHours is the average time that takes). -->
+    <!-- Parasites don't get worse; they go away after enough tending. A dose of antibiotics may clear
+         them at once (each drug's chance is in its own file). -->
     <Operation Class="PatchOperationConditional">
         <xpath>Defs/HediffDef[defName="GutWorms"]/comps</xpath>
         <match Class="PatchOperationAdd">
@@ -171,26 +171,9 @@
             <value>
                 <li Class="HediffCompProperties_RemoveIfOtherHediff">
                     <hediffs>
-                        <li>Antibiotics_PenicillinEffect</li>
+                        <li>Antibiotics_ParasiteClearance</li>
                     </hediffs>
-                    <mtbHours>96</mtbHours>
-                    <message>{0}'s gut worms have been cleared up by penicillin.</message>
-                    <messageType>PositiveEvent</messageType>
-                </li>
-                <li Class="HediffCompProperties_RemoveIfOtherHediff">
-                    <hediffs>
-                        <li>Antibiotics_TetracyclineEffect</li>
-                    </hediffs>
-                    <mtbHours>48</mtbHours>
-                    <message>{0}'s gut worms have been cleared up by tetracycline.</message>
-                    <messageType>PositiveEvent</messageType>
-                </li>
-                <li Class="HediffCompProperties_RemoveIfOtherHediff">
-                    <hediffs>
-                        <li>Antibiotics_LuminomycinEffect</li>
-                    </hediffs>
-                    <mtbHours>24</mtbHours>
-                    <message>{0}'s gut worms have been cleared up by luminomycin.</message>
+                    <message>{0}'s gut worms have been cleared out by antibiotics.</message>
                     <messageType>PositiveEvent</messageType>
                 </li>
             </value>
@@ -204,26 +187,9 @@
             <value>
                 <li Class="HediffCompProperties_RemoveIfOtherHediff">
                     <hediffs>
-                        <li>Antibiotics_PenicillinEffect</li>
+                        <li>Antibiotics_ParasiteClearance</li>
                     </hediffs>
-                    <mtbHours>96</mtbHours>
-                    <message>{0}'s muscle parasites have been cleared up by penicillin.</message>
-                    <messageType>PositiveEvent</messageType>
-                </li>
-                <li Class="HediffCompProperties_RemoveIfOtherHediff">
-                    <hediffs>
-                        <li>Antibiotics_TetracyclineEffect</li>
-                    </hediffs>
-                    <mtbHours>48</mtbHours>
-                    <message>{0}'s muscle parasites have been cleared up by tetracycline.</message>
-                    <messageType>PositiveEvent</messageType>
-                </li>
-                <li Class="HediffCompProperties_RemoveIfOtherHediff">
-                    <hediffs>
-                        <li>Antibiotics_LuminomycinEffect</li>
-                    </hediffs>
-                    <mtbHours>24</mtbHours>
-                    <message>{0}'s muscle parasites have been cleared up by luminomycin.</message>
+                    <message>{0}'s muscle parasites have been cleared out by antibiotics.</message>
                     <messageType>PositiveEvent</messageType>
                 </li>
             </value>

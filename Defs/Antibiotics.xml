@@ -16,4 +16,24 @@
         <maxSeverity>1.0</maxSeverity>
         <isBad>false</isBad>
     </HediffDef>
+
+    <!-- A dose that clears parasites gives this, hidden and for a moment. Patches/Diseases.xml makes
+         the parasites go away when it's there. -->
+    <HediffDef>
+        <defName>Antibiotics_ParasiteClearance</defName>
+        <label>parasite clearance</label>
+        <description>Parasites are being cleared out of the body.</description>
+        <hediffClass>HediffWithComps</hediffClass>
+        <isBad>false</isBad>
+        <comps>
+            <li Class="HediffCompProperties_Disappears">
+                <disappearsAfterTicks>250</disappearsAfterTicks>
+            </li>
+        </comps>
+        <stages>
+            <li>
+                <becomeVisible>false</becomeVisible>
+            </li>
+        </stages>
+    </HediffDef>
 </Defs>
