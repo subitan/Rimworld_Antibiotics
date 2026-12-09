@@ -15,6 +15,7 @@ Commands:
   release.py link status     show where it points and what dist/ was built from
   release.py link off        remove the link
   release.py build           copy the shipped files of HEAD into dist/
+  release.py upload          upload dist/ to the Workshop through the running Steam client
   release.py check           the release gate: build HEAD, switch to release mode, load the
                              game with only Core (or Core and the expansions with
                              --include-expansions) and this mod, and fail on load errors
@@ -25,6 +26,7 @@ set RIMWORLD_DIR. RELEASE.md describes the release process.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -42,6 +44,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 DIST = REPO / "dist"
 BUILD_INFO = REPO / "dist.build.json"
+CHECKS = REPO / "dist.checks.json"  # clean gate passes for the current HEAD
 LINK_NAME = "Antibiotics"
 
 # What ships: these top-level folders and files, version folders such as 1.6/, and any folder
@@ -148,6 +151,27 @@ def _rmtree(path):
         shutil.rmtree(path, onerror=retry_writable)
 
 
+def dist_manifest():
+    """{relative path: sha256} of every file now in dist/, so later steps can tell whether
+    dist/ still holds exactly what was built and tested."""
+    out = {}
+    for p in sorted(DIST.rglob("*")):
+        if p.is_file():
+            out[p.relative_to(DIST).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return out
+
+
+def manifest_hash(manifest):
+    return hashlib.sha256(json.dumps(manifest, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def manifest_changes(expected, actual):
+    changes = [f"added {p}" for p in sorted(set(actual) - set(expected))]
+    changes += [f"removed {p}" for p in sorted(set(expected) - set(actual))]
+    changes += [f"changed {p}" for p in sorted(set(expected) & set(actual)) if expected[p] != actual[p]]
+    return changes
+
+
 def build(from_worktree=False):
     """Fill dist/ with the shipped files of HEAD (or of the working tree, for test runs)."""
     if is_link(DIST):
@@ -182,8 +206,10 @@ def build(from_worktree=False):
                     tar.extractall(DIST, members=members, filter="data")
                 else:
                     tar.extractall(DIST, members=members)
+    manifest = dist_manifest()
     info = {"commit": head, "worktree": from_worktree, "files": len(files),
-            "built": datetime.now().isoformat(timespec="seconds")}
+            "built": datetime.now().isoformat(timespec="seconds"),
+            "manifest_hash": manifest_hash(manifest), "manifest": manifest}
     BUILD_INFO.write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     src = "working tree" if from_worktree else f"HEAD {head[:7]}"
     print(f"  built {len(files)} files from {src} into {DIST}")
@@ -519,7 +545,7 @@ def check(args):
         print("  clean")
 
     step("Build")
-    build(from_worktree=bool(dirty))
+    built = build(from_worktree=bool(dirty))
 
     step("Static checks")
     r = subprocess.run([sys.executable, "-I", str(REPO / "scripts" / "validate_mod.py"),
@@ -540,6 +566,7 @@ def check(args):
     before = {p: (p.stat().st_mtime if p.is_file() else 0) for p in logs}
     proc = None
     ids = []
+    marker_left = False
 
     step("Configure mods")
     shutil.copy2(mods_config, backup)
@@ -613,11 +640,14 @@ def check(args):
                 if marker.exists():
                     marker.unlink()
             except Exception as e:
-                print(f"  WARNING: could not remove {marker}: {e}. Delete it by hand.")
+                marker_left = True
+                print(f"  WARNING: could not remove {marker}: {e}")
         finally:
             shutil.copy2(backup, mods_config)
             backup.unlink()
             print("  ModsConfig.xml restored")
+    if marker_left:
+        raise Fail(f"the marker file is still in dist/ ({marker}); delete it and run the gate again")
 
     step("Scan log")
     out_dir = Path(tempfile.gettempdir()) / "rimworld-release-check"
@@ -652,14 +682,216 @@ def check(args):
     ]
     kept.with_suffix(".summary.txt").write_text("\n".join(summary) + "\n", encoding="utf-8")
     print("\n".join(summary))
-    print(f"Mods/{LINK_NAME} now points at dist/ (release mode). Do the spawn test and the Workshop "
-          f"upload from it, then run `release.py link dev`.")
+    print(f"Mods/{LINK_NAME} now points at dist/ (release mode). Do the spawn test from it, then "
+          f"`release.py upload`, then `release.py link dev`.")
     if problems:
         raise Fail("load errors found (see above)")
     if dirty:
         print("PASS (working tree build: not a release qualification)")
     else:
+        # Record the pass only for what was actually tested: the commit that was built, with
+        # dist/ unchanged since, and nothing committed or edited meanwhile.
+        if git("rev-parse", "HEAD").strip() != built["commit"] or dirty_shipped_paths():
+            raise Fail("HEAD or the shipped files changed while the gate ran; run it again")
+        if manifest_hash(dist_manifest()) != built["manifest_hash"]:
+            raise Fail("dist/ changed while the gate ran; run it again")
+        record_pass(built["commit"], built["manifest_hash"], game.version, args.include_expansions, kept)
         print(f"PASS: {pid} {mod_version} ({commit}) loads cleanly on RimWorld {game.version}")
+
+
+# --- gate records ---------------------------------------------------------------------------
+
+def load_passes():
+    if not CHECKS.is_file():
+        return []
+    try:
+        return json.loads(CHECKS.read_text(encoding="utf-8"))
+    except ValueError:
+        return []
+
+
+def record_pass(commit, build_hash, game_version, expansions, log):
+    """Remember a clean gate pass, so `upload` can require one for the exact build it uploads."""
+    passes = [p for p in load_passes() if p.get("commit") == commit]  # keep only this commit's
+    passes.append({"commit": commit, "build": build_hash, "game": game_version,
+                   "expansions": bool(expansions), "log": str(log),
+                   "time": datetime.now().isoformat(timespec="seconds")})
+    CHECKS.write_text(json.dumps(passes, indent=2) + "\n", encoding="utf-8")
+
+
+# --- Workshop upload ------------------------------------------------------------------------
+
+def github_url():
+    try:
+        url = git("remote", "get-url", "origin").strip()
+    except subprocess.CalledProcessError:
+        return None
+    m = re.match(r"^(?:git@github\.com:|https://github\.com/)(.+?)(?:\.git)?$", url)
+    return f"https://github.com/{m.group(1)}" if m else None
+
+
+def build_refusals(head, game_version):
+    """Why dist/ must not be uploaded: anything other than exactly the build of HEAD that passed
+    both gate runs on this game version."""
+    refusals = []
+    if dirty_shipped_paths():
+        refusals.append("uncommitted changes to shipped files")
+    info = json.loads(BUILD_INFO.read_text(encoding="utf-8")) if BUILD_INFO.is_file() else None
+    if not info or "manifest" not in info or not (DIST / "About" / "About.xml").is_file():
+        return refusals + ["dist/ is not built; run `release.py check`"]
+    if info["commit"] != head or info["worktree"]:
+        refusals.append("dist/ is not a build of HEAD; run `release.py check` again")
+    changes = manifest_changes(info["manifest"], dist_manifest())
+    if changes:
+        more = f" (and {len(changes) - 5} more)" if len(changes) > 5 else ""
+        refusals.append("dist/ changed since it was built: " + ", ".join(changes[:5]) + more +
+                        "; run `release.py check` again")
+    passed = {p.get("expansions") for p in load_passes()
+              if p.get("commit") == head and p.get("build") == info["manifest_hash"]
+              and p.get("game") == game_version}
+    for exp, label in ((False, "release.py check"), (True, "release.py check --include-expansions")):
+        if exp not in passed:
+            refusals.append(f"no passing `{label}` for this build on RimWorld {game_version}")
+    return refusals
+
+
+def shipped_blobs(rev):
+    """{path: blob id} of the shipped files at a commit."""
+    names = set(shipped_paths(rev))
+    out = {}
+    for line in git("ls-tree", "-r", rev).splitlines():
+        meta, path = line.split("	", 1)
+        if path in names:
+            out[path] = meta.split()[2]
+    return out
+
+
+def tag_refusals(head, tag):
+    """The release tag must exist, be pushed, and point at a commit that ships exactly what HEAD
+    ships. Later commits that change only tooling or docs don't matter."""
+    try:
+        tagged = git("rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}").strip()
+    except subprocess.CalledProcessError:
+        return [f"no tag {tag} (tag the release first)"]
+    refusals = []
+    if tagged != head and shipped_blobs(tagged) != shipped_blobs(head):
+        refusals.append(f"the shipped files at HEAD differ from those at {tag} ({tagged[:7]})")
+    try:
+        out = git("ls-remote", "--tags", "origin", f"refs/tags/{tag}", f"refs/tags/{tag}^{{}}")
+    except subprocess.CalledProcessError:
+        return refusals + [f"could not reach origin to check that {tag} is pushed"]
+    if tagged not in out.split():
+        refusals.append(f"tag {tag} is not pushed to origin (git push origin {tag})")
+    return refusals
+
+
+def workshop_tags(versions):
+    """What the game sends: "Mod", plus each supported version as Major.Minor."""
+    tags = ["Mod"]
+    for v in versions:
+        m = re.match(r"^(\d+)\.(\d+)", v)
+        if m and f"{m.group(1)}.{m.group(2)}" not in tags:
+            tags.append(f"{m.group(1)}.{m.group(2)}")
+    return tags
+
+
+def upload(args):
+    import steam_workshop as sw
+
+    game = locate_game(args.game_dir)
+    head = git("rev-parse", "HEAD").strip()
+    version = (REPO / "Version.txt").read_text(encoding="utf-8").split()[0]
+    tag = f"v{version}"
+
+    step("Release state")
+    refusals = build_refusals(head, game.version) + tag_refusals(head, tag)
+    info = json.loads(BUILD_INFO.read_text(encoding="utf-8")) if BUILD_INFO.is_file() else None
+    if game.exe and game_running(game.exe):
+        refusals.append("RimWorld is running; close it first")
+
+    about_root = ET.parse(DIST / "About" / "About.xml").getroot() if (DIST / "About" / "About.xml").is_file() \
+        else ET.parse(REPO / "About" / "About.xml").getroot()
+    base = DIST if info else REPO
+    title = (about_root.findtext("name") or "").strip()
+    versions = [li.text.strip() for li in about_root.findall("supportedVersions/li") if li.text]
+    tags = workshop_tags(versions)
+    preview = base / "About" / "Preview.png"
+    id_file = base / "About" / "PublishedFileId.txt"
+    file_id = int(id_file.read_text(encoding="utf-8").strip()) if id_file.is_file() else None
+    if not file_id:
+        refusals.append("no About/PublishedFileId.txt; create the item from the game's Mods menu first")
+    if not preview.is_file():
+        refusals.append("no About/Preview.png")
+
+    if args.change_note_file:
+        note = Path(args.change_note_file).read_text(encoding="utf-8").strip()
+    elif args.change_note:
+        note = args.change_note
+    else:
+        gh = github_url()
+        note = f"{title} {version}." + (f" Release notes: {gh}/releases/tag/{tag}" if gh else "")
+    description = Path(args.description_file).read_text(encoding="utf-8") if args.description_file else None
+
+    files = [p for p in DIST.rglob("*") if p.is_file()] if DIST.is_dir() else []
+    size = sum(p.stat().st_size for p in files)
+    print(f"  item:        {file_id}  https://steamcommunity.com/sharedfiles/filedetails/?id={file_id}")
+    print(f"  title:       {title}")
+    print(f"  tags:        {', '.join(tags)}")
+    print(f"  content:     {DIST} ({len(files)} files, {size / 1024:.0f} KB)"
+          + (f", built from {info['commit'][:7]}" if info else ""))
+    print(f"  preview:     {preview}")
+    print(f"  description: {'replaced from ' + args.description_file if description is not None else 'unchanged'}")
+    print(f"  change note: {note}")
+
+    step("Steam")
+    try:
+        lib = sw.find_library(game.dir)
+        print(f"  library: {lib}")
+        steam = sw.Steam(lib)
+    except sw.SteamError as e:
+        raise Fail(str(e))
+    with steam:
+        if not steam.logged_on:
+            refusals.append("Steam is not logged on")
+        sid = steam.steam_id
+        print(f"  logged in as SteamID {sid}")
+        if file_id:
+            try:
+                details = sw.published_file_details(file_id)
+                print(f"  item: \"{details.get('title')}\", owner {details.get('creator')}")
+                if str(details.get("creator")) != str(sid):
+                    refusals.append(f"this Steam account ({sid}) does not own item {file_id} "
+                                    f"(owner {details.get('creator')})")
+                if int(details.get("consumer_app_id", 0)) != sw.RIMWORLD_APP_ID:
+                    refusals.append(f"item {file_id} is not a RimWorld item")
+            except Exception as e:  # fail closed: never upload to an item we couldn't verify
+                refusals.append(f"could not verify who owns item {file_id}: {e}")
+
+        if refusals:
+            raise Fail("not uploading:\n  " + "\n  ".join(refusals))
+        if args.dry_run:
+            print("DRY RUN: everything is ready; nothing was uploaded.")
+            return
+        if not args.yes:
+            if not sys.stdin.isatty():
+                raise Fail("no terminal to confirm in; pass --yes to upload without a prompt "
+                           "(in Git Bash on Windows, run through `winpty`, or use PowerShell)")
+            if input(f"Upload {title} {version} to the Workshop? Type 'upload' to confirm: ").strip() != "upload":
+                raise Fail("not confirmed; nothing was uploaded")
+
+        step("Upload")
+        try:
+            result, needs_legal = steam.update_item(
+                file_id, title=title, content_dir=DIST, preview=preview, tags=tags,
+                change_note=note, description=description)
+        except sw.SteamError as e:
+            raise Fail(str(e))
+        if result != 1:
+            raise Fail(f"Steam refused the upload: {sw.describe_result(result)}")
+        print(f"DONE: uploaded {title} {version} to https://steamcommunity.com/sharedfiles/filedetails/?id={file_id}")
+        if needs_legal:
+            print("  Steam says the Workshop legal agreement has not been accepted; the item stays hidden "
+                  "until you accept it at https://steamcommunity.com/sharedfiles/workshoplegalagreement")
 
 
 # --- command line ---------------------------------------------------------------------------
@@ -686,6 +918,14 @@ def main(argv=None):
     p.add_argument("--timeout", type=int, default=600, help="seconds to wait for loading (default 600)")
     p.add_argument("--settle", type=int, default=30,
                    help="seconds the log must stay unchanged once loading has finished (default 30)")
+
+    p = sub.add_parser("upload", help="upload dist/ to the Steam Workshop through the running Steam client")
+    p.add_argument("--game-dir", help="the RimWorld folder (default: found in your Steam libraries)")
+    p.add_argument("--dry-run", action="store_true", help="check everything and show the upload, but don't upload")
+    p.add_argument("--yes", action="store_true", help="don't ask for confirmation (for remote or scripted use)")
+    p.add_argument("--change-note", help="the Workshop change note (default: points at the GitHub release)")
+    p.add_argument("--change-note-file", help="read the change note from a file")
+    p.add_argument("--description-file", help="replace the Workshop description with this file (Steam BBCode)")
     args = ap.parse_args(argv)
 
     try:
@@ -708,6 +948,8 @@ def main(argv=None):
                 set_link(mods, args.mode)
         elif args.cmd == "check":
             check(args)
+        elif args.cmd == "upload":
+            upload(args)
     except Fail as e:
         sys.stdout.flush()
         print(f"FAIL: {e}", file=sys.stderr)

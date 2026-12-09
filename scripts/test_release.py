@@ -17,6 +17,7 @@ import release  # noqa: E402
 _TMP = Path(tempfile.mkdtemp(prefix="antibiotics-test-"))
 release.DIST = _TMP / "dist"
 release.BUILD_INFO = _TMP / "dist.build.json"
+release.CHECKS = _TMP / "dist.checks.json"
 
 
 def tearDownModule():
@@ -96,6 +97,102 @@ class Link(unittest.TestCase):
             "<ModMetaData><packageId>someone.other</packageId></ModMetaData>", encoding="utf-8")
         release.set_link(self.mods, "dev")
         self.assertTrue(release.is_link(self.link))
+
+
+class GateRecords(unittest.TestCase):
+    def test_passes_are_kept_per_commit(self):
+        release.record_pass("aaa", "h1", "1.7.1", False, "log1")
+        release.record_pass("aaa", "h1", "1.7.1", True, "log2")
+        self.assertEqual({p["expansions"] for p in release.load_passes()}, {False, True})
+        release.record_pass("bbb", "h2", "1.7.1", False, "log3")  # a new commit drops the old records
+        self.assertEqual([p["commit"] for p in release.load_passes()], ["bbb"])
+
+
+class UploadRefusals(unittest.TestCase):
+    """build_refusals() decides whether dist/ may be uploaded; it must accept only the exact
+    build of HEAD that passed both gate runs on this game version."""
+
+    def setUp(self):
+        if release.CHECKS.exists():
+            release.CHECKS.unlink()
+        self.info = release.build()
+        self.head = self.info["commit"]
+        self.dirty = bool(release.dirty_shipped_paths())  # a developer's own uncommitted edits
+
+    def refusals(self):
+        r = release.build_refusals(self.head, "1.7.1")
+        return [x for x in r if not x.startswith("uncommitted changes")]
+
+    def pass_both(self, build_hash=None):
+        for exp in (False, True):
+            release.record_pass(self.head, build_hash or self.info["manifest_hash"], "1.7.1", exp, "log")
+
+    def test_accepts_the_tested_build(self):
+        self.pass_both()
+        self.assertEqual(self.refusals(), [])
+
+    def test_needs_both_gate_runs(self):
+        release.record_pass(self.head, self.info["manifest_hash"], "1.7.1", False, "log")
+        self.assertEqual(len(self.refusals()), 1)
+
+    def test_refuses_a_pass_for_another_build_or_game_version(self):
+        self.pass_both(build_hash="something-else")
+        self.assertEqual(len(self.refusals()), 2)
+        if release.CHECKS.exists():
+            release.CHECKS.unlink()
+        self.pass_both()
+        self.assertEqual(len(release.build_refusals(self.head, "1.7.2")) - self.dirty, 2)
+
+    def test_refuses_a_dist_changed_after_the_build(self):
+        self.pass_both()
+        (release.DIST / "Defs" / "stray.xml").write_text("<Defs/>", encoding="utf-8")
+        self.assertTrue(any("dist/ changed" in r and "added Defs/stray.xml" in r for r in self.refusals()))
+
+    def test_refuses_an_edited_file(self):
+        self.pass_both()
+        with open(release.DIST / "About" / "About.xml", "a", encoding="utf-8") as f:
+            f.write("\n<!-- edited -->\n")
+        self.assertTrue(any("changed About/About.xml" in r for r in self.refusals()))
+
+    def test_refuses_another_commit(self):
+        self.pass_both()
+        self.assertTrue(any("not a build of HEAD" in r for r in release.build_refusals("0" * 40, "1.7.1")))
+
+
+class TagRule(unittest.TestCase):
+    def test_tooling_only_commits_after_the_tag_are_fine(self):
+        # v0.1.2 (9631b95) shipped the same files as the first tooling commit on top of it.
+        try:
+            release.git("cat-file", "-e", "9631b95^{commit}")
+        except Exception:
+            self.skipTest("history not available (shallow clone)")
+        a = release.shipped_blobs("9631b95")
+        self.assertIn("About/About.xml", a)
+        self.assertEqual(a, release.shipped_blobs("a772b85"))
+        self.assertNotEqual(a, release.shipped_blobs("559205d"))  # before 1.6/1.7 support
+
+
+class WorkshopTags(unittest.TestCase):
+    def test_tags_like_the_game(self):
+        self.assertEqual(release.workshop_tags(["1.4", "1.6.4000", "1.6", "1.7"]), ["Mod", "1.4", "1.6", "1.7"])
+
+
+class Workshop(unittest.TestCase):
+    def test_struct_layout_matches_steam(self):
+        import ctypes
+        import steam_workshop as sw
+        self.assertEqual(ctypes.sizeof(sw._SubmitResult), 16)
+        self.assertEqual(sw._SubmitResult.file_id.offset, 8)
+
+    def test_missing_library_fails_cleanly(self):
+        import steam_workshop as sw
+        with self.assertRaises(sw.SteamError):
+            sw.find_library(_TMP)
+
+    def test_github_url(self):
+        url = release.github_url()
+        self.assertIsNotNone(url)
+        self.assertRegex(url, r"^https://github\.com/[^/]+/[^/]+$")
 
 
 class Log(unittest.TestCase):
