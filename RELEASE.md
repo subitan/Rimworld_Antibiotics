@@ -38,14 +38,29 @@ fails, pass `--game-dir` (the RimWorld folder; on macOS the folder that holds th
 `--mods-dir`, `--user-dir` or `--log-file`, or set `RIMWORLD_DIR`. The macOS defaults are
 untested; check them the first time you run the gate on a Mac.
 
+## Branches
+
+- **`main`** is always the latest: new features and fixes go there, by pull request.
+- **`release/<major>.<minor>`** (for example `release/0.2`) is one release line. It's cut from
+  `main` when that version is ready to stabilise, and its releases are tagged on it. New features
+  stay on `main`.
+- A fix for a released version goes into `main` first, then is cherry-picked onto its release
+  branch. (If `main` no longer has the problem, fix it on the release branch alone.)
+
+In dev mode the game loads whatever is checked out, so a checkout of `main` plays unreleased code.
+Saves made with it may not load cleanly in an older version; check out a release branch to play
+on a colony you care about.
+
 ## Releasing
 
-A release is a tagged commit on `main` that has passed the release gate on every RimWorld version
+A release is a tagged commit on a release branch that has passed the release gate on every RimWorld version
 it claims in `About/About.xml`. Static checks and the tooling's own tests run in CI on every PR
 (`.github/workflows/validate.yml`); the gate needs the game, so it runs locally.
 
-1. Merge everything for the release into `main` and check it out. Bump `Version.txt`,
-   add a `## <version>` section to `CHANGELOG.md` listing what changed for players, and commit.
+1. Merge everything for the release into `main`, with a `## <version>` section in `CHANGELOG.md`
+   listing what changed for players, and `Version.txt` set to that version. Cut
+   `release/<major>.<minor>` from `main` and push it (for a patch release, use the branch that's
+   there), and check it out. Then bump `Version.txt` on `main` to the next version.
 2. Close RimWorld, then run the gate:
 
    ```
