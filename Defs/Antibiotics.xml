@@ -1,10 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-    <ThingDef Name="AntibioticsBase" ParentName="MakeableDrugPillBase" Abstract="True">
+    <ThingDef Name="AntibioticsBase" ParentName="DrugPillBase" Abstract="True">
+        <!-- Not MakeableDrugPillBase: that would generate recipes, and each drug's file has its own (see Recipes.xml). -->
         <ingestible>
-            <foodType>Processed</foodType>
             <drugCategory>Medical</drugCategory>
             <nurseable>true</nurseable>
         </ingestible>
     </ThingDef>
+
+    <HediffDef Name="AntibioticsBaseHediff" Abstract="True">
+        <hediffClass>HediffWithComps</hediffClass>
+        <label>antibiotic</label>
+        <defaultLabelColor>(0.65, 0.3, 0.9)</defaultLabelColor>
+        <scenarioCanAdd>true</scenarioCanAdd>
+        <maxSeverity>1.0</maxSeverity>
+        <isBad>false</isBad>
+    </HediffDef>
 </Defs>

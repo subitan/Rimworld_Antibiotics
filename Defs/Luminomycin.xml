@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
     <ThingDef ParentName="AntibioticsBase">
-        <defName>Luminomycin</defName>
+        <defName>Antibiotics_Luminomycin</defName>
         <label>luminomycin</label>
-        <description>A glitterworld drug whose nanorobots stimulate the immune system. It greatly speeds up the body's immunity gain for four days, helping a sick person fight off disease.
+        <description>A glitterworld drug whose nanorobots hunt down bacteria and parasites. It greatly slows bacterial diseases for four days, giving a sick person more time to develop immunity, and can clear out parasites.
 
-It does not slow or cure the disease itself.</description>
-        <descriptionHyperlinks><HediffDef>GlitterworldAntibioticEffect</HediffDef></descriptionHyperlinks>
+It works on infections, plague, lung rot, gut worms and muscle parasites. It does nothing for malaria, sleeping sickness, flu or mechanites.</description>
+        <descriptionHyperlinks><HediffDef>Antibiotics_LuminomycinEffect</HediffDef></descriptionHyperlinks>
+        <techLevel>Ultra</techLevel>
         <graphicData>
             <texPath>Things/Item/Drug/Luminomycin</texPath>
             <graphicClass>Graphic_StackCount</graphicClass>
@@ -17,46 +18,115 @@ It does not slow or cure the disease itself.</description>
             <Mass>0.005</Mass>
             <Flammability>0.7</Flammability>
         </statBases>
-        <costList>
-            <Penoxycyline>2</Penoxycyline>
-            <ComponentIndustrial>2</ComponentIndustrial>
-        </costList>
-        <recipeMaker>
-            <researchPrerequisite>GlitterworldAntibioticsProduction</researchPrerequisite>
-            <recipeUsers>
-                <li>FabricationBench</li>
-            </recipeUsers>
-            <soundWorking>Recipe_Drug</soundWorking>
-        </recipeMaker>
         <ingestible>
             <outcomeDoers>
                 <li Class="IngestionOutcomeDoer_GiveHediff">
-                    <hediffDef>GlitterworldAntibioticEffect</hediffDef>
+                    <hediffDef>Antibiotics_LuminomycinEffect</hediffDef>
                     <severity>1.0</severity>
                 </li>
             </outcomeDoers>
         </ingestible>
         <comps>
-			<li Class="CompProperties_Drug">
+            <li Class="CompProperties_Drug">
                 <listOrder>1003</listOrder>
             </li>
-		</comps>
+        </comps>
     </ThingDef>
+
+    <!-- What this does to each disease is set in Patches/Diseases.xml. -->
     <HediffDef ParentName="AntibioticsBaseHediff">
-        <defName>GlitterworldAntibioticEffect</defName>
-        <label>nano-targeted antibiotic effect</label>
+        <defName>Antibiotics_LuminomycinEffect</defName>
+        <label>luminomycin</label>
+        <description>Infections, plague and lung rot get worse 50% more slowly. Gut worms and muscle parasites may clear up early.</description>
         <comps>
             <li Class="HediffCompProperties_SeverityPerDay">
                 <showHoursToRecover>true</showHoursToRecover>
                 <severityPerDay>-0.25</severityPerDay>
             </li>
         </comps>
-        <stages>
-            <li>
-                <statOffsets>
-                    <ImmunityGainSpeed>1.0</ImmunityGainSpeed>
-                </statOffsets>
-            </li>
-        </stages>
     </HediffDef>
+
+    <RecipeDef ParentName="AntibioticsRecipeBase">
+        <defName>Make_Luminomycin</defName>
+        <label>make luminomycin</label>
+        <description>Make luminomycin.</description>
+        <jobString>Making luminomycin.</jobString>
+        <descriptionHyperlinks><ThingDef>Antibiotics_Luminomycin</ThingDef></descriptionHyperlinks>
+        <workAmount>1000</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Penoxycyline</li>
+                    </thingDefs>
+                </filter>
+                <count>2</count>
+            </li>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>ComponentIndustrial</li>
+                    </thingDefs>
+                </filter>
+                <count>2</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>Penoxycyline</li>
+                <li>ComponentIndustrial</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Antibiotics_Luminomycin>1</Antibiotics_Luminomycin>
+        </products>
+        <targetCountAdjustment>1</targetCountAdjustment>
+        <researchPrerequisite>GlitterworldAntibioticsProduction</researchPrerequisite>
+        <recipeUsers>
+            <li>FabricationBench</li>
+        </recipeUsers>
+        <displayPriority>2103</displayPriority>
+    </RecipeDef>
+
+    <RecipeDef ParentName="AntibioticsRecipeBase">
+        <defName>Make_LuminomycinBulk</defName>
+        <label>make luminomycin x4</label>
+        <description>Make luminomycin x4.</description>
+        <jobString>Making luminomycin x4.</jobString>
+        <descriptionHyperlinks><ThingDef>Antibiotics_Luminomycin</ThingDef></descriptionHyperlinks>
+        <workAmount>4000</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Penoxycyline</li>
+                    </thingDefs>
+                </filter>
+                <count>8</count>
+            </li>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>ComponentIndustrial</li>
+                    </thingDefs>
+                </filter>
+                <count>8</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>Penoxycyline</li>
+                <li>ComponentIndustrial</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Antibiotics_Luminomycin>4</Antibiotics_Luminomycin>
+        </products>
+        <targetCountAdjustment>4</targetCountAdjustment>
+        <researchPrerequisite>GlitterworldAntibioticsProduction</researchPrerequisite>
+        <recipeUsers>
+            <li>FabricationBench</li>
+        </recipeUsers>
+        <displayPriority>2113</displayPriority>
+    </RecipeDef>
 </Defs>

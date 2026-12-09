@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
     <ThingDef ParentName="AntibioticsBase">
-        <defName>Penicillin</defName>
+        <defName>Antibiotics_Penicillin</defName>
         <label>penicillin</label>
-        <description>A simple antibiotic drug, refined from mold grown in a fermenting brew. It slightly speeds up the body's immunity gain for one day, helping a sick person fight off disease.
+        <description>A simple antibiotic drug, refined from mold grown in a fermenting brew. It slightly slows bacterial diseases for one day, giving a sick person more time to develop immunity, and can clear out parasites.
 
-It does not slow or cure the disease itself.</description>
-        <descriptionHyperlinks><HediffDef>BasicAntibioticEffect</HediffDef></descriptionHyperlinks>
+It works on infections, plague, lung rot, gut worms and muscle parasites. It does nothing for malaria, sleeping sickness, flu or mechanites.</description>
+        <descriptionHyperlinks><HediffDef>Antibiotics_PenicillinEffect</HediffDef></descriptionHyperlinks>
+        <techLevel>Industrial</techLevel>
         <graphicData>
             <texPath>Things/Item/Drug/Penicillin</texPath>
             <graphicClass>Graphic_StackCount</graphicClass>
@@ -16,45 +17,97 @@ It does not slow or cure the disease itself.</description>
             <MarketValue>15</MarketValue>
             <Mass>0.01</Mass>
         </statBases>
-        <costList>
-            <Beer>1</Beer>
-        </costList>
-        <recipeMaker>
-            <researchPrerequisite>BasicAntibioticsProduction</researchPrerequisite>
-            <recipeUsers>
-                <li>DrugLab</li>
-            </recipeUsers>
-            <soundWorking>Recipe_Drug</soundWorking>
-        </recipeMaker>
         <ingestible>
             <outcomeDoers>
                 <li Class="IngestionOutcomeDoer_GiveHediff">
-                    <hediffDef>BasicAntibioticEffect</hediffDef>
+                    <hediffDef>Antibiotics_PenicillinEffect</hediffDef>
                     <severity>1.0</severity>
                 </li>
             </outcomeDoers>
         </ingestible>
         <comps>
-			<li Class="CompProperties_Drug">
+            <li Class="CompProperties_Drug">
                 <listOrder>1001</listOrder>
             </li>
-		</comps>
+        </comps>
     </ThingDef>
+
+    <!-- What this does to each disease is set in Patches/Diseases.xml. -->
     <HediffDef ParentName="AntibioticsBaseHediff">
-        <defName>BasicAntibioticEffect</defName>
-        <label>basic antibiotic effect</label>
+        <defName>Antibiotics_PenicillinEffect</defName>
+        <label>penicillin</label>
+        <description>Infections, plague and lung rot get worse 10% more slowly. Gut worms and muscle parasites may clear up early.</description>
         <comps>
             <li Class="HediffCompProperties_SeverityPerDay">
                 <showHoursToRecover>true</showHoursToRecover>
-                <severityPerDay>-1.00</severityPerDay>
+                <severityPerDay>-1</severityPerDay>
             </li>
         </comps>
-        <stages>
-            <li>
-                <statOffsets>
-                    <ImmunityGainSpeed>0.15</ImmunityGainSpeed>
-                </statOffsets>
-            </li>
-        </stages>
     </HediffDef>
+
+    <RecipeDef ParentName="AntibioticsRecipeBase">
+        <defName>Make_Penicillin</defName>
+        <label>make penicillin</label>
+        <description>Make penicillin.</description>
+        <jobString>Making penicillin.</jobString>
+        <descriptionHyperlinks><ThingDef>Antibiotics_Penicillin</ThingDef></descriptionHyperlinks>
+        <workAmount>500</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Beer</li>
+                    </thingDefs>
+                </filter>
+                <count>1</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>Beer</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Antibiotics_Penicillin>1</Antibiotics_Penicillin>
+        </products>
+        <targetCountAdjustment>1</targetCountAdjustment>
+        <researchPrerequisite>BasicAntibioticsProduction</researchPrerequisite>
+        <recipeUsers>
+            <li>DrugLab</li>
+        </recipeUsers>
+        <displayPriority>2101</displayPriority>
+    </RecipeDef>
+
+    <RecipeDef ParentName="AntibioticsRecipeBase">
+        <defName>Make_PenicillinBulk</defName>
+        <label>make penicillin x4</label>
+        <description>Make penicillin x4.</description>
+        <jobString>Making penicillin x4.</jobString>
+        <descriptionHyperlinks><ThingDef>Antibiotics_Penicillin</ThingDef></descriptionHyperlinks>
+        <workAmount>2000</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Beer</li>
+                    </thingDefs>
+                </filter>
+                <count>4</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>Beer</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Antibiotics_Penicillin>4</Antibiotics_Penicillin>
+        </products>
+        <targetCountAdjustment>4</targetCountAdjustment>
+        <researchPrerequisite>BasicAntibioticsProduction</researchPrerequisite>
+        <recipeUsers>
+            <li>DrugLab</li>
+        </recipeUsers>
+        <displayPriority>2111</displayPriority>
+    </RecipeDef>
 </Defs>

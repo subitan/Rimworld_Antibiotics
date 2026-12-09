@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <!-- Each drug's recipes are in its own file, named Make_<drug> and Make_<drug>Bulk. Those are the
+         names the game generated for the original drugs' recipes (before 0.3), so bills in older
+         saves carry on and make the new drug. Don't rename them. -->
+    <RecipeDef Name="AntibioticsRecipeBase" Abstract="True">
+        <workSpeedStat>DrugSynthesisSpeed</workSpeedStat>
+        <workSkill>Intellectual</workSkill>
+        <effectWorking>Cook</effectWorking>
+        <soundWorking>Recipe_Drug</soundWorking>
+    </RecipeDef>
+</Defs>

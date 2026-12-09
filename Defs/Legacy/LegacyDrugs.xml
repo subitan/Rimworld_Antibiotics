@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <!-- The original drugs, from before 0.3, kept only so that existing saves can use up what they
+         have. They work as they did (a boost to immunity gain), but nothing supplies any more:
+           - no recipes (DrugPillBase instead of MakeableDrugPillBase, and no recipeMaker);
+           - tradeability Sellable: colonists can sell them, traders never stock them;
+           - techLevel Archotech: the game's random loot picks drugs up to a tech level.
+         Nothing outside this folder refers to these defs, so to remove them, delete the folder. -->
+    <ThingDef Name="AntibioticsLegacyBase" ParentName="DrugPillBase" Abstract="True">
+        <tradeability>Sellable</tradeability>
+        <techLevel>Archotech</techLevel>
+        <ingestible>
+            <drugCategory>Medical</drugCategory>
+            <nurseable>true</nurseable>
+        </ingestible>
+    </ThingDef>
+
+    <HediffDef Name="AntibioticsLegacyBaseHediff" Abstract="True">
+        <hediffClass>HediffWithComps</hediffClass>
+        <label>antibiotic (Legacy)</label>
+        <description>Speeds up the body's immunity gain, helping it fight off disease.</description>
+        <defaultLabelColor>(0.65, 0.3, 0.9)</defaultLabelColor>
+        <scenarioCanAdd>false</scenarioCanAdd>
+        <maxSeverity>1.0</maxSeverity>
+        <isBad>false</isBad>
+    </HediffDef>
+
+    <ThingDef ParentName="AntibioticsLegacyBase">
+        <defName>Penicillin</defName>
+        <label>penicillin (Legacy)</label>
+        <description>An older form of penicillin. It speeds up the body's immunity gain against any disease, for one day.
+
+It can no longer be made or bought.</description>
+        <descriptionHyperlinks><HediffDef>BasicAntibioticEffect</HediffDef></descriptionHyperlinks>
+        <graphicData>
+            <texPath>Things/Item/Drug/Penicillin</texPath>
+            <graphicClass>Graphic_StackCount</graphicClass>
+        </graphicData>
+        <statBases>
+            <MarketValue>15</MarketValue>
+            <Mass>0.01</Mass>
+        </statBases>
+        <ingestible>
+            <outcomeDoers>
+                <li Class="IngestionOutcomeDoer_GiveHediff">
+                    <hediffDef>BasicAntibioticEffect</hediffDef>
+                    <severity>1.0</severity>
+                </li>
+            </outcomeDoers>
+        </ingestible>
+        <comps>
+            <li Class="CompProperties_Drug">
+                <listOrder>1011</listOrder>
+            </li>
+        </comps>
+    </ThingDef>
+
+    <HediffDef ParentName="AntibioticsLegacyBaseHediff">
+        <defName>BasicAntibioticEffect</defName>
+        <label>basic antibiotic effect (Legacy)</label>
+        <comps>
+            <li Class="HediffCompProperties_SeverityPerDay">
+                <showHoursToRecover>true</showHoursToRecover>
+                <severityPerDay>-1.00</severityPerDay>
+            </li>
+        </comps>
+        <stages>
+            <li>
+                <statOffsets>
+                    <ImmunityGainSpeed>0.15</ImmunityGainSpeed>
+                </statOffsets>
+            </li>
+        </stages>
+    </HediffDef>
+
+    <ThingDef ParentName="AntibioticsLegacyBase">
+        <defName>Tetracycline</defName>
+        <label>tetracycline (Legacy)</label>
+        <description>An older form of tetracycline. It speeds up the body's immunity gain against any disease, for one day.
+
+It can no longer be made or bought.</description>
+        <descriptionHyperlinks><HediffDef>AdvancedAntibioticEffect</HediffDef></descriptionHyperlinks>
+        <graphicData>
+            <texPath>Things/Item/Drug/Tetracycline</texPath>
+            <graphicClass>Graphic_StackCount</graphicClass>
+        </graphicData>
+        <statBases>
+            <MarketValue>50</MarketValue>
+            <Mass>0.005</Mass>
+            <Flammability>0.7</Flammability>
+        </statBases>
+        <ingestible>
+            <outcomeDoers>
+                <li Class="IngestionOutcomeDoer_GiveHediff">
+                    <hediffDef>AdvancedAntibioticEffect</hediffDef>
+                    <severity>1.0</severity>
+                </li>
+            </outcomeDoers>
+        </ingestible>
+        <comps>
+            <li Class="CompProperties_Drug">
+                <listOrder>1012</listOrder>
+            </li>
+        </comps>
+    </ThingDef>
+
+    <HediffDef ParentName="AntibioticsLegacyBaseHediff">
+        <defName>AdvancedAntibioticEffect</defName>
+        <label>broad-spectrum antibiotic effect (Legacy)</label>
+        <comps>
+            <li Class="HediffCompProperties_SeverityPerDay">
+                <showHoursToRecover>true</showHoursToRecover>
+                <severityPerDay>-1.00</severityPerDay>
+            </li>
+        </comps>
+        <stages>
+            <li>
+                <statOffsets>
+                    <ImmunityGainSpeed>0.25</ImmunityGainSpeed>
+                </statOffsets>
+            </li>
+        </stages>
+    </HediffDef>
+
+    <ThingDef ParentName="AntibioticsLegacyBase">
+        <defName>Luminomycin</defName>
+        <label>luminomycin (Legacy)</label>
+        <description>An older form of luminomycin. It speeds up the body's immunity gain against any disease, for four days.
+
+It can no longer be made or bought.</description>
+        <descriptionHyperlinks><HediffDef>GlitterworldAntibioticEffect</HediffDef></descriptionHyperlinks>
+        <graphicData>
+            <texPath>Things/Item/Drug/Luminomycin</texPath>
+            <graphicClass>Graphic_StackCount</graphicClass>
+        </graphicData>
+        <statBases>
+            <MarketValue>120</MarketValue>
+            <Mass>0.005</Mass>
+            <Flammability>0.7</Flammability>
+        </statBases>
+        <ingestible>
+            <outcomeDoers>
+                <li Class="IngestionOutcomeDoer_GiveHediff">
+                    <hediffDef>GlitterworldAntibioticEffect</hediffDef>
+                    <severity>1.0</severity>
+                </li>
+            </outcomeDoers>
+        </ingestible>
+        <comps>
+            <li Class="CompProperties_Drug">
+                <listOrder>1013</listOrder>
+            </li>
+        </comps>
+    </ThingDef>
+
+    <HediffDef ParentName="AntibioticsLegacyBaseHediff">
+        <defName>GlitterworldAntibioticEffect</defName>
+        <label>nano-targeted antibiotic effect (Legacy)</label>
+        <comps>
+            <li Class="HediffCompProperties_SeverityPerDay">
+                <showHoursToRecover>true</showHoursToRecover>
+                <severityPerDay>-0.25</severityPerDay>
+            </li>
+        </comps>
+        <stages>
+            <li>
+                <statOffsets>
+                    <ImmunityGainSpeed>1.0</ImmunityGainSpeed>
+                </statOffsets>
+            </li>
+        </stages>
+    </HediffDef>
+</Defs>
