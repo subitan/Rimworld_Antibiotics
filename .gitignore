@@ -1,1 +1,5 @@
 .vs/
+# Built by scripts/release.py build
+dist/
+dist.build.json
+__pycache__/

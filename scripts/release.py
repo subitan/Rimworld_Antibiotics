@@ -1,0 +1,723 @@
+#!/usr/bin/env python3
+"""Build, link and release-check this RimWorld mod. Works on Windows and macOS; needs only
+Python 3.9+ (the version macOS ships) and git.
+
+The game sees this mod through one link in its Mods folder, Mods/Antibiotics: a junction on
+Windows, a symlink on macOS. It points at one of two places:
+
+  dev mode      the git checkout, so the game loads your working tree as it is
+  release mode  dist/, a build that holds only the files that ship
+
+Commands:
+
+  release.py link dev        point Mods/Antibiotics at the checkout (the normal state)
+  release.py link release    point it at dist/ (build first)
+  release.py link status     show where it points and what dist/ was built from
+  release.py link off        remove the link
+  release.py build           copy the shipped files of HEAD into dist/
+  release.py check           the release gate: build HEAD, switch to release mode, load the
+                             game with only Core (or Core and the expansions with
+                             --include-expansions) and this mod, and fail on load errors
+
+The game, its Mods folder and its user-data folder are found automatically (Steam libraries on
+Windows and macOS). Override them with --game-dir, --mods-dir, --user-dir and --log-file, or
+set RIMWORLD_DIR. RELEASE.md describes the release process.
+"""
+
+import argparse
+import json
+import os
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import xml.etree.ElementTree as ET
+from datetime import datetime
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+DIST = REPO / "dist"
+BUILD_INFO = REPO / "dist.build.json"
+LINK_NAME = "Antibiotics"
+
+# What ships: these top-level folders and files, version folders such as 1.6/, and any folder
+# LoadFolders.xml names. Everything else in the repo (scripts, docs, CI, .git) stays out.
+SHIPPED_DIRS = {"About", "Assemblies", "Defs", "Languages", "News", "Patches", "Sounds", "Textures"}
+SHIPPED_FILES = {"LICENSE", "LICENSE.md", "LoadFolders.xml", "README.md", "Version.txt"}
+VERSION_DIR = re.compile(r"^\d+\.\d+$")
+
+MARKER_FILE = "zz_ReleaseCheckMarker.xml"
+MARKER_XML = "ReleaseCheckMarkerXml"
+MARKER_CONFIG = "ReleaseCheckMarkerConfig"
+
+IS_WINDOWS = os.name == "nt"
+IS_MAC = sys.platform == "darwin"
+
+
+class Fail(Exception):
+    pass
+
+
+def step(msg):
+    print(f"== {msg}", flush=True)
+
+
+def git(*args, binary=False):
+    out = subprocess.run(["git", "-C", str(REPO), *args], check=True, capture_output=True)
+    return out.stdout if binary else out.stdout.decode("utf-8")
+
+
+# --- what ships -----------------------------------------------------------------------------
+
+def load_folder_dirs(text):
+    """Top-level folders named in a LoadFolders.xml."""
+    if not text:
+        return set()
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError as e:
+        raise Fail(f"LoadFolders.xml does not parse: {e}")
+    dirs = set()
+    for li in root.iter("li"):
+        top = (li.text or "").strip().strip("/\\").replace("\\", "/").split("/")[0]
+        if top and top != ".":
+            dirs.add(top)
+    return dirs
+
+
+def is_shipped(path, extra_dirs):
+    parts = path.split("/")
+    top = parts[0]
+    if parts[-1] == MARKER_FILE:
+        return False
+    if len(parts) == 1:
+        return top in SHIPPED_FILES
+    return top in SHIPPED_DIRS or top in extra_dirs or bool(VERSION_DIR.match(top))
+
+
+def shipped_paths(rev=None):
+    """Shipped files at a commit, or in the working tree (tracked and untracked, not ignored)."""
+    if rev:
+        names = git("ls-tree", "-r", "-z", "--name-only", rev).split("\0")
+        try:
+            lf = git("show", f"{rev}:LoadFolders.xml")
+        except subprocess.CalledProcessError:
+            lf = ""
+    else:
+        names = git("ls-files", "-z", "--cached", "--others", "--exclude-standard").split("\0")
+        names = [n for n in names if n and (REPO / n).is_file()]
+        lf_path = REPO / "LoadFolders.xml"
+        lf = lf_path.read_text(encoding="utf-8") if lf_path.is_file() else ""
+    extra = load_folder_dirs(lf)
+    return sorted({n for n in names if n and is_shipped(n, extra)})
+
+
+def dirty_shipped_paths():
+    out = git("status", "--porcelain", "-z", "--untracked-files=all")
+    extra = load_folder_dirs((REPO / "LoadFolders.xml").read_text(encoding="utf-8")
+                             if (REPO / "LoadFolders.xml").is_file() else "")
+    dirty = []
+    entries = out.split("\0")
+    i = 0
+    while i < len(entries):
+        e = entries[i]
+        i += 1
+        if not e:
+            continue
+        code, path = e[:2], e[3:]
+        if "R" in code or "C" in code:  # renames and copies carry the old path as the next entry
+            i += 1
+        if is_shipped(path, extra):
+            dirty.append(f"{code} {path}")
+    return dirty
+
+
+# --- build ----------------------------------------------------------------------------------
+
+def _rmtree(path):
+    def retry_writable(func, p, _exc):  # read-only files (e.g. from git on Windows)
+        os.chmod(p, stat.S_IWRITE)
+        func(p)
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(path, onexc=retry_writable)
+    else:
+        shutil.rmtree(path, onerror=retry_writable)
+
+
+def build(from_worktree=False):
+    """Fill dist/ with the shipped files of HEAD (or of the working tree, for test runs)."""
+    if is_link(DIST):
+        raise Fail(f"{DIST} is a link; refusing to build into it")
+    head = git("rev-parse", "HEAD").strip()
+    files = shipped_paths(None if from_worktree else "HEAD")
+    if "About/About.xml" not in files:
+        raise Fail("About/About.xml is not in the build")
+    if BUILD_INFO.exists():  # so a build that fails partway is never described as a good one
+        BUILD_INFO.unlink()
+    if DIST.exists():
+        _rmtree(DIST)
+    DIST.mkdir()
+    if from_worktree:
+        for name in files:
+            dest = DIST / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(REPO / name, dest)
+    else:
+        tops = sorted({n.split("/")[0] for n in files})
+        data = git("archive", "--format=tar", "HEAD", "--", *tops, binary=True)
+        wanted = set(files)
+        with tempfile.TemporaryFile() as tmp:
+            tmp.write(data)
+            tmp.seek(0)
+            with tarfile.open(fileobj=tmp) as tar:
+                members = [m for m in tar.getmembers() if m.isfile() and m.name in wanted]
+                if len(members) != len(wanted):
+                    missing = sorted(wanted - {m.name for m in members})
+                    raise Fail("these shipped paths are not regular files (symlinks?): " + ", ".join(missing))
+                if hasattr(tarfile, "data_filter"):
+                    tar.extractall(DIST, members=members, filter="data")
+                else:
+                    tar.extractall(DIST, members=members)
+    info = {"commit": head, "worktree": from_worktree, "files": len(files),
+            "built": datetime.now().isoformat(timespec="seconds")}
+    BUILD_INFO.write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
+    src = "working tree" if from_worktree else f"HEAD {head[:7]}"
+    print(f"  built {len(files)} files from {src} into {DIST}")
+    return info
+
+
+# --- link -----------------------------------------------------------------------------------
+
+def is_junction(p):
+    if hasattr(os.path, "isjunction"):
+        return os.path.isjunction(p)
+    try:
+        st = os.lstat(p)
+    except OSError:
+        return False
+    return getattr(st, "st_reparse_tag", None) == getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", -1)
+
+
+def is_link(p):
+    return os.path.islink(p) or is_junction(p)
+
+
+def link_target(p):
+    t = os.readlink(p)
+    if t.startswith("\\\\?\\"):
+        t = t[4:]
+    t = Path(t)
+    if not t.is_absolute():
+        t = Path(p).parent / t
+    return Path(os.path.abspath(t))
+
+
+def same_path(a, b):
+    return os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
+
+
+def remove_link(p):
+    """Remove the link itself, never what it points at."""
+    if not is_link(p):
+        raise Fail(f"{p} is not a link; not removing it")
+    if is_junction(p) or (IS_WINDOWS and os.path.isdir(p)):
+        os.rmdir(p)  # removes a junction or directory symlink, not the target's contents
+    else:
+        os.unlink(p)
+
+
+def make_link(target, p):
+    try:
+        if IS_WINDOWS:
+            import _winapi  # junctions need no admin rights or developer mode, unlike symlinks
+            _winapi.CreateJunction(str(target), str(p))
+        else:
+            os.symlink(str(target), str(p), target_is_directory=True)
+    except OSError as e:
+        raise Fail(f"could not link {p} -> {target}: {e}")
+
+
+def require_mods_dir(mods_dir):
+    if not Path(mods_dir).is_dir():
+        raise Fail(f"Mods folder {mods_dir} not found; pass --mods-dir")
+
+
+def package_id(mod_dir):
+    about = Path(mod_dir) / "About" / "About.xml"
+    try:
+        el = ET.parse(about).getroot().find("packageId")
+    except (OSError, ET.ParseError):
+        return None
+    return el.text.strip().lower() if el is not None and el.text else None
+
+
+def our_package_id():
+    pid = package_id(REPO)
+    if not pid:
+        raise Fail("no packageId in About/About.xml")
+    return pid
+
+
+def duplicates(mods_dir, link):
+    """Other entries in the Mods folder with this mod's packageId. The game loads only one
+    copy of a packageId from the Mods folder and logs an error for the rest."""
+    pid = our_package_id()
+    found = []
+    for child in sorted(Path(mods_dir).iterdir()):
+        if same_path(child, link) or not child.is_dir():
+            continue
+        if package_id(child) == pid:
+            found.append(child)
+    return found
+
+
+def link_mode(target):
+    if same_path(target, REPO):
+        return "dev"
+    if same_path(target, DIST):
+        return "release"
+    return "other"
+
+
+def set_link(mods_dir, mode):
+    require_mods_dir(mods_dir)
+    link = Path(mods_dir) / LINK_NAME
+    target = REPO if mode == "dev" else DIST
+    if mode == "release" and not (DIST / "About" / "About.xml").is_file():
+        raise Fail("dist/ has no build. Run `release.py build` (or `release.py check`) first.")
+    dups = duplicates(mods_dir, link)
+    if dups:
+        raise Fail("other copies of this mod are in the Mods folder; move them out first:\n  " +
+                   "\n  ".join(str(d) for d in dups))
+    if os.path.lexists(link):
+        if not is_link(link):
+            raise Fail(f"{link} is a real folder, not a link. Move it out of the Mods folder first.")
+        if same_path(link_target(link), target):
+            print(f"  {link} -> {target} ({mode} mode), unchanged")
+            return
+        remove_link(link)
+    make_link(target, link)
+    print(f"  {link} -> {target} ({mode} mode)")
+
+
+def link_status(mods_dir):
+    require_mods_dir(mods_dir)
+    link = Path(mods_dir) / LINK_NAME
+    if not os.path.lexists(link):
+        print(f"  {link} does not exist")
+    elif not is_link(link):
+        print(f"  {link} is a real folder, not a link")
+    else:
+        t = link_target(link)
+        print(f"  {link} -> {t} ({link_mode(t)} mode)")
+    if BUILD_INFO.is_file() and (DIST / "About" / "About.xml").is_file():
+        info = json.loads(BUILD_INFO.read_text(encoding="utf-8"))
+        src = "working tree" if info["worktree"] else info["commit"][:7]
+        head = git("rev-parse", "HEAD").strip()
+        note = "" if info["commit"] == head and not info["worktree"] else "  (not HEAD)"
+        print(f"  dist/: {info['files']} files from {src}, built {info['built']}{note}")
+    else:
+        print("  dist/: not built")
+    for d in duplicates(mods_dir, link):
+        print(f"  WARNING: another copy of this mod is in the Mods folder: {d}")
+
+
+# --- game and user data ---------------------------------------------------------------------
+
+def steam_roots():
+    roots = []
+    if IS_WINDOWS:
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as k:
+                roots.append(Path(winreg.QueryValueEx(k, "SteamPath")[0]))
+        except OSError:
+            pass
+        roots.append(Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Steam")
+    elif IS_MAC:
+        roots.append(Path.home() / "Library" / "Application Support" / "Steam")
+    else:
+        roots += [Path.home() / ".steam" / "steam", Path.home() / ".local" / "share" / "Steam"]
+    libs = []
+    for root in roots:
+        libs.append(root)
+        vdf = root / "steamapps" / "libraryfolders.vdf"
+        if vdf.is_file():
+            for m in re.finditer(r'"path"\s+"(.+?)"', vdf.read_text(encoding="utf-8", errors="replace")):
+                libs.append(Path(m.group(1).replace("\\\\", "\\")))
+    seen, out = set(), []
+    for lib in libs:
+        g = lib / "steamapps" / "common" / "RimWorld"
+        key = os.path.normcase(str(g))
+        if key not in seen and g.is_dir():
+            seen.add(key)
+            out.append(g)
+    return out
+
+
+class Game:
+    def __init__(self, game_dir):
+        self.dir = Path(game_dir)
+        apps = sorted(self.dir.glob("*.app"))
+        bases = [self.dir] + [b for a in apps for b in (a, a / "Contents" / "Resources")]
+        self.base = next((b for b in bases if (b / "Data" / "Core").is_dir()), None)
+        if not self.base:
+            raise Fail(f"no Data/Core folder under {self.dir}; is this the RimWorld folder?")
+        self.data = self.base / "Data"
+        self.mods = next((b / "Mods" for b in [self.base] + bases if (b / "Mods").is_dir()), self.base / "Mods")
+        vf = next((b / "Version.txt" for b in [self.base] + bases if (b / "Version.txt").is_file()), None)
+        self.version = vf.read_text(encoding="utf-8").strip() if vf else "unknown"
+        self.exe = None
+        if IS_WINDOWS:
+            self.exe = next((p for p in (self.dir / "RimWorld.exe", self.dir / "RimWorldWin64.exe") if p.is_file()), None)
+        elif IS_MAC:
+            for a in apps:
+                macos = a / "Contents" / "MacOS"
+                exes = sorted(p for p in macos.iterdir() if p.is_file() and os.access(p, os.X_OK)) if macos.is_dir() else []
+                if exes:
+                    self.exe = exes[0]
+                    break
+        else:
+            self.exe = next((p for p in sorted(self.dir.glob("RimWorld*")) if p.is_file() and os.access(p, os.X_OK)), None)
+
+
+def locate_game(arg):
+    if arg:
+        return Game(arg)
+    if os.environ.get("RIMWORLD_DIR"):
+        return Game(os.environ["RIMWORLD_DIR"])
+    found = steam_roots()
+    if not found:
+        raise Fail("RimWorld not found in any Steam library. Pass --game-dir or set RIMWORLD_DIR.")
+    if len(found) > 1:
+        print(f"  RimWorld found in {len(found)} places; using {found[0]} (pass --game-dir to choose)")
+    return Game(found[0])
+
+
+def mods_dir_from(args, need_game=False):
+    if args.mods_dir and not need_game:
+        return Path(args.mods_dir), None
+    game = locate_game(args.game_dir)
+    return (Path(args.mods_dir) if args.mods_dir else game.mods), game
+
+
+def user_dir(arg):
+    if arg:
+        return Path(arg)
+    if IS_WINDOWS:
+        return Path(os.environ["USERPROFILE"]) / "AppData" / "LocalLow" / "Ludeon Studios" / "RimWorld by Ludeon Studios"
+    if IS_MAC:
+        return Path.home() / "Library" / "Application Support" / "RimWorld"
+    return Path.home() / ".config" / "unity3d" / "Ludeon Studios" / "RimWorld by Ludeon Studios"
+
+
+def log_candidates(udir, arg):
+    if arg:
+        return [Path(arg)]
+    c = [udir / "Logs" / "Player.log", udir / "Player.log"]
+    if IS_MAC:
+        c.append(Path.home() / "Library" / "Logs" / "Ludeon Studios" / "RimWorld by Ludeon Studios" / "Player.log")
+    return c
+
+
+def game_running(exe):
+    name = exe.name
+    if IS_WINDOWS:
+        out = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {name}", "/NH"], capture_output=True, text=True).stdout
+        return name.lower() in out.lower()
+    return subprocess.run(["pgrep", "-x", name], capture_output=True).returncode == 0
+
+
+def kill_game(exe):
+    if IS_WINDOWS:
+        subprocess.run(["taskkill", "/F", "/IM", exe.name], capture_output=True)
+    else:
+        subprocess.run(["pkill", "-x", exe.name], capture_output=True)
+
+
+# --- the release gate -----------------------------------------------------------------------
+
+MARKER_DEFS = f"""<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/release.py check and deleted when it finishes. Never commit this file. -->
+<Defs>
+  <HediffDef>
+    <defName>{MARKER_XML}</defName>
+    <label>release check marker</label>
+    <releaseCheckNoSuchField>1</releaseCheckNoSuchField>
+  </HediffDef>
+  <ThingDef>
+    <defName>{MARKER_CONFIG}</defName>
+  </ThingDef>
+</Defs>
+"""
+
+ENTRY_HEAD = re.compile(r"^\d{4}-\d\d-\d\d \S+\s+(INFO|WARN|ERROR)\s+\[([^\]]+)\]")
+
+
+def parse_log(text):
+    """Group the log into entries: a headline "date time LEVEL [Category] message" plus its
+    continuation lines (stack traces)."""
+    entries, cur = [], None
+    for line in text.splitlines():
+        m = ENTRY_HEAD.match(line)
+        if m:
+            if cur:
+                entries.append(cur)
+            cur = {"level": m.group(1), "category": m.group(2), "head": line, "text": line}
+        elif cur:
+            cur["text"] += "\n" + line
+    if cur:
+        entries.append(cur)
+    return entries
+
+
+def def_names(root):
+    names = set()
+    for f in (root / "Defs").rglob("*.xml"):
+        if f.name == MARKER_FILE:
+            continue
+        for el in ET.parse(f).getroot().iter("defName"):
+            if el.text:
+                names.add(el.text.strip())
+    return sorted(names)
+
+
+def check(args):
+    game = locate_game(args.game_dir)
+    mods = Path(args.mods_dir) if args.mods_dir else game.mods
+    udir = user_dir(args.user_dir)
+    mods_config = udir / "Config" / "ModsConfig.xml"
+    backup = mods_config.with_name(mods_config.name + ".release-check.bak")
+    if not game.exe:
+        raise Fail(f"no game executable found in {game.dir} (pass --game-dir)")
+    if game_running(game.exe):
+        raise Fail("RimWorld is running. Close it and run this again.")
+    if not mods_config.is_file():
+        raise Fail(f"{mods_config} not found (pass --user-dir). Start the game once to create it.")
+    if backup.exists():
+        raise Fail(f"{backup} exists: a previous run did not finish. Check ModsConfig.xml, then delete the backup.")
+
+    pid = our_package_id()
+    mod_version = (REPO / "Version.txt").read_text(encoding="utf-8").strip()
+    commit = git("rev-parse", "--short", "HEAD").strip()
+    step(f"{pid} {mod_version} ({commit}) on RimWorld {game.version}")
+
+    step("Working tree")
+    dirty = dirty_shipped_paths()
+    for d in dirty:
+        print(f"  {d}")
+    if dirty and not args.allow_dirty:
+        raise Fail("uncommitted changes to shipped files. Commit, stash or move them (or pass "
+                   "--allow-dirty for a test run of the working tree, which cannot qualify a release).")
+    if dirty:
+        print("  --allow-dirty: building the working tree; this run does not qualify a release.")
+    else:
+        print("  clean")
+
+    step("Build")
+    build(from_worktree=bool(dirty))
+
+    step("Static checks")
+    r = subprocess.run([sys.executable, "-I", str(REPO / "scripts" / "validate_mod.py"),
+                        "--mod-root", str(DIST), "--game-data", str(game.data)])
+    if r.returncode != 0:
+        raise Fail("validate_mod.py reported errors")
+
+    step("Release mode")
+    set_link(mods, "release")
+
+    names = def_names(DIST)
+    words = [pid, LINK_NAME, REPO.name] + names
+    word_re = re.compile("|".join(r"\b" + re.escape(w) + r"\b" for w in words), re.IGNORECASE)
+    probe_re = re.compile(f"{MARKER_XML}|{MARKER_CONFIG}")
+
+    marker = DIST / "Defs" / MARKER_FILE
+    logs = log_candidates(udir, args.log_file)
+    before = {p: (p.stat().st_mtime if p.is_file() else 0) for p in logs}
+    proc = None
+    ids = []
+
+    step("Configure mods")
+    shutil.copy2(mods_config, backup)
+    try:
+        marker.write_text(MARKER_DEFS, encoding="utf-8")
+        tree = ET.parse(mods_config)
+        root = tree.getroot()
+        active = root.find("activeMods")
+        for li in list(active):
+            active.remove(li)
+        ids = ["ludeon.rimworld"]
+        if args.include_expansions:
+            ids += [li.text.strip() for li in root.findall("knownExpansions/li") if li.text]
+        ids.append(pid)
+        for i in ids:
+            ET.SubElement(active, "li").text = i
+        tree.write(mods_config, encoding="utf-8", xml_declaration=True)
+        print(f"  active: {', '.join(ids)}")
+
+        step("Start RimWorld")
+        started = time.time()
+        proc = subprocess.Popen([str(game.exe)], cwd=str(game.dir))
+        log, last_size, last_change, ready = None, -1, time.time(), False
+        while time.time() - started < args.timeout:
+            time.sleep(2)
+            if proc.poll() is not None:
+                raise Fail(f"RimWorld exited during loading (code {proc.returncode})")
+            if not log:
+                log = next((p for p in logs if p.is_file() and p.stat().st_mtime > max(before[p], started - 1)), None)
+                if not log:
+                    continue
+                print(f"  log: {log}")
+            size = log.stat().st_size
+            if size != last_size:
+                last_size, last_change = size, time.time()
+                continue
+            text = log.read_text(encoding="utf-8", errors="replace")
+            if MARKER_CONFIG in text and time.time() - last_change >= args.settle:
+                ready = True
+                break
+        if not log:
+            raise Fail("the game never wrote a log in the expected places: " + ", ".join(map(str, logs)) +
+                       ". Pass --log-file.")
+        if not ready:
+            raise Fail(f"loading did not reach the end within {args.timeout} s: the config-error marker "
+                       f"never appeared in {log}. Either loading is stuck or slow (raise --timeout), or the "
+                       f"game loaded another copy of {pid} instead of dist/.")
+        text = log.read_text(encoding="utf-8", errors="replace")
+        if MARKER_XML not in text:
+            raise Fail("the XML-error marker never appeared, so dist/'s Defs may not be the ones the game loaded")
+        print(f"  loading finished and the log settled after {time.time() - started:.0f} s")
+    finally:
+        # Each cleanup step is best effort, so that a failure in one (or a second Ctrl+C during
+        # the waits) still leaves ModsConfig.xml restored by the innermost finally.
+        try:
+            try:
+                if proc and proc.poll() is None:
+                    proc.kill()
+                    proc.wait(30)
+                # The game may have relaunched itself through Steam. Nothing else was running at
+                # the start, so any RimWorld now is ours; give a relaunch a moment to show up.
+                for _ in range(5):
+                    if game_running(game.exe):
+                        kill_game(game.exe)
+                        time.sleep(2)
+                        break
+                    time.sleep(2)
+            except Exception as e:
+                print(f"  WARNING: could not stop the game: {e}")
+            try:
+                if marker.exists():
+                    marker.unlink()
+            except Exception as e:
+                print(f"  WARNING: could not remove {marker}: {e}. Delete it by hand.")
+        finally:
+            shutil.copy2(backup, mods_config)
+            backup.unlink()
+            print("  ModsConfig.xml restored")
+
+    step("Scan log")
+    out_dir = Path(tempfile.gettempdir()) / "rimworld-release-check"
+    out_dir.mkdir(exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    kept = out_dir / f"{stamp}-{pid}-{mod_version}-rw{game.version.split(' ')[0]}.log".replace(" ", "_")
+    shutil.copy2(log, kept)
+    entries = parse_log(kept.read_text(encoding="utf-8", errors="replace"))
+    if not any(e["category"] == "Verse" for e in entries):
+        raise Fail(f"no [Verse] entries in the log: either the game did not get as far as loading mods, "
+                   f"or the log is in a format this script does not read (it reads the 1.7 format). See {kept}")
+    probes = [e for e in entries if probe_re.search(e["text"])]
+    print(f"  marker lines (expected, ignored): {len(probes)}")
+    problems = [e for e in entries if not probe_re.search(e["text"]) and (
+        (e["level"] == "ERROR" and e["category"] == "Verse") or
+        (e["level"] != "INFO" and word_re.search(e["text"])))]
+    verse_warnings = [e for e in entries if e["level"] == "WARN" and e["category"] == "Verse" and e not in problems]
+
+    def head(e):
+        h = e["head"]
+        return h if len(h) <= 300 else h[:300] + " ..."
+
+    summary = [
+        f"mod: {pid} {mod_version} ({commit}){' DIRTY' if dirty else ''}",
+        f"game: {game.version}",
+        f"mods: {', '.join(ids)}",
+        f"log: {kept}",
+        f"problems: {len(problems)}",
+        *[f"  {head(e)}" for e in problems],
+        f"other [Verse] warnings (not about this mod): {len(verse_warnings)}",
+        *[f"  {head(e)}" for e in verse_warnings],
+    ]
+    kept.with_suffix(".summary.txt").write_text("\n".join(summary) + "\n", encoding="utf-8")
+    print("\n".join(summary))
+    print(f"Mods/{LINK_NAME} now points at dist/ (release mode). Do the spawn test and the Workshop "
+          f"upload from it, then run `release.py link dev`.")
+    if problems:
+        raise Fail("load errors found (see above)")
+    if dirty:
+        print("PASS (working tree build: not a release qualification)")
+    else:
+        print(f"PASS: {pid} {mod_version} ({commit}) loads cleanly on RimWorld {game.version}")
+
+
+# --- command line ---------------------------------------------------------------------------
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--game-dir", help="the RimWorld folder (default: found in your Steam libraries)")
+    common.add_argument("--mods-dir", help="the game's Mods folder (default: the game's own)")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    p = sub.add_parser("link", parents=[common], help="point Mods/Antibiotics at the checkout or dist/")
+    p.add_argument("mode", choices=["dev", "release", "status", "off"])
+
+    p = sub.add_parser("build", help="copy the shipped files of HEAD into dist/")
+    p.add_argument("--worktree", action="store_true",
+                   help="build the working tree instead of HEAD (for testing; not for release)")
+
+    p = sub.add_parser("check", parents=[common], help="the release gate (see RELEASE.md)")
+    p.add_argument("--include-expansions", action="store_true", help="also activate the official expansions")
+    p.add_argument("--allow-dirty", action="store_true", help="test the working tree; cannot qualify a release")
+    p.add_argument("--user-dir", help="the game's user-data folder (holds Config/ModsConfig.xml)")
+    p.add_argument("--log-file", help="the game's Player.log")
+    p.add_argument("--timeout", type=int, default=600, help="seconds to wait for loading (default 600)")
+    p.add_argument("--settle", type=int, default=30,
+                   help="seconds the log must stay unchanged once loading has finished (default 30)")
+    args = ap.parse_args(argv)
+
+    try:
+        if args.cmd == "build":
+            step("Build")
+            build(from_worktree=args.worktree)
+        elif args.cmd == "link":
+            mods, _ = mods_dir_from(args)
+            step(f"Link ({mods})")
+            if args.mode == "status":
+                link_status(mods)
+            elif args.mode == "off":
+                link = mods / LINK_NAME
+                if os.path.lexists(link):
+                    remove_link(link)
+                    print(f"  removed {link}")
+                else:
+                    print(f"  {link} does not exist")
+            else:
+                set_link(mods, args.mode)
+        elif args.cmd == "check":
+            check(args)
+    except Fail as e:
+        sys.stdout.flush()
+        print(f"FAIL: {e}", file=sys.stderr)
+        return 1
+    except subprocess.CalledProcessError as e:
+        print(f"FAIL: {' '.join(map(str, e.cmd))} exited with {e.returncode}: "
+              f"{(e.stderr or b'').decode('utf-8', 'replace').strip()}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
