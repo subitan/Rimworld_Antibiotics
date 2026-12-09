@@ -44,7 +44,8 @@ A release is a tagged commit on `main` that has passed the release gate on every
 it claims in `About/About.xml`. Static checks and the tooling's own tests run in CI on every PR
 (`.github/workflows/validate.yml`); the gate needs the game, so it runs locally.
 
-1. Merge everything for the release into `main` and check it out. Bump `Version.txt` and commit.
+1. Merge everything for the release into `main` and check it out. Bump `Version.txt`,
+   add a `## <version>` section to `CHANGELOG.md` listing what changed for players, and commit.
 2. Close RimWorld, then run the gate:
 
    ```
@@ -70,7 +71,7 @@ it claims in `About/About.xml`. Static checks and the tooling's own tests run in
    have a pawn take each one, and check the effect, its duration and the immunity gain on the
    Health tab. The debug log must show no errors.
 5. Tag the commit (`git tag v<version>`), push the tag, and create the GitHub release with the
-   game versions tested and the gate's summary lines.
+   changelog entry, the game versions tested and the gate's summary lines.
 6. Close RimWorld and upload:
 
    ```
@@ -92,9 +93,11 @@ it claims in `About/About.xml`. Static checks and the tooling's own tests run in
      checked through Steam's public web API, and the upload refuses if that check can't be made.
 
    `--dry-run` checks all of that and shows what would be uploaded. Without `--yes` it asks you
-   to confirm. The change note defaults to a link to the GitHub release; use `--change-note` or
-   `--change-note-file` for your own. `--description-file` replaces the Workshop description
-   (Steam BBCode); without it the description is left alone.
+   to confirm. The change note is this version's section of `CHANGELOG.md` (as committed, in plain
+   text) plus a link to the GitHub release, and the upload refuses if there is no such section.
+   Use `--change-note` or `--change-note-file` to write your own instead.
+   `--description-file` replaces the Workshop description (Steam BBCode); without it the
+   description is left alone.
 
    Fallback, if the script can't reach Steam: in game with dev mode on, open **Mods**, open the
    menu on **Antibiotics** and choose **Update on Steam Workshop**. Untick **Build asset pack**
