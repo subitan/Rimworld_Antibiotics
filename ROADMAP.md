@@ -53,16 +53,20 @@ mod's first assembly.
 - **No Harmony unless it becomes necessary.** Keep "no dependencies other than the base game".
 - **Scope: bacterial infections and parasites, not mechanites** (mechanites maybe later).
   Malaria and viral diseases get their own drugs in 0.4.
-- **Saves:** existing saves must keep loading. Once there's code, use a deprecation cycle: old
-  saves load and are migrated, new saves are written with the new defs, and the old defs are
-  removed a few releases later.
+- **Saves:** existing saves must keep loading. The current drugs become legacy items that are
+  used up, not converted (see "Legacy drugs" below).
+- **DLC and other mods' content is optional and non-breaking.** Every disease targeted so far is
+  in Core (wound infection, plague, lung rot, gut worms, muscle parasites, malaria, sleeping
+  sickness, flu, and the animal variants `Animal_Plague` and `Animal_Flu`). Anything that touches
+  a DLC's or another mod's defs goes in patches that apply only when that content is loaded
+  (`MayRequire` / `PatchOperationFindMod`), so the mod loads cleanly with or without it.
 
 **How each target disease progresses** (from the 1.7 data). The game uses three mechanisms, so
 the drug needs a different effect for each:
 
 | Disease | Mechanism in game | What the antibiotic should do |
 | --- | --- | --- |
-| Wound infection, plague (+ animal plague) | Immunity race (`HediffComp_Immunizable`) | Slow the severity gain while untreated by immunity |
+| Wound infection, plague (+ animal plague) | Immunity race (`HediffComp_Immunizable`) | Slow the severity gain until the pawn becomes immune |
 | Lung rot ("a bacterial disease" in its description) | Steady severity gain (`HediffComp_SeverityPerDay`), then goes away after a set time (`Disappears`) | Slow the severity gain |
 | Gut worms, muscle parasites | No progression; cleared by enough tending (`HediffComp_TendDuration`) | Help clear them: count toward tend quality, or clear faster |
 
@@ -85,10 +89,37 @@ lives in XML patches, so it can be tuned and extended for other mods' diseases.
 Also in 0.3:
 
 - Rewrite the descriptions to match the new mechanic.
-- Back-compatibility: keep the effect hediffs' defNames, or migrate them on load with a
-  back-compatibility converter as part of the deprecation cycle.
+- Legacy drugs (below).
 - Build pipeline: compile in CI, ship per-version `Assemblies` folders with a `LoadFolders.xml`
   when 1.6 and 1.7 need different builds, and extend the release gate to cover it.
+
+### Legacy drugs
+
+The new drugs get new defNames. The current three stay in the mod, unchanged in behaviour, as
+legacy items: existing stock keeps working, but nothing makes more of them, so they are used up
+and then gone.
+
+- **Keep** their ThingDefs and effect hediffs under the same defNames (`Penicillin`,
+  `Tetracycline`, `Luminomycin`, `BasicAntibioticEffect`, `AdvancedAntibioticEffect`,
+  `GlitterworldAntibioticEffect`). Saves load with no conversion, and colonists who are mid-dose
+  finish the dose.
+- **Relabel** them "Penicillin (Legacy)" and so on, and say in the description that they've been
+  replaced and what by.
+- **Stop new supply:**
+  - Remove their `recipeMaker`, so there are no recipes to craft them.
+  - Traders: they're in the `Drugs` thing category, which several Core and Royalty traders stock
+    by category, so traders probably sell them today. Set `tradeability` to `Sellable`: colonists
+    can still sell their stock, but traders never generate it.
+  - Check the other ways items appear and exclude the legacy drugs there too: quest rewards,
+    ancient caches and other loot, and pawn inventories.
+- **Saved bills:** a colony's existing bills to make the old drugs would point at removed
+  recipes. Map the old recipe defNames to the new drugs' recipes with a back-compatibility
+  converter (`BackCompatibilityConverter`, C#), so those bills switch to the new drug instead of
+  erroring.
+- **Research:** keep the research projects' defNames and point them at the new recipes, so
+  research already done in a save still counts.
+- **Final removal**, a few releases later: delete the legacy defs and add a converter that maps
+  any leftover legacy items to the new drugs, so the oldest saves still load.
 
 ## 0.4: Antibiotics+ (anti-malarials and antivirals)
 
@@ -97,8 +128,13 @@ Same niche, for the non-bacterial diseases. Built on the 0.3 mechanism.
 - **Anti-malarials:** malaria, and probably sleeping sickness (also a protozoan parasite in the
   real world).
 - **Antivirals:** flu (+ animal flu).
-- Undecided: Biotech's infant illness (pathogen not stated), and whether the glitterworld tier
-  covers everything.
+- Not covered: Biotech's infant illness. Its description calls it "effects of various birth
+  complications", and the game only adds it at birth, when the birth goes badly (in natural
+  births and growth vats alike; `PregnancyUtility.ApplyBirthOutcome`). It isn't caught or
+  spread. So it isn't bacterial, viral or mechanite, and no drug in this mod should target it.
+  It also progresses by a fourth mechanism (severity phases that change at random,
+  `HediffComp_RandomizeSeverityPhases`).
+- Undecided: whether the glitterworld tier covers everything.
 - Rename the display name to "Antibiotics+". **Keep `packageId` `subitan.antibiotics`**, so
   subscriptions, other mods' load-order rules and saves keep working.
 
@@ -111,7 +147,8 @@ Same niche, for the non-bacterial diseases. Built on the 0.3 mechanism.
 
 ## Ideas
 
-- Traders stock antibiotics (a `TraderKindDef` patch), so colonies without research can buy them.
+- Traders: confirm in game which traders already sell antibiotics through the `Drugs` category,
+  and whether tech levels limit it; tune with `tradeTags` or `TraderKindDef` patches if needed.
 - Work with drug policies, so sick colonists are dosed automatically.
 - Resistance or overuse: diminishing returns if a colonist takes antibiotics too often.
 - Translations (move player-facing strings into `Languages/`).
