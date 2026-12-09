@@ -40,7 +40,7 @@ It works on infections, plague, lung rot, gut worms and muscle parasites. It doe
     <HediffDef ParentName="AntibioticsBaseHediff">
         <defName>Antibiotics_LuminomycinEffect</defName>
         <label>luminomycin</label>
-        <description>Infections, plague and lung rot get worse 50% more slowly.</description>
+        <description>Infections, plague and lung rot get worse 55% more slowly.</description>
         <comps>
             <li Class="HediffCompProperties_SeverityPerDay">
                 <showHoursToRecover>true</showHoursToRecover>

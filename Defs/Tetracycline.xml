@@ -3,7 +3,7 @@
     <ThingDef ParentName="AntibioticsBase">
         <defName>Antibiotics_Tetracycline</defName>
         <label>tetracycline</label>
-        <description>A broad-spectrum antibiotic drug, made by modifying penoxycyline. It slows bacterial diseases for one day, giving a sick person more time to develop immunity. Each dose also has a 40% chance to clear out parasites.
+        <description>A broad-spectrum antibiotic drug, made by modifying penoxycyline. It strongly slows bacterial diseases for one day, giving a sick person more time to develop immunity. Each dose also has a 40% chance to clear out parasites.
 
 It works on infections, plague, lung rot, gut worms and muscle parasites. It does nothing for malaria, sleeping sickness, flu or mechanites.</description>
         <descriptionHyperlinks><HediffDef>Antibiotics_TetracyclineEffect</HediffDef></descriptionHyperlinks>
@@ -41,7 +41,7 @@ It works on infections, plague, lung rot, gut worms and muscle parasites. It doe
     <HediffDef ParentName="AntibioticsBaseHediff">
         <defName>Antibiotics_TetracyclineEffect</defName>
         <label>tetracycline</label>
-        <description>Infections, plague and lung rot get worse 20% more slowly.</description>
+        <description>Infections, plague and lung rot get worse 35% more slowly.</description>
         <comps>
             <li Class="HediffCompProperties_SeverityPerDay">
                 <showHoursToRecover>true</showHoursToRecover>
