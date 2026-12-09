@@ -72,7 +72,10 @@ mechanites maybe later). Existing saves keep loading. DLC and other mods' conten
   reference assemblies, except that 1.4 spells one setting differently, so it has its own
   `1.4/Patches/Parasites.xml` (see `LoadFolders.xml`).
 - [x] Load a save made with 0.2 that has the old drugs, doses in progress, and bills for them.
-- [ ] Run it on an older version of the game, if one is to hand. Only 1.7 has been run.
+
+**RimWorld 1.4 can't be tested.** We have no copy of it to run, so `1.4/Patches/Parasites.xml` is
+written from its reference assembly alone. Players are told in the changelog. 1.5 and 1.6 haven't
+been run either, but load the same files as 1.7.
 
 **Known side effects:**
 

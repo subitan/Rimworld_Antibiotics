@@ -9,6 +9,7 @@ Steam Workshop change note, so keep entries short and leave out development-only
 - Each dose can also clear gut worms and muscle parasites: a 20% chance for penicillin, 40% for tetracycline, 100% for luminomycin.
 - They no longer help against malaria, sleeping sickness, flu or mechanites.
 - Antibiotics you already have are now "(Legacy)" versions that work as before. They can't be made or bought any more. Existing bills make the new ones.
+- RimWorld 1.4 support is untested: this version has a change just for 1.4 that we have no way to test. If something doesn't work there, please report it.
 
 ## 0.2.0
 
