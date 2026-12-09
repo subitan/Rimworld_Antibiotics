@@ -52,7 +52,8 @@ def find_library(game_dir):
     game_dir = Path(game_dir)
     candidates = [game_dir / LIB_NAME]
     for app in sorted(game_dir.glob("*.app")):
-        for sub in ("Contents/Frameworks", "Contents/MacOS", "Contents/Plugins", "Contents/Resources"):
+        for sub in ("Contents/Frameworks", "Contents/MacOS", "Contents/Plugins", "Contents/Resources",
+                    "Contents/Plugins/steam_api.bundle/Contents/MacOS"):  # Unity's usual place
             candidates.append(app / sub / LIB_NAME)
     for data in sorted(game_dir.glob("*_Data")):
         candidates += [data / "Plugins" / LIB_NAME, data / "Plugins" / "x86_64" / LIB_NAME]
@@ -61,7 +62,7 @@ def find_library(game_dir):
             return c
     # Last resort: a shallow search that skips the big content folders.
     for root, dirs, files in os.walk(game_dir):
-        dirs[:] = [d for d in dirs if d not in ("Data", "Mods") and root.count(os.sep) - str(game_dir).count(os.sep) < 4]
+        dirs[:] = [d for d in dirs if d not in ("Data", "Mods") and root.count(os.sep) - str(game_dir).count(os.sep) < 7]
         if LIB_NAME in files:
             return Path(root) / LIB_NAME
     raise SteamError(f"{LIB_NAME} not found in {game_dir}")
@@ -108,13 +109,22 @@ class Steam:
             if not L.SteamAPI_Init():
                 raise SteamError("Steam API init failed. Is Steam running and logged in, and does the account own RimWorld?")
         self._initialised = True
+        try:
+            self._bind()
+        except Exception:
+            self.close()
+            raise
 
+    def _bind(self):
+        L = self.lib
         self.ugc = self._interface("SteamUGC")
         self.utils = self._interface("SteamUtils")
         self.user = self._interface("SteamUser")
 
         def sig(name, restype, *argtypes):
-            f = getattr(L, name)
+            f = getattr(L, name, None)
+            if f is None:
+                raise SteamError(f"{name} is missing from the Steam library")
             f.restype, f.argtypes = restype, list(argtypes)
             return f
 
@@ -168,7 +178,7 @@ class Steam:
         return int(self._steam_id(self.user))
 
     def update_item(self, file_id, *, title, content_dir, preview, tags, change_note,
-                    description=None, progress=print):
+                    description=None, progress=print, timeout=1800):
         """Upload a new version of an existing Workshop item. Returns (EResult, needs_legal_agreement)."""
         h = self._start(self.ugc, self.app_id, c_uint64(file_id))
         if not h or h == 0xFFFFFFFFFFFFFFFF:
@@ -193,18 +203,26 @@ class Steam:
         failed = c_bool(False)
         last = None
         done_bytes, total_bytes = c_uint64(0), c_uint64(0)
-        while True:
-            self._run_callbacks()
-            if self._call_done(self.utils, c_uint64(call), byref(failed)):
-                break
-            status = self._progress(self.ugc, h, byref(done_bytes), byref(total_bytes))
-            line = ITEM_UPDATE_STATUS.get(status, str(status))
-            if total_bytes.value:
-                line += f" {done_bytes.value * 100 // total_bytes.value}%"
-            if line and line != last:
-                progress(f"  {line}")
-                last = line
-            time.sleep(0.5)
+        started = time.time()
+        try:
+            while True:
+                self._run_callbacks()
+                if self._call_done(self.utils, c_uint64(call), byref(failed)):
+                    break
+                if time.time() - started > timeout:
+                    raise SteamError(f"no answer from Steam after {timeout} s. The upload may or may not "
+                                     "have gone through: check the Workshop page.")
+                status = self._progress(self.ugc, h, byref(done_bytes), byref(total_bytes))
+                line = ITEM_UPDATE_STATUS.get(status, str(status))
+                if total_bytes.value:
+                    line += f" {done_bytes.value * 100 // total_bytes.value}%"
+                if line and line != last:
+                    progress(f"  {line}")
+                    last = line
+                time.sleep(0.5)
+        except KeyboardInterrupt:
+            raise SteamError("interrupted while Steam was uploading. The upload may be partial or may "
+                             "still complete: check the Workshop page before trying again.")
         res = _SubmitResult()
         ok = self._call_result(self.utils, c_uint64(call), byref(res), ctypes.sizeof(res),
                                K_SUBMIT_ITEM_UPDATE_RESULT, byref(failed))

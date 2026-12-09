@@ -26,6 +26,7 @@ set RIMWORLD_DIR. RELEASE.md describes the release process.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -150,6 +151,27 @@ def _rmtree(path):
         shutil.rmtree(path, onerror=retry_writable)
 
 
+def dist_manifest():
+    """{relative path: sha256} of every file now in dist/, so later steps can tell whether
+    dist/ still holds exactly what was built and tested."""
+    out = {}
+    for p in sorted(DIST.rglob("*")):
+        if p.is_file():
+            out[p.relative_to(DIST).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return out
+
+
+def manifest_hash(manifest):
+    return hashlib.sha256(json.dumps(manifest, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def manifest_changes(expected, actual):
+    changes = [f"added {p}" for p in sorted(set(actual) - set(expected))]
+    changes += [f"removed {p}" for p in sorted(set(expected) - set(actual))]
+    changes += [f"changed {p}" for p in sorted(set(expected) & set(actual)) if expected[p] != actual[p]]
+    return changes
+
+
 def build(from_worktree=False):
     """Fill dist/ with the shipped files of HEAD (or of the working tree, for test runs)."""
     if is_link(DIST):
@@ -184,8 +206,10 @@ def build(from_worktree=False):
                     tar.extractall(DIST, members=members, filter="data")
                 else:
                     tar.extractall(DIST, members=members)
+    manifest = dist_manifest()
     info = {"commit": head, "worktree": from_worktree, "files": len(files),
-            "built": datetime.now().isoformat(timespec="seconds")}
+            "built": datetime.now().isoformat(timespec="seconds"),
+            "manifest_hash": manifest_hash(manifest), "manifest": manifest}
     BUILD_INFO.write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     src = "working tree" if from_worktree else f"HEAD {head[:7]}"
     print(f"  built {len(files)} files from {src} into {DIST}")
@@ -521,7 +545,7 @@ def check(args):
         print("  clean")
 
     step("Build")
-    build(from_worktree=bool(dirty))
+    built = build(from_worktree=bool(dirty))
 
     step("Static checks")
     r = subprocess.run([sys.executable, "-I", str(REPO / "scripts" / "validate_mod.py"),
@@ -542,6 +566,7 @@ def check(args):
     before = {p: (p.stat().st_mtime if p.is_file() else 0) for p in logs}
     proc = None
     ids = []
+    marker_left = False
 
     step("Configure mods")
     shutil.copy2(mods_config, backup)
@@ -615,11 +640,14 @@ def check(args):
                 if marker.exists():
                     marker.unlink()
             except Exception as e:
-                print(f"  WARNING: could not remove {marker}: {e}. Delete it by hand.")
+                marker_left = True
+                print(f"  WARNING: could not remove {marker}: {e}")
         finally:
             shutil.copy2(backup, mods_config)
             backup.unlink()
             print("  ModsConfig.xml restored")
+    if marker_left:
+        raise Fail(f"the marker file is still in dist/ ({marker}); delete it and run the gate again")
 
     step("Scan log")
     out_dir = Path(tempfile.gettempdir()) / "rimworld-release-check"
@@ -661,7 +689,13 @@ def check(args):
     if dirty:
         print("PASS (working tree build: not a release qualification)")
     else:
-        record_pass(git("rev-parse", "HEAD").strip(), game.version, args.include_expansions, kept)
+        # Record the pass only for what was actually tested: the commit that was built, with
+        # dist/ unchanged since, and nothing committed or edited meanwhile.
+        if git("rev-parse", "HEAD").strip() != built["commit"] or dirty_shipped_paths():
+            raise Fail("HEAD or the shipped files changed while the gate ran; run it again")
+        if manifest_hash(dist_manifest()) != built["manifest_hash"]:
+            raise Fail("dist/ changed while the gate ran; run it again")
+        record_pass(built["commit"], built["manifest_hash"], game.version, args.include_expansions, kept)
         print(f"PASS: {pid} {mod_version} ({commit}) loads cleanly on RimWorld {game.version}")
 
 
@@ -676,11 +710,12 @@ def load_passes():
         return []
 
 
-def record_pass(commit, game_version, expansions, log):
-    """Remember a clean gate pass, so `upload` can require one for the build it uploads."""
-    passes = [p for p in load_passes() if p.get("commit") == commit]  # keep only HEAD's
-    passes.append({"commit": commit, "game": game_version, "expansions": bool(expansions),
-                   "log": str(log), "time": datetime.now().isoformat(timespec="seconds")})
+def record_pass(commit, build_hash, game_version, expansions, log):
+    """Remember a clean gate pass, so `upload` can require one for the exact build it uploads."""
+    passes = [p for p in load_passes() if p.get("commit") == commit]  # keep only this commit's
+    passes.append({"commit": commit, "build": build_hash, "game": game_version,
+                   "expansions": bool(expansions), "log": str(log),
+                   "time": datetime.now().isoformat(timespec="seconds")})
     CHECKS.write_text(json.dumps(passes, indent=2) + "\n", encoding="utf-8")
 
 
@@ -695,6 +730,54 @@ def github_url():
     return f"https://github.com/{m.group(1)}" if m else None
 
 
+def build_refusals(head, game_version):
+    """Why dist/ must not be uploaded: anything other than exactly the build of HEAD that passed
+    both gate runs on this game version."""
+    refusals = []
+    if dirty_shipped_paths():
+        refusals.append("uncommitted changes to shipped files")
+    info = json.loads(BUILD_INFO.read_text(encoding="utf-8")) if BUILD_INFO.is_file() else None
+    if not info or "manifest" not in info or not (DIST / "About" / "About.xml").is_file():
+        return refusals + ["dist/ is not built; run `release.py check`"]
+    if info["commit"] != head or info["worktree"]:
+        refusals.append("dist/ is not a build of HEAD; run `release.py check` again")
+    changes = manifest_changes(info["manifest"], dist_manifest())
+    if changes:
+        more = f" (and {len(changes) - 5} more)" if len(changes) > 5 else ""
+        refusals.append("dist/ changed since it was built: " + ", ".join(changes[:5]) + more +
+                        "; run `release.py check` again")
+    passed = {p.get("expansions") for p in load_passes()
+              if p.get("commit") == head and p.get("build") == info["manifest_hash"]
+              and p.get("game") == game_version}
+    for exp, label in ((False, "release.py check"), (True, "release.py check --include-expansions")):
+        if exp not in passed:
+            refusals.append(f"no passing `{label}` for this build on RimWorld {game_version}")
+    return refusals
+
+
+def tag_refusals(head, tag):
+    refusals = []
+    if tag not in git("tag", "--points-at", "HEAD").split():
+        return [f"HEAD is not tagged {tag} (tag the release first)"]
+    try:
+        out = git("ls-remote", "--tags", "origin", f"refs/tags/{tag}", f"refs/tags/{tag}^{{}}")
+    except subprocess.CalledProcessError:
+        return [f"could not reach origin to check that {tag} is pushed"]
+    if head not in out.split():
+        refusals.append(f"tag {tag} is not pushed to origin at HEAD (git push origin {tag})")
+    return refusals
+
+
+def workshop_tags(versions):
+    """What the game sends: "Mod", plus each supported version as Major.Minor."""
+    tags = ["Mod"]
+    for v in versions:
+        m = re.match(r"^(\d+)\.(\d+)", v)
+        if m and f"{m.group(1)}.{m.group(2)}" not in tags:
+            tags.append(f"{m.group(1)}.{m.group(2)}")
+    return tags
+
+
 def upload(args):
     import steam_workshop as sw
 
@@ -702,22 +785,10 @@ def upload(args):
     head = git("rev-parse", "HEAD").strip()
     version = (REPO / "Version.txt").read_text(encoding="utf-8").split()[0]
     tag = f"v{version}"
-    refusals = []
 
     step("Release state")
-    if dirty_shipped_paths():
-        refusals.append("uncommitted changes to shipped files")
+    refusals = build_refusals(head, game.version) + tag_refusals(head, tag)
     info = json.loads(BUILD_INFO.read_text(encoding="utf-8")) if BUILD_INFO.is_file() else None
-    if not info or not (DIST / "About" / "About.xml").is_file():
-        refusals.append("dist/ is not built; run `release.py check`")
-    elif info["commit"] != head or info["worktree"]:
-        refusals.append("dist/ is not a build of HEAD; run `release.py check` again")
-    if tag not in git("tag", "--points-at", "HEAD").split():
-        refusals.append(f"HEAD is not tagged {tag} (tag the release first)")
-    passed = {p["expansions"] for p in load_passes() if p.get("commit") == head and p.get("game") == game.version}
-    for exp, label in ((False, "release.py check"), (True, "release.py check --include-expansions")):
-        if exp not in passed:
-            refusals.append(f"no passing `{label}` for HEAD on RimWorld {game.version}")
     if game.exe and game_running(game.exe):
         refusals.append("RimWorld is running; close it first")
 
@@ -726,7 +797,7 @@ def upload(args):
     base = DIST if info else REPO
     title = (about_root.findtext("name") or "").strip()
     versions = [li.text.strip() for li in about_root.findall("supportedVersions/li") if li.text]
-    tags = ["Mod"] + versions  # what the game sends: "Mod" plus each supported version
+    tags = workshop_tags(versions)
     preview = base / "About" / "Preview.png"
     id_file = base / "About" / "PublishedFileId.txt"
     file_id = int(id_file.read_text(encoding="utf-8").strip()) if id_file.is_file() else None
@@ -776,8 +847,8 @@ def upload(args):
                                     f"(owner {details.get('creator')})")
                 if int(details.get("consumer_app_id", 0)) != sw.RIMWORLD_APP_ID:
                     refusals.append(f"item {file_id} is not a RimWorld item")
-            except Exception as e:  # the check is a convenience; Steam enforces ownership anyway
-                print(f"  WARNING: could not read the item's public details: {e}")
+            except Exception as e:  # fail closed: never upload to an item we couldn't verify
+                refusals.append(f"could not verify who owns item {file_id}: {e}")
 
         if refusals:
             raise Fail("not uploading:\n  " + "\n  ".join(refusals))
@@ -786,7 +857,8 @@ def upload(args):
             return
         if not args.yes:
             if not sys.stdin.isatty():
-                raise Fail("no terminal to confirm in; pass --yes to upload without a prompt")
+                raise Fail("no terminal to confirm in; pass --yes to upload without a prompt "
+                           "(in Git Bash on Windows, run through `winpty`, or use PowerShell)")
             if input(f"Upload {title} {version} to the Workshop? Type 'upload' to confirm: ").strip() != "upload":
                 raise Fail("not confirmed; nothing was uploaded")
 
