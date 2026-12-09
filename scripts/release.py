@@ -730,6 +730,39 @@ def github_url():
     return f"https://github.com/{m.group(1)}" if m else None
 
 
+# Steam's limit for a change note (k_cchPublishedDocumentChangeDescriptionMax), in bytes.
+CHANGE_NOTE_MAX = 8000
+
+
+def changelog_section(text, version):
+    """The body of "## <version>" in CHANGELOG.md as plain text, or None if it's missing or empty.
+    Plain text, because Markdown doesn't render in a Workshop change note."""
+    m = re.search(rf"^##[ \t]+v?{re.escape(version)}(?![\w.])[^\n]*\n(.*?)(?=^##[ \t]|\Z)",
+                  text.replace("\r\n", "\n"), re.M | re.S)
+    if not m:
+        return None
+    body = re.sub(r"\n[ \t]+(?![-*\s])", " ", m.group(1))     # join wrapped bullet lines
+    body = re.sub(r"^([ \t]*)\*[ \t]", r"\1- ", body, flags=re.M)
+    body = re.sub(r"^#+[ \t]*", "", body, flags=re.M)
+    body = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", body)
+    body = body.replace("**", "").replace("`", "")
+    return body.strip() or None
+
+
+def default_change_note(title, version, tag):
+    """The committed changelog's entry for this version, with a link to the full release notes."""
+    try:
+        text = git("show", "HEAD:CHANGELOG.md")
+    except subprocess.CalledProcessError:
+        text = ""
+    changes = changelog_section(text, version)
+    if not changes:
+        return None
+    gh = github_url()
+    link = f"\n\nFull release notes: {gh}/releases/tag/{tag}" if gh else ""
+    return f"{title} {version}\n\n{changes}{link}"
+
+
 def build_refusals(head, game_version):
     """Why dist/ must not be uploaded: anything other than exactly the build of HEAD that passed
     both gate runs on this game version."""
@@ -828,8 +861,13 @@ def upload(args):
     elif args.change_note:
         note = args.change_note
     else:
-        gh = github_url()
-        note = f"{title} {version}." + (f" Release notes: {gh}/releases/tag/{tag}" if gh else "")
+        note = default_change_note(title, version, tag)
+        if note is None:
+            refusals.append(f"CHANGELOG.md has no committed entry for {version}; add a '## {version}' section "
+                            "(or pass --change-note)")
+            note = ""
+    if len(note.encode("utf-8")) > CHANGE_NOTE_MAX:
+        refusals.append(f"the change note is longer than Steam's limit of {CHANGE_NOTE_MAX} bytes")
     description = Path(args.description_file).read_text(encoding="utf-8") if args.description_file else None
 
     files = [p for p in DIST.rglob("*") if p.is_file()] if DIST.is_dir() else []
@@ -841,7 +879,9 @@ def upload(args):
           + (f", built from {info['commit'][:7]}" if info else ""))
     print(f"  preview:     {preview}")
     print(f"  description: {'replaced from ' + args.description_file if description is not None else 'unchanged'}")
-    print(f"  change note: {note}")
+    print("  change note:")
+    for line in (note or "(none)").splitlines():
+        print(f"    {line}".rstrip())
 
     step("Steam")
     try:
@@ -923,7 +963,7 @@ def main(argv=None):
     p.add_argument("--game-dir", help="the RimWorld folder (default: found in your Steam libraries)")
     p.add_argument("--dry-run", action="store_true", help="check everything and show the upload, but don't upload")
     p.add_argument("--yes", action="store_true", help="don't ask for confirmation (for remote or scripted use)")
-    p.add_argument("--change-note", help="the Workshop change note (default: points at the GitHub release)")
+    p.add_argument("--change-note", help="the Workshop change note (default: this version's entry in CHANGELOG.md)")
     p.add_argument("--change-note-file", help="read the change note from a file")
     p.add_argument("--description-file", help="replace the Workshop description with this file (Steam BBCode)")
     args = ap.parse_args(argv)
