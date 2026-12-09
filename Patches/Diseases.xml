@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+    <!-- What the antibiotics do to each disease. Everything here is the base game's own machinery:
+         no code, so no Harmony and no assembly. -->
+
+    <!-- Diseases that race against immunity: the drug multiplies how fast they get worse. -->
+    <Operation Class="PatchOperationConditional">
+        <xpath>Defs/HediffDef[defName="WoundInfection"]/comps/li[@Class="HediffCompProperties_Immunizable"]</xpath>
+        <match Class="PatchOperationConditional">
+            <xpath>Defs/HediffDef[defName="WoundInfection"]/comps/li[@Class="HediffCompProperties_Immunizable"]/severityFactorsFromHediffs</xpath>
+            <match Class="PatchOperationAdd">
+                <xpath>Defs/HediffDef[defName="WoundInfection"]/comps/li[@Class="HediffCompProperties_Immunizable"]/severityFactorsFromHediffs</xpath>
+                <value>
+                    <li>
+                        <hediffDef>Antibiotics_PenicillinEffect</hediffDef>
+                        <factor>0.9</factor>
+                    </li>
+                    <li>
+                        <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
+                        <factor>0.8</factor>
+                    </li>
+                    <li>
+                        <hediffDef>Antibiotics_LuminomycinEffect</hediffDef>
+                        <factor>0.5</factor>
+                    </li>
+                </value>
+            </match>
+            <nomatch Class="PatchOperationAdd">
+                <xpath>Defs/HediffDef[defName="WoundInfection"]/comps/li[@Class="HediffCompProperties_Immunizable"]</xpath>
+                <value>
+                    <severityFactorsFromHediffs>
+                        <li>
+                            <hediffDef>Antibiotics_PenicillinEffect</hediffDef>
+                            <factor>0.9</factor>
+                        </li>
+                        <li>
+                            <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
+                            <factor>0.8</factor>
+                        </li>
+                        <li>
+                            <hediffDef>Antibiotics_LuminomycinEffect</hediffDef>
+                            <factor>0.5</factor>
+                        </li>
+                    </severityFactorsFromHediffs>
+                </value>
+            </nomatch>
+        </match>
+    </Operation>
+
+    <Operation Class="PatchOperationConditional">
+        <xpath>Defs/HediffDef[defName="Plague"]/comps/li[@Class="HediffCompProperties_Immunizable"]</xpath>
+        <match Class="PatchOperationConditional">
+            <xpath>Defs/HediffDef[defName="Plague"]/comps/li[@Class="HediffCompProperties_Immunizable"]/severityFactorsFromHediffs</xpath>
+            <match Class="PatchOperationAdd">
+                <xpath>Defs/HediffDef[defName="Plague"]/comps/li[@Class="HediffCompProperties_Immunizable"]/severityFactorsFromHediffs</xpath>
+                <value>
+                    <li>
+                        <hediffDef>Antibiotics_PenicillinEffect</hediffDef>
+                        <factor>0.9</factor>
+                    </li>
+                    <li>
+                        <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
+                        <factor>0.8</factor>
+                    </li>
+                    <li>
+                        <hediffDef>Antibiotics_LuminomycinEffect</hediffDef>
+                        <factor>0.5</factor>
+                    </li>
+                </value>
+            </match>
+            <nomatch Class="PatchOperationAdd">
+                <xpath>Defs/HediffDef[defName="Plague"]/comps/li[@Class="HediffCompProperties_Immunizable"]</xpath>
+                <value>
+                    <severityFactorsFromHediffs>
+                        <li>
+                            <hediffDef>Antibiotics_PenicillinEffect</hediffDef>
+                            <factor>0.9</factor>
+                        </li>
+                        <li>
+                            <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
+                            <factor>0.8</factor>
+                        </li>
+                        <li>
+                            <hediffDef>Antibiotics_LuminomycinEffect</hediffDef>
+                            <factor>0.5</factor>
+                        </li>
+                    </severityFactorsFromHediffs>
+                </value>
+            </nomatch>
+        </match>
+    </Operation>
+
+    <Operation Class="PatchOperationConditional">
+        <xpath>Defs/HediffDef[defName="Animal_Plague"]/comps/li[@Class="HediffCompProperties_Immunizable"]</xpath>
+        <match Class="PatchOperationConditional">
+            <xpath>Defs/HediffDef[defName="Animal_Plague"]/comps/li[@Class="HediffCompProperties_Immunizable"]/severityFactorsFromHediffs</xpath>
+            <match Class="PatchOperationAdd">
+                <xpath>Defs/HediffDef[defName="Animal_Plague"]/comps/li[@Class="HediffCompProperties_Immunizable"]/severityFactorsFromHediffs</xpath>
+                <value>
+                    <li>
+                        <hediffDef>Antibiotics_PenicillinEffect</hediffDef>
+                        <factor>0.9</factor>
+                    </li>
+                    <li>
+                        <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
+                        <factor>0.8</factor>
+                    </li>
+                    <li>
+                        <hediffDef>Antibiotics_LuminomycinEffect</hediffDef>
+                        <factor>0.5</factor>
+                    </li>
+                </value>
+            </match>
+            <nomatch Class="PatchOperationAdd">
+                <xpath>Defs/HediffDef[defName="Animal_Plague"]/comps/li[@Class="HediffCompProperties_Immunizable"]</xpath>
+                <value>
+                    <severityFactorsFromHediffs>
+                        <li>
+                            <hediffDef>Antibiotics_PenicillinEffect</hediffDef>
+                            <factor>0.9</factor>
+                        </li>
+                        <li>
+                            <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
+                            <factor>0.8</factor>
+                        </li>
+                        <li>
+                            <hediffDef>Antibiotics_LuminomycinEffect</hediffDef>
+                            <factor>0.5</factor>
+                        </li>
+                    </severityFactorsFromHediffs>
+                </value>
+            </nomatch>
+        </match>
+    </Operation>
+
+    <!-- Lung rot gets worse at a fixed rate, through a comp that can't be slowed by a drug. Swap it for
+         the immunity comp, which can, with no immunity to gain: the rate stays exactly the same. -->
+    <Operation Class="PatchOperationConditional">
+        <xpath>Defs/HediffDef[defName="LungRot"]/comps/li[@Class="HediffCompProperties_SeverityPerDay"]/severityPerDay[text()="0.3"]</xpath>
+        <match Class="PatchOperationReplace">
+            <xpath>Defs/HediffDef[defName="LungRot"]/comps/li[@Class="HediffCompProperties_SeverityPerDay"]</xpath>
+            <value>
+                <li Class="HediffCompProperties_Immunizable">
+                    <severityPerDayNotImmune>0.3</severityPerDayNotImmune>
+                    <hidden>true</hidden>
+                    <severityFactorsFromHediffs>
+                        <li>
+                            <hediffDef>Antibiotics_PenicillinEffect</hediffDef>
+                            <factor>0.9</factor>
+                        </li>
+                        <li>
+                            <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
+                            <factor>0.8</factor>
+                        </li>
+                        <li>
+                            <hediffDef>Antibiotics_LuminomycinEffect</hediffDef>
+                            <factor>0.5</factor>
+                        </li>
+                    </severityFactorsFromHediffs>
+                </li>
+            </value>
+        </match>
+    </Operation>
+</Patch>
