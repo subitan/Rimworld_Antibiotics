@@ -13,11 +13,11 @@ It does not slow or cure the disease itself.</description>
         </graphicData>
         <statBases>
             <WorkToMake>500</WorkToMake>
-            <MarketValue>10</MarketValue>
+            <MarketValue>15</MarketValue>
             <Mass>0.01</Mass>
         </statBases>
         <costList>
-            <Beer>2</Beer>
+            <Beer>1</Beer>
         </costList>
         <recipeMaker>
             <researchPrerequisite>BasicAntibioticsProduction</researchPrerequisite>
@@ -36,7 +36,7 @@ It does not slow or cure the disease itself.</description>
         </ingestible>
         <comps>
 			<li Class="CompProperties_Drug">
-                <listOrder>40</listOrder>
+                <listOrder>1001</listOrder>
             </li>
 		</comps>
     </ThingDef>
@@ -52,7 +52,7 @@ It does not slow or cure the disease itself.</description>
         <stages>
             <li>
                 <statOffsets>
-                    <ImmunityGainSpeed>0.05</ImmunityGainSpeed>
+                    <ImmunityGainSpeed>0.15</ImmunityGainSpeed>
                 </statOffsets>
             </li>
         </stages>

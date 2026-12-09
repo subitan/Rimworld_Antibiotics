@@ -35,11 +35,12 @@ Make the mod honest and polished before changing how it works.
   shared hediff description ("Reduces the progress of infection"), and the Workshop page.
 - [x] Fix copy-paste and typo text: Luminomycin's description ends with Tetracycline's paragraph;
   Tetracycline's is missing a verb; the Workshop page spells "Lunimomycin".
-- [ ] Art: distinct textures for each drug (all three currently share placeholder art); remove the
+- [x] Art: distinct colors for each drug (all three shared placeholder art); remove the
   stray `Textures/Penicillin_a.png`.
-- [ ] Balance pass. Today Penicillin gives +5% immunity gain for 1 day, Tetracycline +25% for 1 day,
-  and Luminomycin +100% for 4 days. Compare with vanilla medicine and Penoxycyline on cost and
-  research; consider `listOrder`, `possessionCount`, and `techLevel`.
+- [x] Balance pass. Penicillin goes from +5% to +15% immunity gain and from 2 beers to 1;
+  Tetracycline (+25%) and Luminomycin (+100% for 4 days) keep their strength; Penicillin's and
+  Luminomycin's market values rise above the cost of their ingredients. `listOrder` puts all
+  three next to Penoxycyline.
   (`descriptionHyperlinks` to the effect hediffs: done.)
 
 ## 0.3: The intended mechanic (needs C#)
