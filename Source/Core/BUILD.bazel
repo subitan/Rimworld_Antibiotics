@@ -4,7 +4,7 @@ load("@rules_dotnet//dotnet:defs.bzl", "csharp_library")
 # :core_net10.0 for 1.7, which runs on .NET 10. They must not depend on the game, so that they can be
 # tested without it.
 #
-# One target with both frameworks would build only those that something else asks for.
+# Each is its own target so that `//...` builds both.
 [
     csharp_library(
         name = "core_" + framework,
