@@ -3,9 +3,9 @@
     <ThingDef ParentName="AntibioticsBase">
         <defName>Antibiotics_Tetracycline</defName>
         <label>tetracycline</label>
-        <description>A broad-spectrum antibiotic drug, made by modifying penoxycyline. It strongly slows bacterial diseases for one day, giving a sick person more time to develop immunity. Each dose also has a 40% chance to clear out parasites.
+        <description>A broad-spectrum antibiotic drug, made by modifying penoxycyline. It strongly slows bacterial diseases for one day, giving a sick person more time to develop immunity. It also slows malaria a little.
 
-It works on infections, plague, lung rot, gut worms and muscle parasites. It does nothing for malaria, sleeping sickness, flu or mechanites.</description>
+It works on bacterial diseases such as infections, plague and lung rot. It does nothing for sleeping sickness, flu, parasites or mechanites.</description>
         <descriptionHyperlinks><HediffDef>Antibiotics_TetracyclineEffect</HediffDef></descriptionHyperlinks>
         <techLevel>Industrial</techLevel>
         <graphicData>
@@ -24,10 +24,6 @@ It works on infections, plague, lung rot, gut worms and muscle parasites. It doe
                     <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
                     <severity>1.0</severity>
                 </li>
-                <li Class="IngestionOutcomeDoer_GiveHediff">
-                    <hediffDef>Antibiotics_ParasiteClearance</hediffDef>
-                    <chance>0.4</chance>
-                </li>
             </outcomeDoers>
         </ingestible>
         <comps>
@@ -37,11 +33,11 @@ It works on infections, plague, lung rot, gut worms and muscle parasites. It doe
         </comps>
     </ThingDef>
 
-    <!-- What this does to each disease is set in Patches/Diseases.xml. -->
+    <!-- What this does to each disease is set in Patches/. -->
     <HediffDef ParentName="AntibioticsBaseHediff">
         <defName>Antibiotics_TetracyclineEffect</defName>
         <label>tetracycline</label>
-        <description>Infections, plague and lung rot get worse 35% more slowly.\n\nThe bacteria that survive the drug do it by going dormant. Dormant bacteria barely spread, but they are also harder for the immune system to find, so recovery takes longer until the drug wears off.</description>
+        <description>Bacterial diseases get worse 35% more slowly, and malaria 5%.\n\nThe bacteria that survive the drug do it by going dormant. Dormant bacteria barely spread, but they are also harder for the immune system to find, so recovery takes longer until the drug wears off.</description>
         <comps>
             <li Class="HediffCompProperties_SeverityPerDay">
                 <showHoursToRecover>true</showHoursToRecover>

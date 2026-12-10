@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <ThingDef ParentName="AntibioticsBase">
+        <defName>Antibiotics_Decoherin</defName>
+        <label>decoherin</label>
+        <description>A glitterworld drug that breaks up the signals which hold mechanites together. A dose a day clears fibrous or sensory mechanites in about four days, along with the benefits they bring.\n\nIt does nothing for other diseases.</description>
+        <descriptionHyperlinks><HediffDef>Antibiotics_DecoherinEffect</HediffDef></descriptionHyperlinks>
+        <techLevel>Ultra</techLevel>
+        <graphicData>
+            <texPath>Things/Item/Drug/Decoherin</texPath>
+            <graphicClass>Graphic_StackCount</graphicClass>
+        </graphicData>
+        <statBases>
+            <WorkToMake>2000</WorkToMake>
+            <MarketValue>220</MarketValue>
+            <Mass>0.005</Mass>
+            <Flammability>0.7</Flammability>
+        </statBases>
+        <ingestible>
+            <outcomeDoers>
+                <li Class="IngestionOutcomeDoer_GiveHediff">
+                    <hediffDef>Antibiotics_DecoherinEffect</hediffDef>
+                    <severity>1.0</severity>
+                </li>
+            </outcomeDoers>
+        </ingestible>
+        <comps>
+            <li Class="CompProperties_Drug">
+                <listOrder>1009</listOrder>
+            </li>
+        </comps>
+    </ThingDef>
+
+    <!-- What this does to each disease is set in Patches/. -->
+    <HediffDef ParentName="AntibioticsBaseHediff">
+        <defName>Antibiotics_DecoherinEffect</defName>
+        <label>decoherin</label>
+        <description>Fibrous and sensory mechanites may lose coherence and be cleared out at any time.</description>
+        <comps>
+            <li Class="HediffCompProperties_SeverityPerDay">
+                <showHoursToRecover>true</showHoursToRecover>
+                <severityPerDay>-1</severityPerDay>
+            </li>
+        </comps>
+    </HediffDef>
+
+    <RecipeDef ParentName="AntibioticsRecipeBase">
+        <defName>Make_Antibiotics_Decoherin</defName>
+        <label>make decoherin</label>
+        <description>Make decoherin.</description>
+        <jobString>Making decoherin.</jobString>
+        <descriptionHyperlinks><ThingDef>Antibiotics_Decoherin</ThingDef></descriptionHyperlinks>
+        <workAmount>2000</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Neutroamine</li>
+                    </thingDefs>
+                </filter>
+                <count>4</count>
+            </li>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>ComponentIndustrial</li>
+                    </thingDefs>
+                </filter>
+                <count>3</count>
+            </li>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Plasteel</li>
+                    </thingDefs>
+                </filter>
+                <count>5</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>Neutroamine</li>
+                <li>ComponentIndustrial</li>
+                <li>Plasteel</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Antibiotics_Decoherin>1</Antibiotics_Decoherin>
+        </products>
+        <targetCountAdjustment>1</targetCountAdjustment>
+        <researchPrerequisite>Antibiotics_MechaniteDisruption</researchPrerequisite>
+        <recipeUsers>
+            <li>FabricationBench</li>
+        </recipeUsers>
+        <displayPriority>2109</displayPriority>
+    </RecipeDef>
+
+    <RecipeDef ParentName="AntibioticsRecipeBase">
+        <defName>Make_Antibiotics_DecoherinBulk</defName>
+        <label>make decoherin x4</label>
+        <description>Make decoherin x4.</description>
+        <jobString>Making decoherin x4.</jobString>
+        <descriptionHyperlinks><ThingDef>Antibiotics_Decoherin</ThingDef></descriptionHyperlinks>
+        <workAmount>8000</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Neutroamine</li>
+                    </thingDefs>
+                </filter>
+                <count>16</count>
+            </li>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>ComponentIndustrial</li>
+                    </thingDefs>
+                </filter>
+                <count>12</count>
+            </li>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Plasteel</li>
+                    </thingDefs>
+                </filter>
+                <count>20</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>Neutroamine</li>
+                <li>ComponentIndustrial</li>
+                <li>Plasteel</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Antibiotics_Decoherin>4</Antibiotics_Decoherin>
+        </products>
+        <targetCountAdjustment>4</targetCountAdjustment>
+        <researchPrerequisite>Antibiotics_MechaniteDisruption</researchPrerequisite>
+        <recipeUsers>
+            <li>FabricationBench</li>
+        </recipeUsers>
+        <displayPriority>2119</displayPriority>
+    </RecipeDef>
+</Defs>

@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <ThingDef ParentName="AntibioticsBase">
+        <defName>Antibiotics_Albendazole</defName>
+        <label>albendazole</label>
+        <description>A deworming drug. A dose a day clears gut worms in about two days, and muscle parasites in about four.\n\nIt does nothing for other diseases.</description>
+        <descriptionHyperlinks><HediffDef>Antibiotics_AlbendazoleEffect</HediffDef></descriptionHyperlinks>
+        <techLevel>Industrial</techLevel>
+        <graphicData>
+            <texPath>Things/Item/Drug/Albendazole</texPath>
+            <graphicClass>Graphic_StackCount</graphicClass>
+        </graphicData>
+        <statBases>
+            <WorkToMake>800</WorkToMake>
+            <MarketValue>40</MarketValue>
+            <Mass>0.005</Mass>
+            <Flammability>0.7</Flammability>
+        </statBases>
+        <ingestible>
+            <outcomeDoers>
+                <li Class="IngestionOutcomeDoer_GiveHediff">
+                    <hediffDef>Antibiotics_AlbendazoleEffect</hediffDef>
+                    <severity>1.0</severity>
+                </li>
+                <li Class="IngestionOutcomeDoer_GiveHediff">
+                    <hediffDef>Antibiotics_ParasiteClearance</hediffDef>
+                    <severity>0.25</severity>
+                </li>
+            </outcomeDoers>
+        </ingestible>
+        <comps>
+            <li Class="CompProperties_Drug">
+                <listOrder>1008</listOrder>
+            </li>
+        </comps>
+    </ThingDef>
+
+    <!-- What this does to each disease is set in Patches/. -->
+    <HediffDef ParentName="AntibioticsBaseHediff">
+        <defName>Antibiotics_AlbendazoleEffect</defName>
+        <label>albendazole</label>
+        <description>Gut worms and muscle parasites may be cleared out at any time.</description>
+        <comps>
+            <li Class="HediffCompProperties_SeverityPerDay">
+                <showHoursToRecover>true</showHoursToRecover>
+                <severityPerDay>-1</severityPerDay>
+            </li>
+        </comps>
+    </HediffDef>
+
+    <RecipeDef ParentName="AntibioticsRecipeBase">
+        <defName>Make_Antibiotics_Albendazole</defName>
+        <label>make albendazole</label>
+        <description>Make albendazole.</description>
+        <jobString>Making albendazole.</jobString>
+        <descriptionHyperlinks><ThingDef>Antibiotics_Albendazole</ThingDef></descriptionHyperlinks>
+        <workAmount>800</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Chemfuel</li>
+                    </thingDefs>
+                </filter>
+                <count>5</count>
+            </li>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Neutroamine</li>
+                    </thingDefs>
+                </filter>
+                <count>2</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>Chemfuel</li>
+                <li>Neutroamine</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Antibiotics_Albendazole>1</Antibiotics_Albendazole>
+        </products>
+        <targetCountAdjustment>1</targetCountAdjustment>
+        <researchPrerequisite>Antibiotics_DewormerProduction</researchPrerequisite>
+        <recipeUsers>
+            <li>DrugLab</li>
+        </recipeUsers>
+        <displayPriority>2108</displayPriority>
+    </RecipeDef>
+
+    <RecipeDef ParentName="AntibioticsRecipeBase">
+        <defName>Make_Antibiotics_AlbendazoleBulk</defName>
+        <label>make albendazole x4</label>
+        <description>Make albendazole x4.</description>
+        <jobString>Making albendazole x4.</jobString>
+        <descriptionHyperlinks><ThingDef>Antibiotics_Albendazole</ThingDef></descriptionHyperlinks>
+        <workAmount>3200</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Chemfuel</li>
+                    </thingDefs>
+                </filter>
+                <count>20</count>
+            </li>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Neutroamine</li>
+                    </thingDefs>
+                </filter>
+                <count>8</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>Chemfuel</li>
+                <li>Neutroamine</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Antibiotics_Albendazole>4</Antibiotics_Albendazole>
+        </products>
+        <targetCountAdjustment>4</targetCountAdjustment>
+        <researchPrerequisite>Antibiotics_DewormerProduction</researchPrerequisite>
+        <recipeUsers>
+            <li>DrugLab</li>
+        </recipeUsers>
+        <displayPriority>2118</displayPriority>
+    </RecipeDef>
+</Defs>

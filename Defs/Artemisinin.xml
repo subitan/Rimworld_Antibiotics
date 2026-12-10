@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <ThingDef ParentName="AntibioticsBase">
+        <defName>Antibiotics_Artemisinin</defName>
+        <label>artemisinin</label>
+        <description>A modern antimalarial drug, purified from sweet wormwood grown among healroot. It strongly slows malaria for one day, giving a sick person more time to develop immunity.\n\nIt does nothing for other diseases.</description>
+        <descriptionHyperlinks><HediffDef>Antibiotics_ArtemisininEffect</HediffDef></descriptionHyperlinks>
+        <techLevel>Industrial</techLevel>
+        <graphicData>
+            <texPath>Things/Item/Drug/Artemisinin</texPath>
+            <graphicClass>Graphic_StackCount</graphicClass>
+        </graphicData>
+        <statBases>
+            <WorkToMake>1000</WorkToMake>
+            <MarketValue>55</MarketValue>
+            <Mass>0.005</Mass>
+            <Flammability>0.7</Flammability>
+        </statBases>
+        <ingestible>
+            <outcomeDoers>
+                <li Class="IngestionOutcomeDoer_GiveHediff">
+                    <hediffDef>Antibiotics_ArtemisininEffect</hediffDef>
+                    <severity>1.0</severity>
+                </li>
+            </outcomeDoers>
+        </ingestible>
+        <comps>
+            <li Class="CompProperties_Drug">
+                <listOrder>1005</listOrder>
+            </li>
+        </comps>
+    </ThingDef>
+
+    <!-- What this does to each disease is set in Patches/. -->
+    <HediffDef ParentName="AntibioticsBaseHediff">
+        <defName>Antibiotics_ArtemisininEffect</defName>
+        <label>artemisinin</label>
+        <description>Malaria gets worse 35% more slowly.\n\nThe parasites that survive the drug do it by going dormant. Dormant parasites barely spread, but they are also harder for the immune system to find, so recovery takes longer until the drug wears off.</description>
+        <comps>
+            <li Class="HediffCompProperties_SeverityPerDay">
+                <showHoursToRecover>true</showHoursToRecover>
+                <severityPerDay>-1</severityPerDay>
+            </li>
+        </comps>
+    </HediffDef>
+
+    <RecipeDef ParentName="AntibioticsRecipeBase">
+        <defName>Make_Antibiotics_Artemisinin</defName>
+        <label>make artemisinin</label>
+        <description>Make artemisinin.</description>
+        <jobString>Making artemisinin.</jobString>
+        <descriptionHyperlinks><ThingDef>Antibiotics_Artemisinin</ThingDef></descriptionHyperlinks>
+        <workAmount>1000</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>MedicineHerbal</li>
+                    </thingDefs>
+                </filter>
+                <count>2</count>
+            </li>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Neutroamine</li>
+                    </thingDefs>
+                </filter>
+                <count>1</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>MedicineHerbal</li>
+                <li>Neutroamine</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Antibiotics_Artemisinin>1</Antibiotics_Artemisinin>
+        </products>
+        <targetCountAdjustment>1</targetCountAdjustment>
+        <researchPrerequisite>Antibiotics_ArtemisininProduction</researchPrerequisite>
+        <recipeUsers>
+            <li>DrugLab</li>
+        </recipeUsers>
+        <displayPriority>2105</displayPriority>
+    </RecipeDef>
+
+    <RecipeDef ParentName="AntibioticsRecipeBase">
+        <defName>Make_Antibiotics_ArtemisininBulk</defName>
+        <label>make artemisinin x4</label>
+        <description>Make artemisinin x4.</description>
+        <jobString>Making artemisinin x4.</jobString>
+        <descriptionHyperlinks><ThingDef>Antibiotics_Artemisinin</ThingDef></descriptionHyperlinks>
+        <workAmount>4000</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>MedicineHerbal</li>
+                    </thingDefs>
+                </filter>
+                <count>8</count>
+            </li>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Neutroamine</li>
+                    </thingDefs>
+                </filter>
+                <count>4</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>MedicineHerbal</li>
+                <li>Neutroamine</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Antibiotics_Artemisinin>4</Antibiotics_Artemisinin>
+        </products>
+        <targetCountAdjustment>4</targetCountAdjustment>
+        <researchPrerequisite>Antibiotics_ArtemisininProduction</researchPrerequisite>
+        <recipeUsers>
+            <li>DrugLab</li>
+        </recipeUsers>
+        <displayPriority>2115</displayPriority>
+    </RecipeDef>
+</Defs>

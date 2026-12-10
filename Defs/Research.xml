@@ -54,4 +54,95 @@
         <researchViewX>2</researchViewX>
         <researchViewY>0</researchViewY>
     </ResearchProjectDef>
+
+    <!-- The drugs added in 0.3. -->
+    <ResearchProjectDef>
+        <defName>Antibiotics_AntimalarialProduction</defName>
+        <label>Quinine Production</label>
+        <description>Extract quinine from tree bark, to slow malaria.</description>
+        <baseCost>500</baseCost>
+        <techLevel>Industrial</techLevel>
+        <tab>Antibiotics</tab>
+        <prerequisites>
+            <li>Brewing</li>
+            <li>DrugProduction</li>
+        </prerequisites>
+        <researchViewX>0</researchViewX>
+        <researchViewY>1</researchViewY>
+    </ResearchProjectDef>
+
+    <ResearchProjectDef>
+        <defName>Antibiotics_ArtemisininProduction</defName>
+        <label>Artemisinin Production</label>
+        <description>Purify artemisinin, a far stronger antimalarial than quinine.</description>
+        <baseCost>1000</baseCost>
+        <techLevel>Industrial</techLevel>
+        <tab>Antibiotics</tab>
+        <prerequisites>
+            <li>Antibiotics_AntimalarialProduction</li>
+            <li>PenoxycylineProduction</li>
+        </prerequisites>
+        <researchViewX>1</researchViewX>
+        <researchViewY>1</researchViewY>
+    </ResearchProjectDef>
+
+    <ResearchProjectDef>
+        <defName>Antibiotics_SuraminProduction</defName>
+        <label>Suramin Production</label>
+        <description>Produce suramin, to slow sleeping sickness.</description>
+        <baseCost>800</baseCost>
+        <techLevel>Industrial</techLevel>
+        <tab>Antibiotics</tab>
+        <prerequisites>
+            <li>DrugProduction</li>
+        </prerequisites>
+        <researchViewX>0</researchViewX>
+        <researchViewY>2</researchViewY>
+    </ResearchProjectDef>
+
+    <ResearchProjectDef>
+        <defName>Antibiotics_AntiviralProduction</defName>
+        <label>Antiviral Production</label>
+        <description>Produce oseltamivir, to slow the flu.</description>
+        <baseCost>800</baseCost>
+        <techLevel>Industrial</techLevel>
+        <tab>Antibiotics</tab>
+        <prerequisites>
+            <li>PenoxycylineProduction</li>
+        </prerequisites>
+        <researchViewX>1</researchViewX>
+        <researchViewY>2</researchViewY>
+    </ResearchProjectDef>
+
+    <ResearchProjectDef>
+        <defName>Antibiotics_DewormerProduction</defName>
+        <label>Dewormer Production</label>
+        <description>Produce albendazole, to clear gut worms and muscle parasites.</description>
+        <baseCost>600</baseCost>
+        <techLevel>Industrial</techLevel>
+        <tab>Antibiotics</tab>
+        <prerequisites>
+            <li>DrugProduction</li>
+        </prerequisites>
+        <researchViewX>0</researchViewX>
+        <researchViewY>3</researchViewY>
+    </ResearchProjectDef>
+
+    <ResearchProjectDef>
+        <defName>Antibiotics_MechaniteDisruption</defName>
+        <label>Mechanite Disruption</label>
+        <description>Produce decoherin, to clear fibrous and sensory mechanites.</description>
+        <baseCost>3000</baseCost>
+        <techLevel>Industrial</techLevel>
+        <tab>Antibiotics</tab>
+        <prerequisites>
+            <li>GlitterworldAntibioticsProduction</li>
+        </prerequisites>
+        <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
+        <requiredResearchFacilities>
+            <li>MultiAnalyzer</li>
+        </requiredResearchFacilities>
+        <researchViewX>2</researchViewX>
+        <researchViewY>1</researchViewY>
+    </ResearchProjectDef>
 </Defs>

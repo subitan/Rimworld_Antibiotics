@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <ThingDef ParentName="AntibioticsBase">
+        <defName>Antibiotics_Oseltamivir</defName>
+        <label>oseltamivir</label>
+        <description>An antiviral drug, made from plant acids. It slightly slows flu for one day, giving a sick person more time to develop immunity. It can cause nausea.\n\nIt does nothing for other diseases.</description>
+        <descriptionHyperlinks><HediffDef>Antibiotics_OseltamivirEffect</HediffDef></descriptionHyperlinks>
+        <techLevel>Industrial</techLevel>
+        <graphicData>
+            <texPath>Things/Item/Drug/Oseltamivir</texPath>
+            <graphicClass>Graphic_StackCount</graphicClass>
+        </graphicData>
+        <statBases>
+            <WorkToMake>800</WorkToMake>
+            <MarketValue>35</MarketValue>
+            <Mass>0.005</Mass>
+            <Flammability>0.7</Flammability>
+        </statBases>
+        <ingestible>
+            <outcomeDoers>
+                <li Class="IngestionOutcomeDoer_GiveHediff">
+                    <hediffDef>Antibiotics_OseltamivirEffect</hediffDef>
+                    <severity>1.0</severity>
+                </li>
+            </outcomeDoers>
+        </ingestible>
+        <comps>
+            <li Class="CompProperties_Drug">
+                <listOrder>1007</listOrder>
+            </li>
+        </comps>
+    </ThingDef>
+
+    <!-- What this does to each disease is set in Patches/. -->
+    <HediffDef ParentName="AntibioticsBaseHediff">
+        <defName>Antibiotics_OseltamivirEffect</defName>
+        <label>oseltamivir</label>
+        <description>Flu gets worse 10% more slowly, but the drug can cause vomiting.\n\nThe drug traps new viruses inside the cells that made them. That slows the flu down, but it also hides the viruses from the immune system, so recovery takes longer until the drug wears off.</description>
+        <comps>
+            <li Class="HediffCompProperties_SeverityPerDay">
+                <showHoursToRecover>true</showHoursToRecover>
+                <severityPerDay>-1</severityPerDay>
+            </li>
+        </comps>
+        <stages>
+            <li>
+                <vomitMtbDays>2</vomitMtbDays>
+            </li>
+        </stages>
+    </HediffDef>
+
+    <RecipeDef ParentName="AntibioticsRecipeBase">
+        <defName>Make_Antibiotics_Oseltamivir</defName>
+        <label>make oseltamivir</label>
+        <description>Make oseltamivir.</description>
+        <jobString>Making oseltamivir.</jobString>
+        <descriptionHyperlinks><ThingDef>Antibiotics_Oseltamivir</ThingDef></descriptionHyperlinks>
+        <workAmount>800</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>RawBerries</li>
+                    </thingDefs>
+                </filter>
+                <count>5</count>
+            </li>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Neutroamine</li>
+                    </thingDefs>
+                </filter>
+                <count>2</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>RawBerries</li>
+                <li>Neutroamine</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Antibiotics_Oseltamivir>1</Antibiotics_Oseltamivir>
+        </products>
+        <targetCountAdjustment>1</targetCountAdjustment>
+        <researchPrerequisite>Antibiotics_AntiviralProduction</researchPrerequisite>
+        <recipeUsers>
+            <li>DrugLab</li>
+        </recipeUsers>
+        <displayPriority>2107</displayPriority>
+    </RecipeDef>
+
+    <RecipeDef ParentName="AntibioticsRecipeBase">
+        <defName>Make_Antibiotics_OseltamivirBulk</defName>
+        <label>make oseltamivir x4</label>
+        <description>Make oseltamivir x4.</description>
+        <jobString>Making oseltamivir x4.</jobString>
+        <descriptionHyperlinks><ThingDef>Antibiotics_Oseltamivir</ThingDef></descriptionHyperlinks>
+        <workAmount>3200</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>RawBerries</li>
+                    </thingDefs>
+                </filter>
+                <count>20</count>
+            </li>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Neutroamine</li>
+                    </thingDefs>
+                </filter>
+                <count>8</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>RawBerries</li>
+                <li>Neutroamine</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Antibiotics_Oseltamivir>4</Antibiotics_Oseltamivir>
+        </products>
+        <targetCountAdjustment>4</targetCountAdjustment>
+        <researchPrerequisite>Antibiotics_AntiviralProduction</researchPrerequisite>
+        <recipeUsers>
+            <li>DrugLab</li>
+        </recipeUsers>
+        <displayPriority>2117</displayPriority>
+    </RecipeDef>
+</Defs>

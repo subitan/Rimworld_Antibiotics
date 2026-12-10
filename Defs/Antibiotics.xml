@@ -17,17 +17,19 @@
         <isBad>false</isBad>
     </HediffDef>
 
-    <!-- A dose that clears parasites gives this, hidden and for a moment. Patches/Parasites.xml makes
-         the parasites go away when it's there. -->
+    <!-- A dose of a drug that clears parasites gives this, hidden. While it's there, parasites may go
+         away at any time (see Patches/Removals.xml). A severity of 0.25 lasts a day; more doses last
+         longer, but don't work any faster. -->
     <HediffDef>
         <defName>Antibiotics_ParasiteClearance</defName>
         <label>parasite clearance</label>
         <description>Parasites are being cleared out of the body.</description>
         <hediffClass>HediffWithComps</hediffClass>
+        <maxSeverity>1.0</maxSeverity>
         <isBad>false</isBad>
         <comps>
-            <li Class="HediffCompProperties_Disappears">
-                <disappearsAfterTicks>250</disappearsAfterTicks>
+            <li Class="HediffCompProperties_SeverityPerDay">
+                <severityPerDay>-0.25</severityPerDay>
             </li>
         </comps>
         <stages>
