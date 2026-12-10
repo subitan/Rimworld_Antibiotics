@@ -1,8 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
     <Antibiotics_Resistant>resistant</Antibiotics_Resistant>
-    <Antibiotics_ResistantTip>Resistant strain: penicillin has no effect, and tetracycline is weaker.</Antibiotics_ResistantTip>
+    <!-- {0} is like "penicillin 0%, tetracycline 20%". -->
+    <Antibiotics_ResistantTip>Resistant strain, slowed only this much: {0}</Antibiotics_ResistantTip>
     <Antibiotics_ResistantLetterLabel>Resistant bacteria</Antibiotics_ResistantLetterLabel>
     <!-- {0} is a person or animal, and {1} a disease. -->
-    <Antibiotics_ResistantLetterText>{0} has caught a strain of bacteria that resists antibiotics ({1}).\n\nOn a resistant strain, penicillin has no effect and tetracycline is weaker. Luminomycin works as usual.\n\nThe more penicillin and tetracycline your colony uses, the more often this happens, especially if you give them to people they can't help. Use them less, and it will fade over the years.</Antibiotics_ResistantLetterText>
+    <Antibiotics_ResistantLetterText>{0} has caught a strain of bacteria that resists antibiotics ({1}).\n\nOn a resistant strain, penicillin and tetracycline work less well, or not at all. Luminomycin works as usual.\n\nThe more penicillin and tetracycline your colony uses, the more often this happens, especially if you give them to people they can't help. Use them less, and it will fade over the years.</Antibiotics_ResistantLetterText>
+
+    <!-- The options page. The player sees each slider's name as "name: value". -->
+    <Antibiotics_Options_Resistance>Antibiotic resistance</Antibiotics_Options_Resistance>
+    <Antibiotics_Option_resistance>Bacteria can become resistant</Antibiotics_Option_resistance>
+    <Antibiotics_Option_resistance_Tip>If this is off, no new disease is resistant, the drugs work normally on those that already are, and doses aren't counted.</Antibiotics_Option_resistance_Tip>
+    <Antibiotics_Option_dosesBeforeResistance>Doses before resistance starts</Antibiotics_Option_dosesBeforeResistance>
+    <Antibiotics_Option_dosesBeforeResistance_Tip>How many doses of penicillin and tetracycline your colony can use before a new disease has any chance of being resistant.</Antibiotics_Option_dosesBeforeResistance_Tip>
+    <Antibiotics_Option_dosesAtMaxChance>Doses for the highest chance</Antibiotics_Option_dosesAtMaxChance>
+    <Antibiotics_Option_dosesAtMaxChance_Tip>The chance rises steadily up to this many doses. Any more aren't counted.</Antibiotics_Option_dosesAtMaxChance_Tip>
+    <Antibiotics_Option_maxChance>Highest chance</Antibiotics_Option_maxChance>
+    <Antibiotics_Option_maxChance_Tip>How likely a new disease is to be resistant, at worst.</Antibiotics_Option_maxChance_Tip>
+    <Antibiotics_Option_yearsToHalve>Time to forget half the doses</Antibiotics_Option_yearsToHalve>
+    <Antibiotics_Option_yearsToHalve_Tip>The count of doses halves each time this long passes.</Antibiotics_Option_yearsToHalve_Tip>
+    <Antibiotics_Option_needlessDoseWeight>An unneeded dose counts as</Antibiotics_Option_needlessDoseWeight>
+    <Antibiotics_Option_needlessDoseWeight_Tip>How many doses it counts as when someone who takes one doesn't have anything it treats.</Antibiotics_Option_needlessDoseWeight_Tip>
+    <Antibiotics_Option_penicillinResistant>Penicillin slows a resistant strain by</Antibiotics_Option_penicillinResistant>
+    <Antibiotics_Option_penicillinResistant_Tip>It never slows one by more than a normal strain.</Antibiotics_Option_penicillinResistant_Tip>
+    <Antibiotics_Option_tetracyclineResistant>Tetracycline slows a resistant strain by</Antibiotics_Option_tetracyclineResistant>
+    <Antibiotics_Option_tetracyclineResistant_Tip>It never slows one by more than a normal strain.</Antibiotics_Option_tetracyclineResistant_Tip>
+
+    <Antibiotics_Options_Slowing>How much drugs slow diseases</Antibiotics_Options_Slowing>
+    <Antibiotics_Options_SlowingNote>They slow recovery just as much, once someone is immune. Where one drug replaces another, changing these doesn't change which.</Antibiotics_Options_SlowingNote>
+    <Antibiotics_Option_penicillin>Penicillin</Antibiotics_Option_penicillin>
+    <Antibiotics_Option_tetracycline>Tetracycline</Antibiotics_Option_tetracycline>
+    <Antibiotics_Option_luminomycin>Luminomycin</Antibiotics_Option_luminomycin>
+    <Antibiotics_Option_quinine>Quinine</Antibiotics_Option_quinine>
+    <Antibiotics_Option_artemisinin>Artemisinin</Antibiotics_Option_artemisinin>
+    <Antibiotics_Option_tetracyclineMalaria>Tetracycline, on malaria</Antibiotics_Option_tetracyclineMalaria>
+    <Antibiotics_Option_suramin>Suramin</Antibiotics_Option_suramin>
+    <Antibiotics_Option_oseltamivir>Oseltamivir</Antibiotics_Option_oseltamivir>
+
+    <Antibiotics_Options_Clearing>Average time to clear a disease</Antibiotics_Options_Clearing>
+    <Antibiotics_Option_gutWorms>Gut worms</Antibiotics_Option_gutWorms>
+    <Antibiotics_Option_gutWorms_Tip>How long albendazole or luminomycin takes.</Antibiotics_Option_gutWorms_Tip>
+    <Antibiotics_Option_muscleParasites>Muscle parasites</Antibiotics_Option_muscleParasites>
+    <Antibiotics_Option_muscleParasites_Tip>How long albendazole or luminomycin takes.</Antibiotics_Option_muscleParasites_Tip>
+    <Antibiotics_Option_mechanites>Mechanites</Antibiotics_Option_mechanites>
+    <Antibiotics_Option_mechanites_Tip>How long decoherin takes.</Antibiotics_Option_mechanites_Tip>
+
+    <Antibiotics_Options_SnakeOil>Snake oil</Antibiotics_Options_SnakeOil>
+    <Antibiotics_Option_snakeOil>Immunity builds faster by</Antibiotics_Option_snakeOil>
+
+    <Antibiotics_Options_Default>Default: {0}</Antibiotics_Options_Default>
+    <Antibiotics_Options_Reset>Reset all</Antibiotics_Options_Reset>
+    <Antibiotics_Options_ResetConfirm>Set every Antibiotics option back to its default?</Antibiotics_Options_ResetConfirm>
+    <Antibiotics_Days>{0} days</Antibiotics_Days>
+    <Antibiotics_Days_One>{0} day</Antibiotics_Days_One>
+    <Antibiotics_Years>{0} years</Antibiotics_Years>
+    <Antibiotics_Years_One>{0} year</Antibiotics_Years_One>
 </LanguageData>

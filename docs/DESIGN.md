@@ -2,7 +2,8 @@
 
 Each drug treats what it would in real life, or close to it, by slowing a disease or clearing it.
 (The exceptions are snake oil, which treats nothing, and the [Legacy drugs](#legacy-drugs).) They're all
-XML, apart from [antibiotic resistance](#resistance), which is [code](#code). The mod doesn't use
+XML, apart from [antibiotic resistance](#resistance) and [the options](#options), which are
+[code](#code). The mod doesn't use
 Harmony.
 [BALANCE.md](BALANCE.md) lists what each drug does, and how strong it's meant to feel.
 [MEDICINE.md](MEDICINE.md) has the real medicine behind them.
@@ -18,7 +19,7 @@ Rules that every change keeps to:
 | --- | --- | --- | --- |
 | Wound infection, scaria infection, plague, malaria, sleeping sickness, flu | Races against immunity | Slows it | The game's `severityFactorsFromHediffs` |
 | Lung rot, blood rot | Steady worsening, then goes away | Slows it | Same; its `SeverityPerDay` comp is swapped for an `Immunizable` one with the same rate and no immunity |
-| Gut worms, muscle parasites | Go away after enough tending | Clears them sooner | `RemoveIfOtherHediff`, after a random time |
+| Gut worms, muscle parasites | Go away after enough tending | Clears them sooner | The game's `RemoveIfOtherHediff`, after a random time |
 | Fibrous and sensory mechanites | Go away after 15-30 days | Clears them sooner | Same |
 
 Side effects:
@@ -46,6 +47,19 @@ Side effects:
   the strain is resistant. If so, it labels the disease, and swaps the drugs' normal effect for the
   one set on their `HediffComp_Resistible`. If another mod has replaced the comp already, that
   disease never becomes resistant.
+
+## Options
+
+The player can change most of the mod's numbers on its page in the game's mod options. They apply to
+every save.
+
+- **The list:** `Options` in `Source/Core` has each one's default and range. The settings file keeps
+  only those that differ from the default, by name, so renaming one loses what players set.
+- **Taking effect:** the code that runs resistance reads the options directly. `DefOptions` puts the
+  rest into the game's data at startup, when a colony starts or loads, and when the page is closed.
+  They replace the numbers in `Patches/` and `Defs/`.
+- **Descriptions:** where a drug effect's description has an option's name in braces, such as
+  `{penicillin}`, `DefOptions` fills in its value.
 
 ## Code
 

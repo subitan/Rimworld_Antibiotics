@@ -37,7 +37,7 @@ It works on bacterial diseases such as infections, plague and lung rot. It does 
     <HediffDef ParentName="AntibioticsBaseHediff">
         <defName>Antibiotics_TetracyclineEffect</defName>
         <label>tetracycline</label>
-        <description>Bacterial diseases get worse 35% more slowly (a resistant strain, 20%), and malaria 5%.\n\nThe bacteria that survive the drug do it by going dormant. Dormant bacteria barely spread, but they are also harder for the immune system to find, so recovering from infections and plague takes longer until the drug wears off.</description>
+        <description>Bacterial diseases get worse {tetracycline} more slowly (a resistant strain, {tetracyclineResistant}), and malaria {tetracyclineMalaria}.\n\nThe bacteria that survive the drug do it by going dormant. Dormant bacteria barely spread, but they are also harder for the immune system to find, so recovering from infections and plague takes longer until the drug wears off.</description>
         <comps>
             <li Class="Antibiotics.Game.HediffCompProperties_Resistible">
                 <resistantFactor>0.8</resistantFactor>

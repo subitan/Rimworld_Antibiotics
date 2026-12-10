@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using Verse;
 
@@ -11,17 +13,18 @@ namespace Antibiotics.Game
     {
         private bool resistant;
 
+        /// <summary>Always false while the player has resistance turned off.</summary>
         public bool Resistant
         {
-            get => resistant;
+            get => resistant && AntibioticsMod.Options.Resistance;
             set => resistant = value;
         }
 
         public override string? CompLabelInBracketsExtra =>
-            Join(", ", base.CompLabelInBracketsExtra, "Antibiotics_Resistant");
+            Join(", ", base.CompLabelInBracketsExtra, () => "Antibiotics_Resistant".Translate());
 
         public override string? CompTipStringExtra =>
-            Join("\n", base.CompTipStringExtra, "Antibiotics_ResistantTip");
+            Join("\n", base.CompTipStringExtra, () => "Antibiotics_ResistantTip".Translate(ResistedDrugs()));
 
         public override void CompPostPostAdd(DamageInfo? dinfo)
         {
@@ -40,7 +43,7 @@ namespace Antibiotics.Game
                 .FirstOrDefault();
             if (earlier != null)
             {
-                resistant = earlier.Resistant;
+                resistant = earlier.resistant;
                 return;
             }
 
@@ -60,32 +63,50 @@ namespace Antibiotics.Game
         public override float SeverityChangePerDay()
         {
             var change = base.SeverityChangePerDay();
-            if (!resistant || Props.severityFactorsFromHediffs == null)
+            if (!Resistant)
             {
                 return change;
             }
 
             // The game has applied each drug's normal factor, so replace it with the resistant one.
-            foreach (var drug in Props.severityFactorsFromHediffs)
+            foreach (var (drug, normal, resisted) in DrugFactors())
             {
-                var resistible = drug.HediffDef?.CompProps<HediffCompProperties_Resistible>();
-                if (resistible != null && drug.Factor > 0 && Pawn.health.hediffSet.HasHediff(drug.HediffDef))
+                if (normal > 0 && Pawn.health.hediffSet.HasHediff(drug))
                 {
-                    change *= resistible.resistantFactor / drug.Factor;
+                    change *= resisted / normal;
                 }
             }
 
             return change;
         }
 
-        private string? Join(string separator, string? text, string key)
+        /// <summary>
+        /// Each drug that a resistant strain resists, with what it multiplies the progress of a normal
+        /// strain and a resistant one by.
+        /// </summary>
+        private IEnumerable<(HediffDef Drug, float Normal, float Resisted)> DrugFactors()
         {
-            if (!resistant)
+            foreach (var drug in Props.severityFactorsFromHediffs ?? new List<HediffDefFactor>())
+            {
+                var resistible = drug.HediffDef?.CompProps<HediffCompProperties_Resistible>();
+                if (resistible != null)
+                {
+                    yield return (drug.HediffDef!, drug.Factor, resistible.resistantFactor);
+                }
+            }
+        }
+
+        private string ResistedDrugs() =>
+            string.Join(", ", DrugFactors().Select(drug => $"{drug.Drug.label} {Math.Round((1 - drug.Resisted) * 100)}%"));
+
+        private string? Join(string separator, string? text, Func<string> getExtra)
+        {
+            if (!Resistant)
             {
                 return text;
             }
 
-            string extra = key.Translate();
+            var extra = getExtra();
             return text.NullOrEmpty() ? extra : text + separator + extra;
         }
     }

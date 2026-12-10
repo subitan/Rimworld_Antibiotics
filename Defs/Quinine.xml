@@ -35,7 +35,7 @@
     <HediffDef ParentName="AntibioticsBaseHediff">
         <defName>Antibiotics_QuinineEffect</defName>
         <label>quinine</label>
-        <description>Malaria gets worse 15% more slowly.\n\nThe parasites that survive the drug do it by going dormant. Dormant parasites barely spread, but they are also harder for the immune system to find, so recovery takes longer until the drug wears off.</description>
+        <description>Malaria gets worse {quinine} more slowly.\n\nThe parasites that survive the drug do it by going dormant. Dormant parasites barely spread, but they are also harder for the immune system to find, so recovery takes longer until the drug wears off.</description>
         <comps>
             <li Class="HediffCompProperties_SeverityPerDay">
                 <showHoursToRecover>true</showHoursToRecover>
