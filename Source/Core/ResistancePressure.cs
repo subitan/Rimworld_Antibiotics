@@ -20,10 +20,13 @@ namespace Antibiotics.Core
         public ResistancePressure(double doses = 0)
         {
             var valid = doses >= 0 && !double.IsInfinity(doses);
-            Doses = valid ? doses : 0;
+            Doses = valid ? Math.Min(doses, DosesAtMaxChance) : 0;
         }
 
-        /// <summary>The doses that still count: weighted, and faded with time.</summary>
+        /// <summary>
+        /// The doses that still count: weighted, faded with time, and at most what it takes to reach
+        /// the greatest chance.
+        /// </summary>
         public double Doses { get; private set; }
 
         /// <summary>The chance, from 0 to 1, that a new bacterial disease is resistant.</summary>
@@ -32,7 +35,7 @@ namespace Antibiotics.Core
             get
             {
                 var progress = (Doses - DosesBeforeResistance) / (DosesAtMaxChance - DosesBeforeResistance);
-                return MaxChance * Math.Min(1, Math.Max(0, progress));
+                return MaxChance * Math.Max(0, progress);
             }
         }
 
@@ -40,7 +43,8 @@ namespace Antibiotics.Core
         /// Counts a dose of a drug that bacteria can become resistant to. Luminomycin isn't one.
         /// </summary>
         /// <param name="needed">Whether the patient had anything that the dose could treat.</param>
-        public void AddDose(bool needed) => Doses += needed ? 1 : NeedlessDoseWeight;
+        public void AddDose(bool needed) =>
+            Doses = Math.Min(Doses + (needed ? 1 : NeedlessDoseWeight), DosesAtMaxChance);
 
         /// <summary>
         /// Forgets doses as time passes: half of them each year, whether or not new ones are taken.
