@@ -34,30 +34,11 @@ Draft opening for the description:
 > Use them wisely: what doesn't kill the bacteria makes them stronger, too. And should a trader
 > offer you snake oil, we make no claims.
 
-### Antibiotic resistance
+### Antibiotic resistance (done)
 
-On a resistant strain, each of the cheaper antibiotics drops a tier:
-
-| | Normal strain | Resistant strain |
-| --- | --- | --- |
-| Penicillin | Slows 20% | No effect |
-| Tetracycline | Slows 35% | Slows 20% |
-| Luminomycin | Slows 55% | Slows 55% |
-
-- **Cause:** the colony keeps one count of penicillin and tetracycline doses. A dose counts triple
-  if the person has nothing it treats. Luminomycin doesn't count.
-- **Chance:** none until about 30 doses, then it rises to at most 15% of new bacterial diseases.
-- **Limit:** the count stops at 130 doses, where the chance reaches 15%, so even a careless colony can
-  recover in about two years.
-- **Fading:** the count halves each year without use.
-- **Visibility:** the strain is decided when the colonist falls ill, and the disease is labeled
-  "(resistant)". The first one sends a letter.
-- **Only bacterial diseases.** Drug-resistant malaria is real, but left out to keep this simple.
-
-**How:** this needs C#, but no Harmony. A patch points each bacterial disease's
-`Immunizable` comp at a subclass of the game's own (its `HediffComp_ImmunizableToxic` works the same
-way), which rolls the strain and adjusts the drug's effect. Doses are best counted from the drug's
-hediff, because the ingestion method changed after 1.4. The base classes are the same in 1.4-1.7.
+Using a lot of penicillin and tetracycline makes some new bacterial diseases resistant to them.
+[docs/BALANCE.md](docs/BALANCE.md#resistance) has the numbers. Drug-resistant malaria is real, but
+left out to keep this simple.
 
 ### Snake oil (done)
 

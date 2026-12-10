@@ -2,7 +2,8 @@
 
 Each drug treats what it would in real life, or close to it, by slowing a disease or clearing it.
 (The exceptions are snake oil, which treats nothing, and the [Legacy drugs](#legacy-drugs).) They're all
-XML. The [code](#code) is the groundwork for antibiotic resistance, and doesn't use Harmony.
+XML, apart from [antibiotic resistance](#resistance), which is [code](#code). The mod doesn't use
+Harmony.
 [BALANCE.md](BALANCE.md) lists what each drug does, and how strong it's meant to feel.
 [MEDICINE.md](MEDICINE.md) has the real medicine behind them.
 
@@ -25,12 +26,26 @@ Side effects:
 - The game applies the same factor to recovery. While a dose lasts, a colonist who is already immune
   also gets better more slowly (tending is not affected). The in-game reason is in
   [BALANCE.md](BALANCE.md): what survives the drug is hidden from the immune
-  system. Undoing it would need C#.
+  system. Undoing it would take code.
 - Drugs for the same disease don't stack (the stronger one replaces the weaker), except
   tetracycline with the malaria drugs. On 1.4, penicillin and luminomycin do. Legacy drugs stack with
   the new ones.
 - Resurrecting a colonist, and the game's other cures that look for diseases with immunity, treat
   lung rot and blood rot as one.
+
+## Resistance
+
+[BALANCE.md](BALANCE.md#resistance) has the rules and numbers. How it works:
+
+- **Counting doses:** penicillin's and tetracycline's effects have a comp, `HediffComp_Resistible`,
+  that counts each dose given to someone in the colony: members, animals, prisoners and guests. A
+  dose is needed if they have any disease that it slows, resistant or not.
+- **The count:** `ResistanceTracker` saves it with the game, and fades it daily.
+- **Strains:** a patch makes each bacterial disease use `HediffComp_BacterialStrain` in place of the
+  game's immunity comp, which it builds on. When someone in the colony falls ill, it decides whether
+  the strain is resistant. If so, it labels the disease, and swaps the drugs' normal effect for the
+  one set on their `HediffComp_Resistible`. If another mod has replaced the comp already, that
+  disease never becomes resistant.
 
 ## Code
 

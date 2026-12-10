@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <Antibiotics_Resistant>resistant</Antibiotics_Resistant>
+    <Antibiotics_ResistantTip>Resistant strain: penicillin has no effect, and tetracycline is weaker.</Antibiotics_ResistantTip>
+    <Antibiotics_ResistantLetterLabel>Resistant bacteria</Antibiotics_ResistantLetterLabel>
+    <!-- {0} is a person or animal, and {1} a disease. -->
+    <Antibiotics_ResistantLetterText>{0} has caught a strain of bacteria that resists antibiotics ({1}).\n\nOn a resistant strain, penicillin has no effect and tetracycline is weaker. Luminomycin works as usual.\n\nThe more penicillin and tetracycline your colony uses, the more often this happens, especially if you give them to people they can't help. Use them less, and it will fade over the years.</Antibiotics_ResistantLetterText>
+</LanguageData>
