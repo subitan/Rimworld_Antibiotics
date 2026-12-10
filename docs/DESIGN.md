@@ -1,6 +1,7 @@
 # How the mod works
 
 Each drug treats what it would in real life, or close to it, by slowing a disease or clearing it.
+(Snake oil is the exception: it treats nothing.) The mod is all XML, with no code.
 [BALANCE.md](BALANCE.md) lists what each drug does, and how strong it's meant to feel.
 [MEDICINE.md](MEDICINE.md) has the real medicine behind them.
 
@@ -8,7 +9,7 @@ Rules that every change keeps to:
 
 - Saves from earlier versions keep loading.
 - DLC and other mods' content is optional.
-- No Harmony unless there's no other way.
+- Harmony only if there's no other way.
 
 ## Drugs and diseases
 
@@ -24,7 +25,7 @@ Side effects:
 - The game applies the same factor to recovery. While a dose lasts, a colonist who is already immune
   also gets better more slowly (tending is not affected). The in-game reason is in
   [BALANCE.md](BALANCE.md): what survives the drug is hidden from the immune
-  system.
+  system. Undoing it would need C#.
 - Drugs for the same disease don't stack (the stronger one replaces the weaker), except
   tetracycline with the malaria drugs. On 1.4, penicillin and luminomycin do.
 - Resurrecting a colonist, and the game's other cures that look for diseases with immunity, treat
@@ -35,7 +36,8 @@ Side effects:
 The mod supports 1.4-1.7. All of them load the same files, except that 1.4 spells one setting
 differently, so it has its own `1.4/Patches/Removals.xml` (see `LoadFolders.xml`).
 
-Only 1.7 is tested in the game: we have no copy of the others to run.
+Only 1.7 has been tested in the game. We have no copy of 1.4 to run, so
+`1.4/Patches/Removals.xml` is written from its reference assembly alone.
 
 ## Legacy drugs
 
@@ -46,8 +48,8 @@ of 0.2), so saves load with no conversion and stock can be used up. Nothing new 
 - `tradeability` is `Sellable`: colonists can sell them, traders never stock them.
 - `techLevel` is `Archotech`: the game's random loot picks drugs up to a tech level.
 
-Saved bills: the new drugs' recipes use the names the game generated for the old ones
-(`Make_Penicillin`, `Make_PenicillinBulk` and so on), so old bills make the new drug. Research
+Saved bills: the recipes for penicillin, tetracycline and luminomycin use the names the game generated
+for the old ones (`Make_Penicillin`, `Make_PenicillinBulk` and so on), so old bills make the new drug. Research
 projects keep their defNames.
 
 Nothing outside `Defs/Legacy/` refers to these, so deleting that folder removes them. Leftover items

@@ -6,6 +6,7 @@
   one, or list the steps of an algorithm. Nothing about past versions or changed decisions, except in
   code that handles an old case for compatibility.
 - **Documents:** describe how things are now, or the plan. History is allowed only in a short
-  "Changes" section or a decision log, and in `ROADMAP.md`, which may sum up past releases briefly.
+  "Changes" section or a decision log, in `ROADMAP.md`, which may sum up past releases briefly, or to
+  explain compatibility with old saves.
 - **History** belongs in commit and pull request descriptions, and the changelog.
 - **Releases and branches:** follow [RELEASE.md](RELEASE.md).

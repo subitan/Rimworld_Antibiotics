@@ -12,7 +12,7 @@ mod works today.
 
 ## 0.4: What Doesn't Kill You
 
-A new name, antibiotic resistance, and snake oil. The numbers are starting guesses.
+A new name, antibiotic resistance, and snake oil. The resistance numbers are starting guesses.
 
 ### The new name
 
@@ -57,16 +57,9 @@ On a resistant strain, each of the cheaper antibiotics drops a tier:
 way), which rolls the strain and adjusts the drug's effect. Doses are best counted from the drug's
 hediff, because the ingestion method changed after 1.4. The base classes are the same in 1.4-1.7.
 
-### Snake oil
+### Snake oil (done)
 
-An expensive cure-all that does next to nothing. Colonists can make it and sell it, and traders will
-happily sell it to you.
-
-- **Placebo effect:** immunity builds 2% faster for a day, whatever the disease. Data only.
-- **Made from** beer and chemfuel, with no research beyond brewing and drug production. No snakes are
-  involved.
-- **Price:** about 60 silver, with enough work that it earns less per hour than flake.
-- It doesn't count toward resistance.
+An expensive cure-all that does next to nothing. It doesn't count toward resistance.
 
 ### Optional
 
@@ -77,6 +70,7 @@ happily sell it to you.
 
 ## Later
 
+- Remove the Legacy drugs, a few releases after 0.3 (see [docs/DESIGN.md](docs/DESIGN.md)).
 - Optional support for diseases added by popular mods. First survey which common mods add
   diseases and how they progress; then cover them with patches that apply only when that mod is
   loaded (`MayRequire` / `PatchOperationFindMod`). Not planned in detail yet.
