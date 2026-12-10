@@ -56,7 +56,7 @@ every save.
 - **The list:** `Options` in `Source/Core` has each one's default and range. The settings file keeps
   only those that differ from the default, by name, so renaming one loses what players set.
 - **Taking effect:** the code that runs resistance reads the options directly. `DefOptions` puts the
-  rest into the game's data when the game starts, when a save is loaded, and when the page is closed.
+  rest into the game's data at startup, when a colony starts or loads, and when the page is closed.
   They replace the numbers in `Patches/` and `Defs/`.
 - **Descriptions:** where a drug effect's description has an option's name in braces, such as
   `{penicillin}`, `DefOptions` fills in its value.
