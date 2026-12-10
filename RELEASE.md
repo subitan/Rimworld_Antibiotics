@@ -70,8 +70,9 @@ on a colony you care about.
 
 ## Releasing
 
-A release is a tagged commit on a release branch that has passed the release gate on every RimWorld version
-it claims in `About/About.xml`. Static checks and the tooling's own tests run in CI on every PR
+A release is a tagged commit on a release branch that has passed the release gate on RimWorld 1.7.
+Older versions are supported on a best-effort basis: they aren't tested before a release, but a bug
+reported on one is tested there. Static checks and the tooling's own tests run in CI on every PR
 (`.github/workflows/validate.yml`); the gate needs the game, so it runs locally.
 
 1. Merge everything for the release into `main`, with a `## <version>` section in `CHANGELOG.md`
@@ -97,10 +98,11 @@ it claims in `About/About.xml`. Static checks and the tooling's own tests run in
    summary are kept in `rimworld-release-check` in your temp folder. The link stays in release
    mode afterwards. (`--allow-dirty` builds the working tree instead, for a test run; such a run
    never qualifies a release.)
-3. Both runs must print `PASS`. Repeat on each other game version in `supportedVersions` that you
-   can run (for example through Steam's beta branches). The gate reads the 1.7 log format and
-   stops with a clear message on older versions, so for those, load the game by hand in release
-   mode and check the debug log. List every version you could not test in the release notes.
+3. Both runs must print `PASS`. List the versions that weren't tested in the release notes.
+
+   To look into a bug reported on an older version, switch to it through Steam's beta branches. The
+   gate reads the 1.7 log format and stops with a clear message on older versions, so for those, load
+   the game by hand in release mode and check the debug log.
 4. Spawn test, still in release mode, so it tests the bytes you will upload. Start the game with
    dev mode on, and check that `release.py link status` shows release mode.
    - In the spawn menu, search for `Antibiotics_` and spawn every drug. (The names without that

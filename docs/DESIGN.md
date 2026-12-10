@@ -37,8 +37,8 @@ Side effects:
 The mod supports 1.4-1.7. All of them load the same files, except that 1.4 spells one setting
 differently, so it has its own `1.4/Patches/Removals.xml` (see `LoadFolders.xml`).
 
-Only 1.7 is tested in the game, because it's the only version we have. 1.4-1.6 are
-checked only against their reference assemblies.
+Only 1.7 is tested in the game. 1.4-1.6 are supported on a best-effort basis: they're checked only
+against their reference assemblies, and bugs reported on them are tested there.
 
 ## Legacy drugs
 
