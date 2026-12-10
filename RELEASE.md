@@ -91,12 +91,15 @@ it claims in `About/About.xml`. Static checks and the tooling's own tests run in
      and the info cards open.
    - **Drugs that slow a disease:** on the Health tab, turn on **Dev tool... > Hediff debug
      tooltips**, then add the disease. Hover over it before and after the colonist takes the drug:
-     the `severity/day` should drop by the amount in [docs/BALANCE.md](docs/BALANCE.md). Leave the
-     disease untended, so there's only one `severity/day` line. Try plague and lung rot too (and
-     blood rot, with Royalty), not only infections. Check that the drug lasts as long as it should.
-   - **Drugs that clear a disease** (albendazole and decoherin, and luminomycin for parasites): keep
-     a dose active, with the disease untended, until a message says it has been "cleared out". It's
-     random, so it can take a week or more. Use several colonists to see it sooner.
+     the `severity/day` under `Immunizable` should drop by the amount in
+     [docs/BALANCE.md](docs/BALANCE.md). (Drugs don't change the one under `TendDuration`.) Use a
+     new colonist for each drug, because strong ones replace weak ones. Try plague and lung rot
+     too (and blood rot, with Royalty), not only infections. Check that each drug lasts as long as
+     it should.
+   - **Drugs that clear a disease** (albendazole and decoherin, and luminomycin for parasites): set
+     the colonist's medical care to none, then keep a dose active until a message says the disease
+     has been "cleared out". It's random, so it can take a week or more. Use several
+     colonists to see it sooner.
    - Give a colonist a Legacy drug: it should raise their immunity gain speed.
    - The debug log must show no errors.
 5. Tag the commit (`git tag v<version>`), push the tag, and create the GitHub release with the
