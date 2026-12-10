@@ -1,0 +1,17 @@
+load("@rules_dotnet//dotnet:defs.bzl", "csharp_library")
+
+# The mod's rules. It must not depend on the game, so that it can be tested without it.
+csharp_library(
+    name = "core",
+    srcs = glob(["*.cs"]),
+    out = "Antibiotics.Core",
+    langversion = "latest",
+    nullable = "enable",
+    # RimWorld 1.4-1.6 run on .NET Framework 4.7.2, and 1.7 on .NET 10.
+    target_frameworks = [
+        "net472",
+        "net10.0",
+    ],
+    treat_warnings_as_errors = True,
+    visibility = ["//Source:__subpackages__"],
+)
