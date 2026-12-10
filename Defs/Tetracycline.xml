@@ -3,7 +3,7 @@
     <ThingDef ParentName="AntibioticsBase">
         <defName>Antibiotics_Tetracycline</defName>
         <label>tetracycline</label>
-        <description>A broad-spectrum antibiotic drug, made by modifying penoxycyline. It strongly slows bacterial diseases for one day, giving a sick person more time to develop immunity. It also slows malaria a little.
+        <description>A broad-spectrum antibiotic drug, made by modifying penoxycyline. It strongly slows bacterial diseases for one day, giving a sick person more time to develop immunity or outlast the disease. It also slows malaria a little.
 
 It works on bacterial diseases such as infections, plague and lung rot. It does nothing for sleeping sickness, flu, parasites or mechanites.</description>
         <descriptionHyperlinks><HediffDef>Antibiotics_TetracyclineEffect</HediffDef></descriptionHyperlinks>
@@ -37,7 +37,7 @@ It works on bacterial diseases such as infections, plague and lung rot. It does 
     <HediffDef ParentName="AntibioticsBaseHediff">
         <defName>Antibiotics_TetracyclineEffect</defName>
         <label>tetracycline</label>
-        <description>Bacterial diseases get worse 35% more slowly, and malaria 5%.\n\nThe bacteria that survive the drug do it by going dormant. Dormant bacteria barely spread, but they are also harder for the immune system to find, so recovery takes longer until the drug wears off.</description>
+        <description>Bacterial diseases get worse 35% more slowly, and malaria 5%.\n\nThe bacteria that survive the drug do it by going dormant. Dormant bacteria barely spread, but they are also harder for the immune system to find, so recovering from infections, plague and malaria takes longer until the drug wears off.</description>
         <comps>
             <li Class="HediffCompProperties_SeverityPerDay">
                 <showHoursToRecover>true</showHoursToRecover>
