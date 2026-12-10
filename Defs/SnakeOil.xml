@@ -10,7 +10,10 @@
             <texPath>Things/Item/Drug/SnakeOil</texPath>
             <graphicClass>Graphic_StackCount</graphicClass>
         </graphicData>
+        <!-- Bottles, like the game's beer. -->
+        <stackLimit>25</stackLimit>
         <statBases>
+            <DeteriorationRate>0.5</DeteriorationRate>
             <WorkToMake>1600</WorkToMake>
             <MarketValue>60</MarketValue>
             <Mass>0.3</Mass>
