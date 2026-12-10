@@ -12,8 +12,7 @@ mod works today.
 
 ## 0.4: What Doesn't Kill You
 
-A new name, antibiotic resistance, snake oil, and in-game options. The resistance numbers are
-starting guesses.
+A new name, antibiotic resistance, and snake oil. The resistance numbers are starting guesses.
 
 ### The new name
 
@@ -40,11 +39,6 @@ Draft opening for the description:
 Using a lot of penicillin and tetracycline makes some new bacterial diseases resistant to them.
 [docs/BALANCE.md](docs/BALANCE.md#resistance) has the numbers. Drug-resistant malaria is real, but
 left out to keep this simple.
-
-### In-game options
-
-A settings page for the mod, with many of its numbers adjustable: resistance, the drugs' strengths,
-and snake oil.
 
 ### Snake oil (done)
 
