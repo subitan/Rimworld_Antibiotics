@@ -127,6 +127,7 @@ Format: `SEVERITY: title`, then file and line, what goes wrong and when, and the
 - Does each claim match what the data does? Check the numbers against the data, not other docs.
 - Is the same fact the same everywhere it appears?
 - Does it describe what's shipped, or only what's planned?
+- Does it tell history that belongs in a commit, a pull request or the changelog? (See CLAUDE.md.)
 - Do commands, paths and links work as written?
 - **Instructions:** could someone following them literally do the wrong thing? Do any contradict?
 
