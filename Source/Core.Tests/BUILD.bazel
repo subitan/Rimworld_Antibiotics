@@ -8,5 +8,5 @@ csharp_nunit_test(
     nullable = "enable",
     target_frameworks = ["net10.0"],
     treat_warnings_as_errors = True,
-    deps = ["//Source/Core:core"],
+    deps = ["//Source/Core:core_net10.0"],
 )

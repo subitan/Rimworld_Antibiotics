@@ -36,10 +36,15 @@ namespace Antibiotics.Core
             }
         }
 
+        /// <summary>
+        /// Counts a dose of a drug that bacteria can become resistant to. Luminomycin isn't one.
+        /// </summary>
         /// <param name="needed">Whether the patient had anything that the dose could treat.</param>
         public void AddDose(bool needed) => Doses += needed ? 1 : NeedlessDoseWeight;
 
-        /// <summary>Forgets doses as time passes: half of them each year.</summary>
+        /// <summary>
+        /// Forgets doses as time passes: half of them each year, whether or not new ones are taken.
+        /// </summary>
         public void Fade(double years)
         {
             if (!(years >= 0)) // Also catches NaN.
