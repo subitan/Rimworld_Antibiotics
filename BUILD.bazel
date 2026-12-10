@@ -11,7 +11,7 @@ filegroup(
             "Patches/**",
             "Textures/**",
         ],
-        allow_empty = True,  # There's no Languages/ yet.
+        allow_empty = True,  # Languages/ is optional.
     ),
 )
 

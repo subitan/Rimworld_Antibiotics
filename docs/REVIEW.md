@@ -71,6 +71,7 @@ you finish, you must also:
 3. **Attack the testing, not just the change.** Where it says "tested" or "it passes", ask whether
    that test could have seen the failure at all. A check that can't fail isn't evidence.
 4. **Say what you couldn't verify**, instead of assuming it's fine.
+5. **Check that comments and documents follow `CLAUDE.md`,** especially that they don't tell history.
 
 Keep to a review. Open other files when you need them, but don't explore the project as if you were
 building the change. When a claim has no evidence, point that out rather than proving it wrong

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Patch>
-    <!-- How much the drugs slow each disease. Everything here is the base game's own machinery: no
-         code, so no Harmony and no assembly. docs/BALANCE.md explains the numbers. -->
+    <!-- How much the drugs slow each disease. docs/BALANCE.md explains the numbers. -->
 
     <!-- Diseases that race against immunity: the drug multiplies how fast they get worse. Scaria
          infection copies the wound infection, so it's covered too. -->

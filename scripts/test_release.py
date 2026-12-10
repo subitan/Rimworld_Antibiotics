@@ -162,7 +162,7 @@ class UploadRefusals(unittest.TestCase):
 
 class TagRule(unittest.TestCase):
     def test_tooling_only_commits_after_the_tag_are_fine(self):
-        # v0.1.2 (9631b95) shipped the same files as the first tooling commit on top of it.
+        # a772b85 changes only tooling after the tag at 9631b95; 559205d ships different files.
         try:
             release.git("cat-file", "-e", "9631b95^{commit}")
         except Exception:
@@ -170,7 +170,7 @@ class TagRule(unittest.TestCase):
         a = release.shipped_blobs("9631b95")
         self.assertIn("About/About.xml", a)
         self.assertEqual(a, release.shipped_blobs("a772b85"))
-        self.assertNotEqual(a, release.shipped_blobs("559205d"))  # before 1.6/1.7 support
+        self.assertNotEqual(a, release.shipped_blobs("559205d"))
 
 
 class ChangeNote(unittest.TestCase):
