@@ -18,8 +18,8 @@ On Windows, if you use Git Bash, first run `export MSYS_NO_PATHCONV=1 MSYS2_ARG_
 it mangles names that start with `//`. Put your own settings, such as where Bazel keeps its files, in
 `.bazelrc.user`.
 
-The release tooling has its own tests, outside Bazel: `py -3 scripts/test_release.py` on
-Windows, or `python3 scripts/test_release.py` on macOS.
+The scripts have their own tests, outside Bazel: `py -3 scripts/test_release.py` and
+`py -3 scripts/test_playtest.py` on Windows, or the same with `python3` on macOS.
 
 `Source/PlayTests` holds tests that run inside RimWorld 1.7, so they don't run in CI. Run them after
 changing `Source/Game`. Close the game first, then run `scripts/playtest.py`, which starts it on a

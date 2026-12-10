@@ -10,6 +10,7 @@ settings and mod list aren't touched. Close RimWorld first.
 """
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -44,21 +45,36 @@ PREFS_XML = """<?xml version="1.0" encoding="utf-8"?>
 """
 
 
-def mods_config(version, mods):
-    items = "".join(f"<li>{m}</li>" for m in mods)
+def mods_config(version, mods, expansions):
+    """The text of a ModsConfig.xml. The game turns on any installed expansion that it doesn't list
+    as known, so `expansions` names the ones to leave off."""
+    def items(ids):
+        return "".join(f"<li>{i}</li>" for i in ids)
     return (f'<?xml version="1.0" encoding="utf-8"?>\n<ModsConfigData><version>{version}</version>'
-            f"<activeMods>{items}</activeMods></ModsConfigData>\n")
+            f"<activeMods>{items(mods)}</activeMods>"
+            f"<knownExpansions>{items(expansions)}</knownExpansions></ModsConfigData>\n")
 
 
-def problems(results, log):
-    """Why a run didn't pass, given the text of its results file and of the game's log."""
+def loaded_mods(log):
+    """The ids of the mods the new game started with, in lower case. Empty if the log doesn't say."""
+    m = re.search(r"Initializing new game with mods:\s*?^((?:^  - .*\n?)*)", log, re.MULTILINE)
+    return [line.strip()[2:].lower() for line in m.group(1).splitlines()] if m else []
+
+
+def problems(results, log, mods):
+    """Why a run didn't pass, given the text of its results file and of the game's log, and the ids
+    of the mods it should have had."""
     lines = results.splitlines()
     found = [line for line in lines if line.startswith("FAIL")]
     if "DONE" not in lines:
         found.append("the tests didn't finish")
     elif not any(line.startswith(("PASS", "FAIL")) for line in lines):
         found.append("no tests ran")
-    found += [e["text"] for e in release.parse_log(log) if e["level"] == "ERROR" and e["category"] == "Verse"]
+    if loaded_mods(log) != [m.lower() for m in mods]:
+        found.append(f"the game should have loaded {mods}, but the log says {loaded_mods(log)}")
+    found += [e["text"] for e in release.parse_log(log) if
+              (e["level"] == "ERROR" and e["category"] == "Verse") or
+              (e["level"] != "INFO" and "antibiotics" in e["text"].lower())]
     return found
 
 
@@ -80,17 +96,31 @@ def run(args):
     if release.game_running(game.exe):
         raise release.Fail("RimWorld is running. Close it and run this again.")
 
-    release.step("Build")
     work = Path(tempfile.mkdtemp(prefix="antibiotics-playtest-"))
+    try:
+        run_in(work, game, args.timeout)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    print("PASS")
+
+
+def run_in(work, game, timeout):
+    data = work / "data"
+    if "=" in str(data):
+        # The game would ignore -savedatafolder, and use the player's own folder.
+        raise release.Fail(f"the temporary folder's path can't have = in it: {data}")
+
+    release.step("Build")
     make_test_mod(work / "mod")
     release.build_assemblies(release.REPO, from_worktree=True)
     release.set_link(game.mods, "dev")
 
-    data = work / "data"
+    mods = ["ludeon.rimworld", release.our_package_id(), TEST_MOD_ID]
+    expansions = [release.package_id(d) for d in sorted(game.data.iterdir())
+                  if d.name != "Core" and (d / "About" / "About.xml").is_file()]
     (data / "Config").mkdir(parents=True)
     (data / "Config" / "Prefs.xml").write_text(PREFS_XML, encoding="utf-8")
-    (data / "Config" / "ModsConfig.xml").write_text(
-        mods_config(game.version, ["ludeon.rimworld", release.our_package_id(), TEST_MOD_ID]), encoding="utf-8")
+    (data / "Config" / "ModsConfig.xml").write_text(mods_config(game.version, mods, expansions), encoding="utf-8")
     results_file = data / "playtest-results.txt"
     logs = release.log_candidates(data, None) + release.log_candidates(release.user_dir(None), None)
 
@@ -99,23 +129,20 @@ def run(args):
     if release.is_link(link):
         release.remove_link(link)
     release.make_link(work / "mod", link)
+    started = time.time()
     proc = None
     try:
-        started = time.time()
         proc = subprocess.Popen([str(game.exe), "-quicktest", f"-savedatafolder={data}"], cwd=str(game.dir))
-        while time.time() - started < args.timeout:
-            time.sleep(2)
-            if results_file.is_file() and "DONE" in results_file.read_text(encoding="utf-8"):
-                break
-            if proc.poll() is not None:
-                print(f"  RimWorld exited (code {proc.returncode})")
-                break
-        print(f"  ran for {time.time() - started:.0f} s")
+        try:
+            proc.wait(timeout)  # The tests close the game when they're done.
+        except subprocess.TimeoutExpired:
+            print("  took too long; closing RimWorld")
     finally:
         if proc and proc.poll() is None:
             proc.kill()
             proc.wait(30)
         release.remove_link(link)
+    print(f"  ran for {time.time() - started:.0f} s")
 
     log = max((p for p in logs if p.is_file() and p.stat().st_mtime >= started), default=None,
               key=lambda p: p.stat().st_mtime)
@@ -126,11 +153,9 @@ def run(args):
 
     release.step("Results")
     print("".join(f"  {line}\n" for line in results.splitlines()), end="")
-    found = problems(results, log.read_text(encoding="utf-8", errors="replace"))
+    found = problems(results, log.read_text(encoding="utf-8", errors="replace"), mods)
     if found:
         raise release.Fail("\n  ".join(["the play tests didn't pass:"] + found))
-    shutil.rmtree(work)
-    print("PASS")
 
 
 def main():

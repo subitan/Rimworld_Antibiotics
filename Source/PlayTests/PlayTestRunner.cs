@@ -9,7 +9,7 @@ namespace Antibiotics.PlayTests
 {
     /// <summary>
     /// Runs every <see cref="PlayTestAttribute"/> method once a colony has started. Writes a line
-    /// for each to playtest-results.txt in the save data folder: PASS or FAIL, then DONE at the end.
+    /// for each to playtest-results.txt in the save data folder: PASS or FAIL, then DONE at the end. Then closes the game.
     /// </summary>
     public sealed class PlayTestRunner : GameComponent
     {
@@ -48,6 +48,7 @@ namespace Antibiotics.PlayTests
 
             Results.Add("DONE");
             File.WriteAllLines(Path.Combine(GenFilePaths.SaveDataFolderPath, "playtest-results.txt"), Results);
+            Root.Shutdown();
         }
 
         private static List<(string Name, Action Check)> RunTests()
@@ -55,7 +56,7 @@ namespace Antibiotics.PlayTests
             var tests = typeof(PlayTestRunner).Assembly.GetTypes()
                 .SelectMany(type => type.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
                 .Where(method => method.IsDefined(typeof(PlayTestAttribute)))
-                .OrderBy(method => method.ReturnType == typeof(Action)) // Those last, so no other test undoes their work.
+                .OrderBy(method => method.ReturnType == typeof(Action)) // Those last, so the others can't undo what they set up.
                 .ThenBy(method => method.Name);
 
             var afterLoading = new List<(string Name, Action Check)>();
