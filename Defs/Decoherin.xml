@@ -3,7 +3,7 @@
     <ThingDef ParentName="AntibioticsBase">
         <defName>Antibiotics_Decoherin</defName>
         <label>decoherin</label>
-        <description>A glitterworld drug that breaks up the signals which hold mechanites together. A dose a day clears fibrous or sensory mechanites in about four days, along with the benefits they bring.\n\nIt does nothing for other diseases.</description>
+        <description>A glitterworld drug that breaks up the signals which hold mechanites together. A dose a day clears fibrous or sensory mechanites in about three and a half days on average, along with the benefits they bring.\n\nIt does nothing for other diseases.</description>
         <descriptionHyperlinks><HediffDef>Antibiotics_DecoherinEffect</HediffDef></descriptionHyperlinks>
         <techLevel>Ultra</techLevel>
         <graphicData>
@@ -35,7 +35,7 @@
     <HediffDef ParentName="AntibioticsBaseHediff">
         <defName>Antibiotics_DecoherinEffect</defName>
         <label>decoherin</label>
-        <description>Fibrous and sensory mechanites may lose coherence and be cleared out at any time.</description>
+        <description>While this drug is in the body, it has a constant chance of making fibrous or sensory mechanites lose coherence, which clears them out.\n\nWith a dose every day, that takes about 3.5 days on average. It can happen sooner or take longer.</description>
         <comps>
             <li Class="HediffCompProperties_SeverityPerDay">
                 <showHoursToRecover>true</showHoursToRecover>
