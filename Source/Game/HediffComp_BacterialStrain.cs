@@ -38,7 +38,13 @@ namespace Antibiotics.Game
                 .Where(hediff => hediff != parent && hediff.def == Def)
                 .Select(hediff => hediff.TryGetComp<HediffComp_BacterialStrain>())
                 .FirstOrDefault();
-            resistant = earlier?.Resistant ?? tracker.Pressure.StartsResistant(Rand.Value);
+            if (earlier != null)
+            {
+                resistant = earlier.Resistant;
+                return;
+            }
+
+            resistant = tracker.Pressure.StartsResistant(Rand.Value);
             if (resistant)
             {
                 tracker.AnnounceResistance(Pawn, Def);
