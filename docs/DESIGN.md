@@ -41,11 +41,10 @@ Side effects:
 | `Source/Game` | What connects the rules to the game | Each RimWorld version |
 | `Source/PlayTests` | Tests of `Source/Game`, which run inside the game | RimWorld 1.7 |
 
-The DLLs aren't in git. `release.py build` has Bazel make them, and puts them in two folders:
-
-- `Pre-1.7/Assemblies`, for RimWorld 1.4-1.6, which run on .NET Framework 4.7.2. The game layer in it
-  is the one built for 1.4.
-- `1.7/Assemblies`, for 1.7, which runs on .NET 10.
+The DLLs aren't in git. `release.py build` has Bazel make them, and puts each RimWorld version's in
+its own folder, such as `1.7/Assemblies`. 1.4-1.6 run on .NET Framework 4.7.2, and 1.7 on .NET 10.
+They can't share a build, because a method in the game can differ between versions even where the
+code that calls it doesn't.
 
 ## RimWorld versions
 

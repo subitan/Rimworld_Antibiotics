@@ -23,7 +23,7 @@ release.BUILD_INFO = _TMP / "dist.build.json"
 release.CHECKS = _TMP / "dist.checks.json"
 
 
-DLLS = {f"{folder}/{name}" for folder in ("Pre-1.7/Assemblies", "1.7/Assemblies")
+DLLS = {f"{version}/Assemblies/{name}" for version in ("1.4", "1.5", "1.6", "1.7")
         for name in ("Antibiotics.Core.dll", "Antibiotics.dll")}
 
 REAL_BUILD_ASSEMBLIES = release.build_assemblies
@@ -112,11 +112,15 @@ class Assemblies(unittest.TestCase):
         return {p.relative_to(self.dest).as_posix(): p.read_text(encoding="utf-8")
                 for p in self.dest.rglob("*") if p.is_file()}
 
-    def test_each_folder_gets_its_own_build(self):
+    def test_each_version_gets_its_own_build(self):
         REAL_BUILD_ASSEMBLIES(self.dest)
         self.assertEqual(self.files(), {
-            "Pre-1.7/Assemblies/Antibiotics.Core.dll": "//Source/Core:core_net472",
-            "Pre-1.7/Assemblies/Antibiotics.dll": "//Source/Game:game_1.4",
+            "1.4/Assemblies/Antibiotics.Core.dll": "//Source/Core:core_net472",
+            "1.4/Assemblies/Antibiotics.dll": "//Source/Game:game_1.4",
+            "1.5/Assemblies/Antibiotics.Core.dll": "//Source/Core:core_net472",
+            "1.5/Assemblies/Antibiotics.dll": "//Source/Game:game_1.5",
+            "1.6/Assemblies/Antibiotics.Core.dll": "//Source/Core:core_net472",
+            "1.6/Assemblies/Antibiotics.dll": "//Source/Game:game_1.6",
             "1.7/Assemblies/Antibiotics.Core.dll": "//Source/Core:core_net10.0",
             "1.7/Assemblies/Antibiotics.dll": "//Source/Game:game_1.7",
         })
@@ -124,7 +128,8 @@ class Assemblies(unittest.TestCase):
     def test_everything_is_built_optimized_first(self):
         REAL_BUILD_ASSEMBLIES(self.dest)
         self.assertEqual(self.commands[0][0], "build")
-        self.assertEqual(len([t for t in self.commands[0] if t.startswith("//")]), 4)
+        targets = [t for t in self.commands[0] if t.startswith("//")]
+        self.assertEqual(set(targets), {t for needed in release.ASSEMBLIES.values() for t in needed})
         for command in self.commands:
             self.assertIn("--compilation_mode=opt", command)
 
@@ -186,13 +191,13 @@ class Assemblies(unittest.TestCase):
             with self.assertRaises(release.Fail):
                 release.bazel("info")
 
-    def test_every_supported_version_loads_one_build(self):
+    def test_every_supported_version_loads_only_its_own_build(self):
         about = ET.parse(release.REPO / "About" / "About.xml").getroot()
         folders = ET.parse(release.REPO / "LoadFolders.xml").getroot()
         for version in [li.text for li in about.findall("supportedVersions/li")]:
             loaded = [li.text for li in folders.findall(f"v{version}/li")]
-            builds = [f for f in ("Pre-1.7", "1.7") if f in loaded]
-            self.assertEqual(builds, ["1.7" if version == "1.7" else "Pre-1.7"], version)
+            builds = [f for f in loaded if f"{f}/Assemblies" in release.ASSEMBLIES]
+            self.assertEqual(builds, [version])
 
 
 class DirtyPaths(unittest.TestCase):

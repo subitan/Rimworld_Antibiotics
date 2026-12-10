@@ -3,16 +3,15 @@
 <loadFolders>
     <v1.4>
         <li>/</li>
-        <li>Pre-1.7</li>
         <li>1.4</li>
     </v1.4>
     <v1.5>
         <li>/</li>
-        <li>Pre-1.7</li>
+        <li>1.5</li>
     </v1.5>
     <v1.6>
         <li>/</li>
-        <li>Pre-1.7</li>
+        <li>1.6</li>
     </v1.6>
     <v1.7>
         <li>/</li>
