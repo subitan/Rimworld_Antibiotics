@@ -15,7 +15,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Intel for the same reason as below.
+        # Intel because GitHub is short of Apple Silicon machines and cancels jobs that can't get one
+        # (https://github.com/actions/runner-images/issues/15291). It drops Intel Macs in fall 2027.
         os: [ubuntu-latest, windows-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
@@ -37,9 +38,7 @@ jobs:
           - { os: windows-latest, python: "3.9" }
           - { os: windows-latest, python: "3.12" }
           # 3.9 is what macOS ships, and the oldest the tooling supports.
-          # Intel, and only one job, because GitHub is short of Apple Silicon machines and cancels
-          # jobs that can't get one (https://github.com/actions/runner-images/issues/15291).
-          # GitHub drops Intel Macs in fall 2027.
+          # Intel for the same reason as above.
           - { os: macos-15-intel, python: "3.9" }
           # GitHub's current Ubuntu image has no 3.9, and Linux isn't a target platform.
           - { os: ubuntu-latest, python: "3.12" }

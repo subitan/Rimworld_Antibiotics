@@ -4,9 +4,9 @@ The tooling is `scripts/release.py`. It needs Python 3.9+ (macOS ships 3.9) and 
 on Windows and macOS. Run it as `py -3 scripts/release.py …` on Windows and
 `python3 scripts/release.py …` on macOS; the examples below use `release.py` for short.
 
-## Building and testing
+## Testing
 
-Builds and tests run in [Bazel](https://bazel.build), which fetches everything else it needs. Install
+Checks and tests run in [Bazel](https://bazel.build), which fetches everything else it needs. Install
 [Bazelisk](https://github.com/bazelbuild/bazelisk) as `bazel`; it picks the version in
 `.bazelversion`. Then:
 
@@ -18,7 +18,8 @@ On Windows, if you use Git Bash, first run `export MSYS_NO_PATHCONV=1 MSYS2_ARG_
 it mangles names that start with `//`. Put your own settings, such as where Bazel keeps its files, in
 `.bazelrc.user`.
 
-The release tooling has its own tests, outside Bazel: `python scripts/test_release.py`.
+The release tooling has its own tests, outside Bazel: `py -3 scripts/test_release.py` on
+Windows, or `python3 scripts/test_release.py` on macOS.
 
 ## How the game sees the mod
 

@@ -3,12 +3,16 @@ load("@rules_python//python:defs.bzl", "py_test")
 # Everything validate_mod.py reads: the parts of the mod that aren't code.
 filegroup(
     name = "mod_data",
-    srcs = glob([
-        "About/**",
-        "Defs/**",
-        "Patches/**",
-        "Textures/**",
-    ]),
+    srcs = glob(
+        [
+            "About/**",
+            "Defs/**",
+            "Languages/**",
+            "Patches/**",
+            "Textures/**",
+        ],
+        allow_empty = True,  # There's no Languages/ yet.
+    ),
 )
 
 py_test(
