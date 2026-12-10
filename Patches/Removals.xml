@@ -4,13 +4,14 @@
 
     <!-- Parasites and mechanites don't kill; they go away after enough tending, or time. A drug may
          clear them at any time while it lasts. mtbHours is the average time that takes, and taking
-         more doses at once doesn't make it any faster. -->
+         more doses at once doesn't make it any faster. The options page replaces these numbers: keep
+         them the same as the defaults in Source/Core/Options.cs. -->
     <Operation Class="PatchOperationConditional">
         <xpath>Defs/HediffDef[defName="GutWorms"]/comps</xpath>
         <match Class="PatchOperationAdd">
             <xpath>Defs/HediffDef[defName="GutWorms"]/comps</xpath>
             <value>
-                <li Class="HediffCompProperties_RemoveIfOtherHediff">
+                <li Class="Antibiotics.Game.HediffCompProperties_Clearable">
                     <hediffs>
                         <li>Antibiotics_ParasiteClearance</li>
                     </hediffs>
@@ -27,7 +28,7 @@
         <match Class="PatchOperationAdd">
             <xpath>Defs/HediffDef[defName="MuscleParasites"]/comps</xpath>
             <value>
-                <li Class="HediffCompProperties_RemoveIfOtherHediff">
+                <li Class="Antibiotics.Game.HediffCompProperties_Clearable">
                     <hediffs>
                         <li>Antibiotics_ParasiteClearance</li>
                     </hediffs>
@@ -45,7 +46,7 @@
         <match Class="PatchOperationAdd">
             <xpath>Defs/HediffDef[@Name="MechanitesBase"]/comps</xpath>
             <value>
-                <li Class="HediffCompProperties_RemoveIfOtherHediff">
+                <li Class="Antibiotics.Game.HediffCompProperties_Clearable">
                     <hediffs>
                         <li>Antibiotics_DecoherinEffect</li>
                     </hediffs>
@@ -62,7 +63,7 @@
                     <match Class="PatchOperationAdd">
                         <xpath>Defs/HediffDef[defName="FibrousMechanites"]/comps</xpath>
                         <value>
-                            <li Class="HediffCompProperties_RemoveIfOtherHediff">
+                            <li Class="Antibiotics.Game.HediffCompProperties_Clearable">
                                 <hediffs>
                                     <li>Antibiotics_DecoherinEffect</li>
                                 </hediffs>
@@ -78,7 +79,7 @@
                     <match Class="PatchOperationAdd">
                         <xpath>Defs/HediffDef[defName="SensoryMechanites"]/comps</xpath>
                         <value>
-                            <li Class="HediffCompProperties_RemoveIfOtherHediff">
+                            <li Class="Antibiotics.Game.HediffCompProperties_Clearable">
                                 <hediffs>
                                     <li>Antibiotics_DecoherinEffect</li>
                                 </hediffs>

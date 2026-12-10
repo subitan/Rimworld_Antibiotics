@@ -35,7 +35,7 @@
     <HediffDef ParentName="AntibioticsBaseHediff">
         <defName>Antibiotics_OseltamivirEffect</defName>
         <label>oseltamivir</label>
-        <description>Flu gets worse 10% more slowly, but the drug can cause vomiting.\n\nThe drug traps new viruses inside the cells that made them. That slows the flu down, but it also hides the viruses from the immune system, so recovery takes longer until the drug wears off.</description>
+        <description>Flu gets worse {oseltamivir} more slowly, but the drug can cause vomiting.\n\nThe drug traps new viruses inside the cells that made them. That slows the flu down, but it also hides the viruses from the immune system, so recovery takes longer until the drug wears off.</description>
         <comps>
             <li Class="HediffCompProperties_SeverityPerDay">
                 <showHoursToRecover>true</showHoursToRecover>

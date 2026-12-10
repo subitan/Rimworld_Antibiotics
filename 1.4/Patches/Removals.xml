@@ -5,13 +5,14 @@
 
     <!-- Parasites and mechanites don't kill; they go away after enough tending, or time. A drug may
          clear them at any time while it lasts. mtbHours is the average time that takes, and taking
-         more doses at once doesn't make it any faster. -->
+         more doses at once doesn't make it any faster. The options page replaces these numbers: keep
+         them the same as the defaults in Source/Core/Options.cs. -->
     <Operation Class="PatchOperationConditional">
         <xpath>Defs/HediffDef[defName="GutWorms"]/comps</xpath>
         <match Class="PatchOperationAdd">
             <xpath>Defs/HediffDef[defName="GutWorms"]/comps</xpath>
             <value>
-                <li Class="HediffCompProperties_RemoveIfOtherHediff">
+                <li Class="Antibiotics.Game.HediffCompProperties_Clearable">
                     <otherHediff>Antibiotics_ParasiteClearance</otherHediff>
                     <mtbHours>48</mtbHours>
                     <message>{0}'s gut worms have been cleared out.</message>
@@ -26,7 +27,7 @@
         <match Class="PatchOperationAdd">
             <xpath>Defs/HediffDef[defName="MuscleParasites"]/comps</xpath>
             <value>
-                <li Class="HediffCompProperties_RemoveIfOtherHediff">
+                <li Class="Antibiotics.Game.HediffCompProperties_Clearable">
                     <otherHediff>Antibiotics_ParasiteClearance</otherHediff>
                     <mtbHours>96</mtbHours>
                     <message>{0}'s muscle parasites have been cleared out.</message>
@@ -42,7 +43,7 @@
         <match Class="PatchOperationAdd">
             <xpath>Defs/HediffDef[@Name="MechanitesBase"]/comps</xpath>
             <value>
-                <li Class="HediffCompProperties_RemoveIfOtherHediff">
+                <li Class="Antibiotics.Game.HediffCompProperties_Clearable">
                     <otherHediff>Antibiotics_DecoherinEffect</otherHediff>
                     <mtbHours>84</mtbHours>
                     <message>{0}'s mechanites have lost coherence and been cleared out.</message>
@@ -57,7 +58,7 @@
                     <match Class="PatchOperationAdd">
                         <xpath>Defs/HediffDef[defName="FibrousMechanites"]/comps</xpath>
                         <value>
-                            <li Class="HediffCompProperties_RemoveIfOtherHediff">
+                            <li Class="Antibiotics.Game.HediffCompProperties_Clearable">
                                 <otherHediff>Antibiotics_DecoherinEffect</otherHediff>
                                 <mtbHours>84</mtbHours>
                                 <message>{0}'s mechanites have lost coherence and been cleared out.</message>
@@ -71,7 +72,7 @@
                     <match Class="PatchOperationAdd">
                         <xpath>Defs/HediffDef[defName="SensoryMechanites"]/comps</xpath>
                         <value>
-                            <li Class="HediffCompProperties_RemoveIfOtherHediff">
+                            <li Class="Antibiotics.Game.HediffCompProperties_Clearable">
                                 <otherHediff>Antibiotics_DecoherinEffect</otherHediff>
                                 <mtbHours>84</mtbHours>
                                 <message>{0}'s mechanites have lost coherence and been cleared out.</message>

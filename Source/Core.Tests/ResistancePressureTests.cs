@@ -7,14 +7,16 @@ namespace Antibiotics.Core.Tests
     {
         private const double Tolerance = 1e-9;
 
+        private static ResistancePressure Pressure(double doses = 0) => new ResistancePressure(new Options(), doses);
+
         [Test]
         public void Starts_with_no_doses() =>
-            Assert.That(new ResistancePressure().Doses, Is.Zero);
+            Assert.That(Pressure().Doses, Is.Zero);
 
         [Test]
         public void A_needed_dose_counts_once()
         {
-            var pressure = new ResistancePressure();
+            var pressure = Pressure();
             pressure.AddDose(needed: true);
             Assert.That(pressure.Doses, Is.EqualTo(1));
         }
@@ -22,7 +24,7 @@ namespace Antibiotics.Core.Tests
         [Test]
         public void A_needless_dose_counts_three_times()
         {
-            var pressure = new ResistancePressure();
+            var pressure = Pressure();
             pressure.AddDose(needed: false);
             Assert.That(pressure.Doses, Is.EqualTo(3));
         }
@@ -30,7 +32,7 @@ namespace Antibiotics.Core.Tests
         [Test]
         public void Doses_add_up()
         {
-            var pressure = new ResistancePressure(10);
+            var pressure = Pressure(10);
             pressure.AddDose(needed: true);
             pressure.AddDose(needed: false);
             Assert.That(pressure.Doses, Is.EqualTo(14));
@@ -43,14 +45,14 @@ namespace Antibiotics.Core.Tests
         [TestCase(128, false, 130)]
         public void Doses_stop_counting_at_130(double before, bool needed, double after)
         {
-            var pressure = new ResistancePressure(before);
+            var pressure = Pressure(before);
             pressure.AddDose(needed);
             Assert.That(pressure.Doses, Is.EqualTo(after));
         }
 
         [Test]
         public void Resumes_from_130_at_most() =>
-            Assert.That(new ResistancePressure(131).Doses, Is.EqualTo(130));
+            Assert.That(Pressure(131).Doses, Is.EqualTo(130));
 
         [TestCase(0, 0)]
         [TestCase(29, 0)]
@@ -60,7 +62,7 @@ namespace Antibiotics.Core.Tests
         [TestCase(131, 0.15)]
         [TestCase(1_000_000, 0.15)]
         public void Chance_rises_after_30_doses_to_15_percent_at_130(double doses, double chance) =>
-            Assert.That(new ResistancePressure(doses).Chance, Is.EqualTo(chance).Within(Tolerance));
+            Assert.That(Pressure(doses).Chance, Is.EqualTo(chance).Within(Tolerance));
 
         [TestCase(0, 80)]
         [TestCase(1, 40)]
@@ -68,7 +70,7 @@ namespace Antibiotics.Core.Tests
         [TestCase(0.5, 56.568542494923804)]
         public void Halves_each_year(double years, double doses)
         {
-            var pressure = new ResistancePressure(80);
+            var pressure = Pressure(80);
             pressure.Fade(years);
             Assert.That(pressure.Doses, Is.EqualTo(doses).Within(Tolerance));
         }
@@ -76,7 +78,7 @@ namespace Antibiotics.Core.Tests
         [Test]
         public void Fading_in_small_steps_is_the_same_as_all_at_once()
         {
-            var pressure = new ResistancePressure(80);
+            var pressure = Pressure(80);
             for (var day = 0; day < 60; day++)
             {
                 pressure.Fade(1 / 60.0);
@@ -89,7 +91,7 @@ namespace Antibiotics.Core.Tests
         [TestCase(double.NaN)]
         public void Fading_cannot_run_backwards(double years)
         {
-            var pressure = new ResistancePressure(80);
+            var pressure = Pressure(80);
             Assert.Throws<ArgumentOutOfRangeException>(() => pressure.Fade(years));
             Assert.That(pressure.Doses, Is.EqualTo(80));
         }
@@ -100,17 +102,17 @@ namespace Antibiotics.Core.Tests
         [TestCase(0.0751, false)]
         [TestCase(0.9999, false)]
         public void A_roll_under_the_chance_is_resistant(double roll, bool resistant) =>
-            Assert.That(new ResistancePressure(80).StartsResistant(roll), Is.EqualTo(resistant));
+            Assert.That(Pressure(80).StartsResistant(roll), Is.EqualTo(resistant));
 
         [Test]
         public void No_roll_is_resistant_while_there_is_no_chance() =>
-            Assert.That(new ResistancePressure(30).StartsResistant(0), Is.False);
+            Assert.That(Pressure(30).StartsResistant(0), Is.False);
 
         // A damaged or hand-edited save shouldn't break the colony.
         [TestCase(-5)]
         [TestCase(double.NaN)]
         [TestCase(double.PositiveInfinity)]
         public void A_nonsense_count_is_treated_as_none(double doses) =>
-            Assert.That(new ResistancePressure(doses).Doses, Is.Zero);
+            Assert.That(Pressure(doses).Doses, Is.Zero);
     }
 }

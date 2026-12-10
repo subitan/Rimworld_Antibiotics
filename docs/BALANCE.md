@@ -1,5 +1,7 @@
 # How much the drugs help
 
+These are the defaults. Players can change most of the numbers in the mod's options.
+
 Most of these drugs slow a disease down, so that the colonist's immunity can win the race. The pace
 we're aiming for, taking bacterial diseases as the model:
 

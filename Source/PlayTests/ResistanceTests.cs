@@ -141,7 +141,7 @@ namespace Antibiotics.PlayTests
             Check.True(!strain.parent.Label.Contains("resistant"), strain.parent.Label);
             strain.Resistant = true;
             Check.True(strain.parent.Label.Contains("resistant"), strain.parent.Label);
-            Check.True(strain.CompTipStringExtra!.Contains("penicillin"), strain.CompTipStringExtra);
+            Check.True(strain.CompTipStringExtra!.Contains("tetracycline 20%"), strain.CompTipStringExtra);
         }
 
         [PlayTest]

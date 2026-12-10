@@ -21,7 +21,13 @@ namespace Antibiotics.Game
         /// <summary>The current game's, or null if there's no game.</summary>
         public static ResistanceTracker? Current => Verse.Current.Game?.GetComponent<ResistanceTracker>();
 
-        public ResistancePressure Pressure { get; private set; } = new ResistancePressure();
+        public ResistancePressure Pressure { get; private set; } = new ResistancePressure(AntibioticsMod.Options);
+
+        public override void FinalizeInit()
+        {
+            // Changing the language reloads all the game's data, without the options.
+            DefOptions.Apply(AntibioticsMod.Options);
+        }
 
         public override void GameComponentTick()
         {
@@ -54,7 +60,7 @@ namespace Antibiotics.Game
             Scribe_Values.Look(ref doses, "doses");
             if (Scribe.mode == LoadSaveMode.LoadingVars)
             {
-                Pressure = new ResistancePressure(doses);
+                Pressure = new ResistancePressure(AntibioticsMod.Options, doses);
             }
         }
     }
