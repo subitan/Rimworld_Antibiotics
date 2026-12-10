@@ -3,6 +3,10 @@
 What changed for players, newest first. `release.py upload` posts a version's list as its
 Steam Workshop change note, so keep entries short and leave out development-only changes.
 
+## 0.4.0
+
+- Snake oil: a pricey tonic that does next to nothing. Make it from beer and chemfuel, and sell it to someone else. In existing saves, allow it in your stockpiles, or it won't be stored.
+
 ## 0.3.0
 
 - Antibiotics now slow the disease instead of boosting immunity. Penicillin treats infected wounds and lung rot (20% slower). Tetracycline (35%) and luminomycin (55%) treat every bacterial disease.
