@@ -99,10 +99,6 @@ reported on one is tested there. Static checks and the tooling's own tests run i
    mode afterwards. (`--allow-dirty` builds the working tree instead, for a test run; such a run
    never qualifies a release.)
 3. Both runs must print `PASS`. List the versions that weren't tested in the release notes.
-
-   To look into a bug reported on an older version, switch to it through Steam's beta branches. The
-   gate reads the 1.7 log format and stops with a clear message on older versions, so for those, load
-   the game by hand in release mode and check the debug log.
 4. Spawn test, still in release mode, so it tests the bytes you will upload. Start the game with
    dev mode on, and check that `release.py link status` shows release mode.
    - In the spawn menu, search for `Antibiotics_` and spawn every drug. (The names without that
@@ -157,6 +153,15 @@ reported on one is tested there. Static checks and the tooling's own tests run i
    so fix both on the Workshop page.
 7. Check the Workshop page: tags, preview and visibility.
 8. Run `release.py link dev` to go back to everyday work.
+
+## Looking into a bug on an older RimWorld version
+
+1. Check out the tag of the mod version in the report, and run `release.py build` and
+   `release.py link release`.
+2. Switch RimWorld to the older version through Steam's beta branches.
+3. Start the game by hand, check the debug log, and try what the report describes. (The gate only
+   works on 1.7.)
+4. Afterwards, switch RimWorld back, check out `main`, and run `release.py link dev`.
 
 ## Releasing from a distance
 
