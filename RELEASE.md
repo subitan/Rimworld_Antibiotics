@@ -18,8 +18,14 @@ On Windows, if you use Git Bash, first run `export MSYS_NO_PATHCONV=1 MSYS2_ARG_
 it mangles names that start with `//`. Put your own settings, such as where Bazel keeps its files, in
 `.bazelrc.user`.
 
-The release tooling has its own tests, outside Bazel: `py -3 scripts/test_release.py` on
-Windows, or `python3 scripts/test_release.py` on macOS.
+The scripts have their own tests, outside Bazel: `py -3 scripts/test_release.py` and
+`py -3 scripts/test_playtest.py` on Windows, or the same with `python3` on macOS.
+
+`Source/PlayTests` holds tests that run inside RimWorld 1.7, so they don't run in CI. Run them after
+changing `Source/Game`. Close the game first, then run `py -3 scripts/playtest.py` on Windows, or
+`python3 scripts/playtest.py` on macOS. It starts the game on a new colony and takes about half a
+minute. It gives the game a save folder of its own, so it doesn't touch your saves, settings or mod
+list, but it does replace the game's log. It leaves the mod in dev mode.
 
 ## How the game sees the mod
 

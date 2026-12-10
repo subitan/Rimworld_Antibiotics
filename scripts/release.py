@@ -112,7 +112,8 @@ def is_shipped(path, extra_dirs):
 
 def is_code(path):
     """Whether the mod's DLLs depend on this file."""
-    return path in CODE_FILES or (path.startswith("Source/") and not path.startswith("Source/Core.Tests/"))
+    tests = ("Source/Core.Tests/", "Source/PlayTests/")
+    return path in CODE_FILES or (path.startswith("Source/") and not path.startswith(tests))
 
 
 def shipped_paths(rev=None):

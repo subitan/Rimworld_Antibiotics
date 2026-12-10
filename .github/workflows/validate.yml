@@ -53,5 +53,6 @@ jobs:
           bazelisk-cache: true
           repository-cache: true
       - run: python scripts/test_release.py
+      - run: python scripts/test_playtest.py
       - run: python scripts/release.py build
       - run: python scripts/validate_mod.py --mod-root dist

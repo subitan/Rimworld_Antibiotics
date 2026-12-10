@@ -10,6 +10,7 @@ load("@rules_dotnet//dotnet:defs.bzl", "csharp_library")
         nullable = "enable",
         target_frameworks = [framework],
         treat_warnings_as_errors = True,
+        visibility = ["//Source:__subpackages__"],
         deps = [
             "//Source/Core:core_" + framework,
             "@paket.rimworld{}//krafs.rimworld.ref".format(version.replace(".", "")),
