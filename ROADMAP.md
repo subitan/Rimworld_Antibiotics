@@ -137,6 +137,8 @@ On a resistant strain, each of the cheaper antibiotics drops a tier:
 - **Cause:** the colony keeps one count of penicillin and tetracycline doses. A dose counts triple
   if the person has nothing it treats. Luminomycin doesn't count.
 - **Chance:** none until about 30 doses, then it rises to at most 15% of new bacterial diseases.
+- **Limit:** the count stops at 130 doses, where the chance reaches 15%, so even a careless colony can
+  recover in about two years.
 - **Fading:** the count halves each year without use.
 - **Visibility:** the strain is decided when the colonist falls ill, and the disease is labeled
   "(resistant)". The first one sends a letter.

@@ -36,6 +36,22 @@ namespace Antibiotics.Core.Tests
             Assert.That(pressure.Doses, Is.EqualTo(14));
         }
 
+        [TestCase(128, true, 129)]
+        [TestCase(129, true, 130)]
+        [TestCase(130, true, 130)]
+        [TestCase(127, false, 130)]
+        [TestCase(128, false, 130)]
+        public void Doses_stop_counting_at_130(double before, bool needed, double after)
+        {
+            var pressure = new ResistancePressure(before);
+            pressure.AddDose(needed);
+            Assert.That(pressure.Doses, Is.EqualTo(after));
+        }
+
+        [Test]
+        public void Resumes_from_130_at_most() =>
+            Assert.That(new ResistancePressure(131).Doses, Is.EqualTo(130));
+
         [TestCase(0, 0)]
         [TestCase(29, 0)]
         [TestCase(30, 0)]
