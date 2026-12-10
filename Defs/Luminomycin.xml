@@ -3,7 +3,7 @@
     <ThingDef ParentName="AntibioticsBase">
         <defName>Antibiotics_Luminomycin</defName>
         <label>luminomycin</label>
-        <description>A glitterworld drug whose nanorobots wall off bacteria and hunt down parasites. It greatly slows bacterial diseases for four days, giving a sick person more time to develop immunity. It usually clears out parasites, too.
+        <description>A glitterworld drug whose nanorobots wall off bacteria and hunt down parasites. It greatly slows bacterial diseases for four days, giving a sick person more time to develop immunity or outlast the disease. It usually clears out parasites, too.
 
 It works on parasites, and on bacterial diseases such as infections, plague and lung rot. It does nothing for malaria, sleeping sickness, flu or mechanites.</description>
         <descriptionHyperlinks><HediffDef>Antibiotics_LuminomycinEffect</HediffDef></descriptionHyperlinks>
@@ -41,7 +41,7 @@ It works on parasites, and on bacterial diseases such as infections, plague and 
     <HediffDef ParentName="AntibioticsBaseHediff">
         <defName>Antibiotics_LuminomycinEffect</defName>
         <label>luminomycin</label>
-        <description>Bacterial diseases get worse 55% more slowly. \n\nWhile this drug is in the body, it also has a constant chance of clearing out parasites. Gut worms take about 2 days on average, and muscle parasites about 4, but it can happen sooner or take longer.\n\nNanorobots wall the bacteria up in tiny capsules to stop them spreading. The capsules also shield the bacteria from the immune system, so recovery takes longer until the nanorobots shut down.</description>
+        <description>Bacterial diseases get worse 55% more slowly.\n\nWhile this drug is in the body, it also has a constant chance of clearing out parasites. Gut worms take about 2 days on average, and muscle parasites about 4, but it can happen sooner or take longer.\n\nNanorobots wall the bacteria up in tiny capsules to stop them spreading. The capsules also shield the bacteria from the immune system, so recovering from infections and plague takes longer until the nanorobots shut down.</description>
         <comps>
             <li Class="HediffCompProperties_SeverityPerDay">
                 <showHoursToRecover>true</showHoursToRecover>

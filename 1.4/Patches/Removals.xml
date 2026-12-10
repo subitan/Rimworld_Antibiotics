@@ -84,8 +84,8 @@
         </nomatch>
     </Operation>
 
-    <!-- Drugs for the same disease don't stack: a stronger one replaces a weaker one. (Quinine and
-         tetracycline do work together on malaria.) -->
+    <!-- Drugs for the same disease don't stack: a stronger one replaces a weaker one. (Tetracycline
+         does work together with the malaria drugs.) -->
     <Operation Class="PatchOperationConditional">
         <xpath>Defs/HediffDef[defName="Antibiotics_PenicillinEffect"]/comps</xpath>
         <match Class="PatchOperationAdd">

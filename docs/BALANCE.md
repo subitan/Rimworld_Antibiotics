@@ -35,8 +35,9 @@ blood rot. Flu and plague include the animal kinds.
 
 Limits that keep the game from getting too easy:
 
-- Drugs for the same disease don't stack: a stronger one replaces a weaker one. Quinine and
-  tetracycline are the exception, because they're used together in real life.
+- Drugs for the same disease don't stack: a stronger one replaces a weaker one. The
+  exception is tetracycline with the malaria drugs; in real life it's paired with quinine. On RimWorld
+  1.4, penicillin and luminomycin stack too.
 - Taking several doses at once doesn't make them work any better or faster.
 - Curing mechanites also ends the benefits they bring, and decoherin is expensive.
 
@@ -107,7 +108,8 @@ That has a reason in the world, too: what survives the drug is hidden from the i
 - **Suramin:** the surviving parasites hide deep in the skin and fat.
 - **Oseltamivir:** it traps new viruses inside the cells that made them.
 
-So once a colonist is immune, they recover faster if you stop dosing them.
+So once a colonist is immune, they recover faster if you stop dosing them. Lung rot and blood rot
+are different: they run a fixed course, so the drug only buys time.
 
 ## Where the numbers come from
 
