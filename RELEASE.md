@@ -1,7 +1,7 @@
 # Developing and releasing
 
-The tooling is `scripts/release.py`. It needs Python 3.9+ (macOS ships 3.9) and git, and works
-on Windows and macOS. Run it as `py -3 scripts/release.py …` on Windows and
+The tooling is `scripts/release.py`. It needs Python 3.9+ (macOS ships 3.9), git and
+Bazel, and works on Windows and macOS. Run it as `py -3 scripts/release.py …` on Windows and
 `python3 scripts/release.py …` on macOS; the examples below use `release.py` for short.
 
 ## Testing
@@ -36,6 +36,11 @@ places:
 folders, `LoadFolders.xml`, `LICENSE`, `LICENSE.md`, `README.md`, `Version.txt`), so scripts,
 docs, CI and `.git` are never uploaded. It is git-ignored. `release.py build` builds it from
 HEAD; `release.py build --worktree` builds your uncommitted working tree instead, for testing.
+
+The mod's DLLs aren't in git: Bazel builds them (see [Testing](#testing) for how to install it). If
+`bazel` isn't on your PATH, set `BAZEL` to where it is. `release.py build` puts them in `dist/`, and
+`release.py link dev` in the checkout. In dev mode, run `release.py assemblies` after changing the
+code.
 
 Only one copy of the mod may be in the Mods folder: the game loads one copy of a packageId and
 logs an error for the rest. `release.py link` refuses to run while another copy is there. A
