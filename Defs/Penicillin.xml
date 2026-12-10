@@ -5,7 +5,7 @@
         <label>penicillin</label>
         <description>A simple antibiotic drug, refined from mold grown in a fermenting brew. It slows some bacterial diseases for one day, giving a sick person more time to develop immunity or outlast the disease.
 
-It works on infected wounds and lung rot. It does nothing for any other disease.</description>
+It works on infected wounds (including scaria infections) and lung rot. It does nothing for any other disease.</description>
         <descriptionHyperlinks><HediffDef>Antibiotics_PenicillinEffect</HediffDef></descriptionHyperlinks>
         <techLevel>Industrial</techLevel>
         <graphicData>

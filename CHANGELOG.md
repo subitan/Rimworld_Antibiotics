@@ -10,7 +10,7 @@ Steam Workshop change note, so keep entries short and leave out development-only
 - Luminomycin also usually clears out parasites.
 - Drugs for the same disease don't stack, except tetracycline with the malaria drugs. A drug also slows recovery, so stop dosing a colonist once they're immune.
 - Antibiotics you already have are now "(Legacy)" versions that work as before. They can't be made or bought any more. Existing bills at workbenches make the new ones.
-- In existing saves, allow the new drugs in your stockpiles and shelves, or they won't be stored. If a drug policy schedules an old antibiotic, it will use the Legacy one until you change it.
+- In existing saves, allow all nine new drugs in your stockpiles and shelves, or they won't be stored. If a drug policy schedules an old antibiotic, it will use the Legacy one until you change it.
 - Tribal traders no longer sell antibiotics.
 - Only tested on RimWorld 1.7. On 1.4, which we have no way to test, penicillin also stacks with luminomycin. If something doesn't work on an older version, please report it.
 
