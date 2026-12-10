@@ -104,16 +104,33 @@ namespace Antibiotics.PlayTests
             Check.Equal(0, ResistantOutOf(200, NewColonist()));
             Check.Equal(0, LettersSent());
 
-            for (var i = 0; i < 50; i++)
-            {
-                Pressure.AddDose(needed: false);
-            }
-
+            Overuse();
             Check.Equal(0, ResistantOutOf(200, NewOutsider()));
             Check.Equal(0, LettersSent());
 
             Check.Equal(30, ResistantOutOf(200, NewColonist()), 20); // 15%, give or take a lot of luck.
             Check.Equal(1, LettersSent());
+            ForgetDoses();
+        }
+
+        [PlayTest]
+        private static void Both_lungs_rot_from_the_same_strain()
+        {
+            ForgetDoses();
+            var colonist = NewColonist();
+            CatchInLung(colonist, 0).Resistant = true;
+            Check.True(CatchInLung(colonist, 1).Resistant, "resistant in both");
+
+            colonist = NewColonist();
+            CatchInLung(colonist, 0);
+            Overuse();
+            for (var i = 0; i < 100; i++)
+            {
+                var second = CatchInLung(colonist, 1);
+                Check.True(!second.Resistant, "normal in both");
+                colonist.health.RemoveHediff(second.parent);
+            }
+
             ForgetDoses();
         }
 
@@ -194,6 +211,15 @@ namespace Antibiotics.PlayTests
         private static int LettersSent() =>
             Find.LetterStack.LettersListForReading.Count(letter => letter.Label.ToString().Contains("Resistant"));
 
+        /// <summary>Makes resistance as likely as it gets.</summary>
+        private static void Overuse()
+        {
+            for (var i = 0; i < 50; i++)
+            {
+                Pressure.AddDose(needed: false);
+            }
+        }
+
         private static void ForgetDoses() => Pressure.Fade(10000);
 
         private static void Take(Pawn pawn, string drug) =>
@@ -201,6 +227,11 @@ namespace Antibiotics.PlayTests
 
         private static HediffComp_Immunizable Catch(Pawn pawn, string disease) =>
             pawn.health.AddHediff(HediffDef.Named(disease)).TryGetComp<HediffComp_Immunizable>();
+
+        private static HediffComp_BacterialStrain CatchInLung(Pawn pawn, int lung) =>
+            pawn.health.AddHediff(
+                HediffDef.Named("LungRot"),
+                pawn.RaceProps.body.GetPartsWithDef(BodyPartDefOf.Lung)[lung]).TryGetComp<HediffComp_BacterialStrain>();
 
         private static Pawn NewColonist() => NewPawn(Faction.OfPlayer);
 

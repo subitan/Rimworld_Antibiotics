@@ -1,3 +1,4 @@
+using System.Linq;
 using Verse;
 
 namespace Antibiotics.Game
@@ -31,7 +32,13 @@ namespace Antibiotics.Game
                 return;
             }
 
-            resistant = tracker.Pressure.StartsResistant(Rand.Value);
+            // Someone's cases of a disease are all the same strain. The game gives lung rot to each
+            // lung separately.
+            var earlier = Pawn.health.hediffSet.hediffs
+                .Where(hediff => hediff != parent && hediff.def == Def)
+                .Select(hediff => hediff.TryGetComp<HediffComp_BacterialStrain>())
+                .FirstOrDefault();
+            resistant = earlier?.Resistant ?? tracker.Pressure.StartsResistant(Rand.Value);
             if (resistant)
             {
                 tracker.AnnounceResistance(Pawn, Def);
@@ -55,7 +62,7 @@ namespace Antibiotics.Game
             // The game has applied each drug's normal factor, so replace it with the resistant one.
             foreach (var drug in Props.severityFactorsFromHediffs)
             {
-                var resistible = drug.HediffDef.CompProps<HediffCompProperties_Resistible>();
+                var resistible = drug.HediffDef?.CompProps<HediffCompProperties_Resistible>();
                 if (resistible != null && drug.Factor > 0 && Pawn.health.hediffSet.HasHediff(drug.HediffDef))
                 {
                     change *= resistible.resistantFactor / drug.Factor;

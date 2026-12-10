@@ -60,7 +60,9 @@ starting guesses.
   rises steadily to 15% at 130, where the count stops.
 - The count halves each year, whether or not more doses are taken. So even a careless colony can
   recover in about two years.
-- The strain is decided when someone in the colony falls ill, and stays the same until they recover.
+- The strain is decided when someone in the colony falls ill, and stays the same until they recover. If
+  they get the same disease somewhere else meanwhile, such as a second infected wound, it's the same
+  strain.
 
 ## Chance of surviving
 
