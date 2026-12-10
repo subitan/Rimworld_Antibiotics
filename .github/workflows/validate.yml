@@ -9,19 +9,27 @@ permissions:
   contents: read
 
 jobs:
-  static-checks:
-    runs-on: ubuntu-latest
+  # The game's own Defs aren't available in CI, so cross-mod def references are only
+  # checked locally by `scripts/release.py check` (validate_mod.py --game-data).
+  bazel:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Intel because GitHub is short of Apple Silicon machines and cancels jobs that can't get one
+        # (https://github.com/actions/runner-images/issues/15291). It drops Intel Macs in fall 2027.
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: bazel-contrib/setup-bazel@0.19.2
         with:
-          python-version: "3.12"
-      # The game's own Defs aren't available in CI, so cross-mod def references are only
-      # checked locally by `scripts/release.py check` (validate_mod.py --game-data).
-      - run: python scripts/validate_mod.py
+          bazelisk-cache: true
+          repository-cache: true
+      - run: bazel test //...
 
   # The release tooling has to work wherever the mod is developed: Windows (junctions) and
-  # macOS (symlinks). These tests need no game.
+  # macOS (symlinks). These tests need no game. They aren't run by Bazel because they test a real
+  # git checkout and real links, and have to pass on the oldest Python we support.
   release-tooling:
     strategy:
       fail-fast: false
@@ -30,9 +38,7 @@ jobs:
           - { os: windows-latest, python: "3.9" }
           - { os: windows-latest, python: "3.12" }
           # 3.9 is what macOS ships, and the oldest the tooling supports.
-          # Intel, and only one job, because GitHub is short of Apple Silicon machines and cancels
-          # jobs that can't get one (https://github.com/actions/runner-images/issues/15291).
-          # GitHub drops Intel Macs in fall 2027.
+          # Intel for the same reason as above.
           - { os: macos-15-intel, python: "3.9" }
           # GitHub's current Ubuntu image has no 3.9, and Linux isn't a target platform.
           - { os: ubuntu-latest, python: "3.12" }
