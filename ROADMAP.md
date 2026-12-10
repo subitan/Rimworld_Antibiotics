@@ -78,8 +78,8 @@ been run either, but load the same files as 1.7.
   also gets better more slowly (tending is not affected). The in-game reason is in
   [docs/BALANCE.md](docs/BALANCE.md): what survives the drug is hidden from the immune
   system. Undoing it would need C#.
-- Drugs for the same disease don't stack (the stronger one replaces the weaker), except quinine with
-  tetracycline. On 1.4, penicillin and luminomycin do.
+- Drugs for the same disease don't stack (the stronger one replaces the weaker), except
+  tetracycline with the malaria drugs. On 1.4, penicillin and luminomycin do.
 - Resurrecting a colonist, and the game's other cures that look for diseases with immunity, now treat
   lung rot and blood rot as one.
 
