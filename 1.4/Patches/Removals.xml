@@ -36,7 +36,7 @@
         </match>
     </Operation>
 
-    <!-- Both kinds share a base def. -->
+    <!-- Both kinds share a base def. If it's missing, this patches each one. -->
     <Operation Class="PatchOperationConditional">
         <xpath>Defs/HediffDef[@Name="MechanitesBase"]/comps</xpath>
         <match Class="PatchOperationAdd">
