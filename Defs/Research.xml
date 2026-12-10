@@ -55,7 +55,6 @@
         <researchViewY>0</researchViewY>
     </ResearchProjectDef>
 
-    <!-- The drugs added in 0.3. -->
     <ResearchProjectDef>
         <defName>Antibiotics_AntimalarialProduction</defName>
         <label>Quinine Production</label>
