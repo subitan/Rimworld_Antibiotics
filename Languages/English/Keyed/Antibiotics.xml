@@ -27,6 +27,7 @@
     <Antibiotics_Option_tetracyclineResistant_Tip>It never slows one by more than a normal strain.</Antibiotics_Option_tetracyclineResistant_Tip>
 
     <Antibiotics_Options_Slowing>How much drugs slow diseases</Antibiotics_Options_Slowing>
+    <Antibiotics_Options_SlowingNote>They slow recovery just as much, once someone is immune. Where one drug replaces another, changing these doesn't change which.</Antibiotics_Options_SlowingNote>
     <Antibiotics_Option_penicillin>Penicillin</Antibiotics_Option_penicillin>
     <Antibiotics_Option_tetracycline>Tetracycline</Antibiotics_Option_tetracycline>
     <Antibiotics_Option_luminomycin>Luminomycin</Antibiotics_Option_luminomycin>

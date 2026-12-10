@@ -14,8 +14,6 @@ namespace Antibiotics.Core
             MaxChance = Add("maxChance", OptionUnit.Percent, 15, 0, 100, 1);
             YearsToHalve = Add("yearsToHalve", OptionUnit.Years, 1, 0.25, 10, 0.25);
             NeedlessDoseWeight = Add("needlessDoseWeight", OptionUnit.Number, 3, 1, 10, 0.5);
-            PenicillinResistant = AddSlowing("penicillinResistant", 0);
-            TetracyclineResistant = AddSlowing("tetracyclineResistant", 20);
 
             Penicillin = AddSlowing("penicillin", 20);
             Tetracycline = AddSlowing("tetracycline", 35);
@@ -25,6 +23,9 @@ namespace Antibiotics.Core
             TetracyclineMalaria = AddSlowing("tetracyclineMalaria", 5);
             Suramin = AddSlowing("suramin", 25);
             Oseltamivir = AddSlowing("oseltamivir", 10);
+
+            PenicillinResistant = AddSlowing("penicillinResistant", 0, limit: Penicillin);
+            TetracyclineResistant = AddSlowing("tetracyclineResistant", 20, limit: Tetracycline);
 
             GutWorms = AddDays("gutWorms", 2);
             MuscleParasites = AddDays("muscleParasites", 4);
@@ -51,10 +52,10 @@ namespace Antibiotics.Core
         /// <summary>How many doses it counts as when the patient has nothing that the drug treats.</summary>
         public Option NeedlessDoseWeight { get; }
 
-        /// <summary>How much penicillin slows a resistant strain.</summary>
+        /// <summary>How much penicillin slows a resistant strain. Never more than a normal one.</summary>
         public Option PenicillinResistant { get; }
 
-        /// <summary>How much tetracycline slows a resistant strain.</summary>
+        /// <summary>How much tetracycline slows a resistant strain. Never more than a normal one.</summary>
         public Option TetracyclineResistant { get; }
 
         // How much each drug slows the diseases it treats.
@@ -93,14 +94,15 @@ namespace Antibiotics.Core
             all.ForEach(option => option.Reset());
         }
 
-        // A drug that stopped a disease completely would leave it stuck, never getting worse or better.
-        private Option AddSlowing(string name, double normal) => Add(name, OptionUnit.Percent, normal, 0, 95, 1);
+        // A drug slows recovery too, so one that stopped a disease completely would stop that as well.
+        private Option AddSlowing(string name, double normal, Option? limit = null) =>
+            Add(name, OptionUnit.Percent, normal, 0, 95, 1, limit);
 
         private Option AddDays(string name, double normal) => Add(name, OptionUnit.Days, normal, 0.5, 10, 0.5);
 
-        private Option Add(string name, OptionUnit unit, double normal, double min, double max, double step)
+        private Option Add(string name, OptionUnit unit, double normal, double min, double max, double step, Option? limit = null)
         {
-            var option = new Option(name, unit, normal, min, max, step);
+            var option = new Option(name, unit, normal, min, max, step, limit);
             all.Add(option);
             return option;
         }

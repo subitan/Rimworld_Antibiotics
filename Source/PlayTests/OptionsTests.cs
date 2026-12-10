@@ -44,6 +44,9 @@ namespace Antibiotics.PlayTests
             Options.Penicillin.Value = 3;
             Mod.WriteSettings();
             Check.Equal(0.03, Slowing(strain.Pawn, strain, "Antibiotics_PenicillinEffect"), 1e-5, "no better than on a normal strain");
+            Check.True(strain.CompTipStringExtra!.ToLower().Contains("penicillin 3%"), strain.CompTipStringExtra);
+            var description = HediffDef.Named("Antibiotics_PenicillinEffect").Description;
+            Check.True(description.Contains("3% more slowly (a resistant strain, 3%)"), description);
         });
 
         [PlayTest]

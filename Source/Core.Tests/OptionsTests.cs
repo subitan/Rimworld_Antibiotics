@@ -107,6 +107,17 @@ namespace Antibiotics.Core.Tests
             Assert.That(new ResistancePressure(options, doses).Chance, Is.EqualTo(chance).Within(1e-9));
         }
 
+        [TestCase(30, 35, 30)]
+        [TestCase(30, 10, 10)]
+        public void A_drug_works_no_better_on_a_resistant_strain(double resistant, double normal, double effective)
+        {
+            options.TetracyclineResistant.Value = resistant;
+            options.Tetracycline.Value = normal;
+            Assert.That(options.TetracyclineResistant.EffectiveValue, Is.EqualTo(effective));
+            Assert.That(options.TetracyclineResistant.Value, Is.EqualTo(resistant));
+            Assert.That(options.Tetracycline.EffectiveValue, Is.EqualTo(normal));
+        }
+
         [Test]
         public void Needless_doses_count_as_much_as_chosen()
         {

@@ -13,9 +13,10 @@ namespace Antibiotics.Core
     /// <summary>A number that the player can change.</summary>
     public sealed class Option
     {
+        private readonly Option? limit;
         private double value;
 
-        internal Option(string name, OptionUnit unit, double normal, double min, double max, double step)
+        internal Option(string name, OptionUnit unit, double normal, double min, double max, double step, Option? limit = null)
         {
             Name = name;
             Unit = unit;
@@ -23,6 +24,7 @@ namespace Antibiotics.Core
             Min = min;
             Max = max;
             Step = step;
+            this.limit = limit;
             value = normal;
         }
 
@@ -52,6 +54,12 @@ namespace Antibiotics.Core
                 this.value = double.IsNaN(value) ? Default : Math.Min(Math.Max(rounded, Min), Max);
             }
         }
+
+        /// <summary>
+        /// The value that applies in the game: <see cref="Value"/>, or that of the option it can't be
+        /// greater than, if that's less.
+        /// </summary>
+        public double EffectiveValue => limit == null ? value : Math.Min(value, limit.Value);
 
         public void Reset() => value = Default;
     }

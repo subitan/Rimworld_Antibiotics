@@ -64,6 +64,7 @@ namespace Antibiotics.Game
 
             page.GapLine();
             Title(page, "Antibiotics_Options_Slowing");
+            page.Label("Antibiotics_Options_SlowingNote".Translate().ToString());
             Sliders(
                 page,
                 Options.Penicillin,
@@ -105,7 +106,7 @@ namespace Antibiotics.Game
             {
                 string tip = "Antibiotics_Options_Default".Translate(OptionText.Value(option, option.Default));
                 var tipKey = OptionText.LabelKey(option) + "_Tip";
-                if (tipKey.CanTranslate())
+                if (LanguageDatabase.defaultLanguage.HaveTextForKey(tipKey)) // Used if the player's has none.
                 {
                     tip = tipKey.Translate() + "\n\n" + tip;
                 }

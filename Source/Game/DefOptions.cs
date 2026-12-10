@@ -86,7 +86,7 @@ namespace Antibiotics.Game
                 var template = Descriptions.GetValue(def, key => key.description);
                 def.description = options.All.Aggregate(
                     template,
-                    (text, option) => text.Replace("{" + option.Name + "}", OptionText.Value(option)));
+                    (text, option) => text.Replace("{" + option.Name + "}", OptionText.Value(option, option.EffectiveValue)));
                 SetPrivate(def, "descriptionCached", null);
             }
         }
@@ -99,7 +99,7 @@ namespace Antibiotics.Game
                 .SelectMany(def => def.comps)
                 .OfType<T>();
 
-        private static float Factor(Option slowing) => (float)(1 - (slowing.Value / 100));
+        private static float Factor(Option slowing) => (float)(1 - (slowing.EffectiveValue / 100));
 
         private static void SetPrivate<T>(T owner, string name, object? value)
         {

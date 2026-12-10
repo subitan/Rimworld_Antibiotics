@@ -91,8 +91,7 @@ namespace Antibiotics.Game
                 var resistible = drug.HediffDef?.CompProps<HediffCompProperties_Resistible>();
                 if (resistible != null)
                 {
-                    // A drug never works better on a resistant strain.
-                    yield return (drug.HediffDef!, drug.Factor, Math.Max(resistible.resistantFactor, drug.Factor));
+                    yield return (drug.HediffDef!, drug.Factor, resistible.resistantFactor);
                 }
             }
         }
