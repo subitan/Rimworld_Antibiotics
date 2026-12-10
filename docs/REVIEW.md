@@ -6,21 +6,25 @@ of the work. A reviewer that's told what to check inherits the author's blind sp
 
 ## The cycle
 
-1. **Validate.** Run `scripts/validate_mod.py`, and any in-game test the change needs, before review.
+1. **Validate.** Run `scripts/validate_mod.py --game-data <the game's Data folder>`, and any in-game
+   test the change needs, before review. The script doesn't check `1.4/` or `LoadFolders.xml`, so
+   read those by eye.
 2. **Open a single-purpose pull request.** If you might want to revert half of it, split it.
 3. **Review.** Start a fresh agent with the [reviewer prompt](#reviewer-prompt), and wait for it.
    It reports back, and doesn't edit, push or post. A review that timed out or failed isn't a pass:
    run it again.
 4. **Respond.** Check each BLOCKING finding against the two tests in the severity block: does it fail
    today, and is there evidence? If it passes both, fix it. If not, downgrade it to NIT and say which
-   test it failed. A finding nobody can settle without a judgment call goes to the maintainer. NITs
-   are the author's choice, but if fixing one changes how anything behaves, treat it as BLOCKING.
-5. **Repeat** from step 1 after any fix that changes behavior, with a new reviewer. From the fourth
-   round, ask for BLOCKING findings only.
+   test it failed. An unproven claim can't be downgraded: prove it or remove it. Judgment calls go to
+   the maintainer. NITs are the author's choice, but if fixing one changes how anything behaves,
+   treat it as BLOCKING.
+5. **Repeat** from step 1 after fixing any BLOCKING finding, with a new reviewer: the fix hasn't been
+   reviewed yet. From the fourth round, add this after the blocks: "This is a late round: leave out
+   NITs."
 6. **Record it.** Add a Review section to the pull request: how many rounds, and each finding with
    what was done about it. Findings that were downgraded or left alone are listed too, with why.
-7. **Merge** once the latest round has no open BLOCKING findings, the checks pass, and the maintainer
-   has agreed.
+7. **Merge** once the latest round found nothing BLOCKING that stands, the checks pass, and the
+   maintainer has agreed, after being told of any downgrades.
 
 Before a release, also review everything since the last release as one change, using the RELEASE
 block. Problems between pull requests don't show up in any one of them.
@@ -28,8 +32,10 @@ block. Problems between pull requests don't show up in any one of them.
 ## Reviewer prompt
 
 Fill in the angle brackets, and paste the ADVERSARIAL block, the SEVERITY block and the CATEGORY
-blocks that match **the files the change touches** in full, not summarized. Don't add your own list
-of worries, or say what you think of the change.
+blocks in full, not summarized. Use every CATEGORY block that fits, by the files touched or what the
+change does; most changes to `Defs/` need several. If none fits, write "No category fits". Don't add
+your own worries, or say what you think of the change. Leave any Review section out of the
+description, because it holds the author's opinions.
 
 > You are reviewing a change to a RimWorld mod that real players use: \<pull request or commit
 > range\>. Its stated purpose: \<title and description\>.
@@ -39,8 +45,9 @@ of worries, or say what you think of the change.
 > data is at \<path\>, and its decompiled code is at \<path\>.
 >
 > First, check that the change matches its purpose. If it contains something unrelated, report SCOPE
-> MISMATCH and stop. If the ADVERSARIAL, SEVERITY or CATEGORY blocks are missing below or look cut
-> short, report BLOCKS MISSING and stop.
+> MISMATCH and stop. If the ADVERSARIAL or SEVERITY block is missing below, or any block looks cut
+> short, report BLOCKS MISSING and stop. The categories are DEFS, SAVES, BALANCE, TEXT, TOOLING and
+> RELEASE: if one fits this change and isn't below, say so.
 >
 > Otherwise read every changed file and report real problems, worst first. No praise. If there are
 > none, say "LGTM", and why the obvious risks don't apply.
@@ -77,15 +84,16 @@ test that can't see the problem it claims to rule out. It has to pass two tests:
 - **There's evidence:** a line in the change, or something demonstrably true in the game's data or
   code. Being able to imagine a failure isn't evidence, however plausible it sounds.
 
-A claim someone will act on, made with no evidence, is BLOCKING: name it and ask for proof.
+The exception: a claim someone will act on, made with no evidence, is BLOCKING without passing either
+test. Name it and ask for proof.
 
-**NIT** is everything else: wording, naming, taste, hypotheticals, and anything that fails either
-test. A finding whose only fix is more words is a NIT. Report NITs too, with what would change your
+**NIT** is everything else: wording, naming, taste, hypotheticals, and anything else that fails either
+test. A finding whose only fix is more words is a NIT, unless leaving them out misleads a player. Report NITs too, with what would change your
 mind.
 
 Format: `SEVERITY: title`, then file and line, what goes wrong and when, and the evidence.
 
-### CATEGORY: DEFS (`Defs/`, `Patches/`, `LoadFolders.xml`, version folders)
+### CATEGORY: DEFS (`Defs/`, `Patches/`, `About/`, `Textures/`, `LoadFolders.xml`, version folders)
 
 - **Does each patch match?** Check its XPath against the real game data, before and after inheritance.
   A patch that matches nothing can fail silently.
@@ -93,6 +101,7 @@ Format: `SEVERITY: title`, then file and line, what goes wrong and when, and the
   DLC? Are the 1.4 copies in step?
 - **Field names:** does every field and class exist in the game's code, with that meaning? The game
   can ignore a misspelled field.
+- **Art:** is every texture a def names there, and the right one?
 - **Side effects:** what else in the game uses what's being changed?
 
 ### CATEGORY: SAVES (renamed, removed or reworked defs)
@@ -107,12 +116,13 @@ Format: `SEVERITY: title`, then file and line, what goes wrong and when, and the
 - **Exploits:** stacking, repeat dosing, crafting for profit, or skipping a cost.
 - Do the docs' numbers come from the current ones?
 
-### CATEGORY: TEXT (in-game text, changelog, Workshop page, docs)
+### CATEGORY: TEXT (in-game text, changelog, Workshop page, docs, instructions for agents)
 
 - Does each claim match what the data does? Check the numbers against the data, not other docs.
 - Is the same fact the same everywhere it appears?
 - Does it describe what's shipped, or only what's planned?
 - Do commands, paths and links work as written?
+- **Instructions:** could someone following them literally do the wrong thing? Do any contradict?
 
 ### CATEGORY: TOOLING (`scripts/`, `.github/`)
 

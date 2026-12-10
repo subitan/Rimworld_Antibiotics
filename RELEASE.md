@@ -60,7 +60,9 @@ it claims in `About/About.xml`. Static checks and the tooling's own tests run in
 1. Merge everything for the release into `main`, with a `## <version>` section in `CHANGELOG.md`
    listing what changed for players, and `Version.txt` set to that version. Cut
    `release/<major>.<minor>` from `main` and push it (for a patch release, use the branch that's
-   there), and check it out. Then bump `Version.txt` on `main` to the next version.
+   there), and check it out. Review everything since the last release
+   ([docs/REVIEW.md](docs/REVIEW.md)), and fix what it finds on `main` first. Then bump `Version.txt`
+   on `main` to the next version.
 2. Close RimWorld, then run the gate:
 
    ```
