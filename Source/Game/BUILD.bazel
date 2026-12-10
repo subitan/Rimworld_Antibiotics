@@ -1,0 +1,24 @@
+load("@rules_dotnet//dotnet:defs.bzl", "csharp_library")
+
+# The part of the mod that talks to the game, built against each version it supports.
+[
+    csharp_library(
+        name = "game_" + version,
+        srcs = glob(["*.cs"]),
+        out = "Antibiotics",
+        langversion = "latest",
+        nullable = "enable",
+        target_frameworks = [framework],
+        treat_warnings_as_errors = True,
+        deps = [
+            "//Source/Core:core_" + framework,
+            "@paket.rimworld{}//krafs.rimworld.ref".format(version.replace(".", "")),
+        ],
+    )
+    for version, framework in [
+        ("1.4", "net472"),
+        ("1.5", "net472"),
+        ("1.6", "net472"),
+        ("1.7", "net10.0"),
+    ]
+]
