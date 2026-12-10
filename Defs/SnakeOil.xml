@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <ThingDef ParentName="AntibioticsBase">
+        <defName>Antibiotics_SnakeOil</defName>
+        <label>snake oil</label>
+        <description>A bottle of pungent tonic. According to the label, it cures infection, plague, baldness, heartbreak and bad luck.\n\nIt does next to nothing, but believing in it helps a little: immunity builds slightly faster for one day. No snakes are involved.</description>
+        <descriptionHyperlinks><HediffDef>Antibiotics_SnakeOilEffect</HediffDef></descriptionHyperlinks>
+        <techLevel>Industrial</techLevel>
+        <graphicData>
+            <texPath>Things/Item/Drug/SnakeOil</texPath>
+            <graphicClass>Graphic_StackCount</graphicClass>
+        </graphicData>
+        <statBases>
+            <WorkToMake>1600</WorkToMake>
+            <MarketValue>60</MarketValue>
+            <Mass>0.3</Mass>
+            <Flammability>1.0</Flammability>
+        </statBases>
+        <ingestible>
+            <ingestSound>Ingest_Drink</ingestSound>
+            <ingestCommandString>Drink {0}</ingestCommandString>
+            <ingestReportString>Drinking {0}.</ingestReportString>
+            <outcomeDoers>
+                <li Class="IngestionOutcomeDoer_GiveHediff">
+                    <hediffDef>Antibiotics_SnakeOilEffect</hediffDef>
+                    <severity>1.0</severity>
+                </li>
+            </outcomeDoers>
+        </ingestible>
+        <comps>
+            <li Class="CompProperties_Drug">
+                <listOrder>1010</listOrder>
+            </li>
+        </comps>
+    </ThingDef>
+
+    <HediffDef ParentName="AntibioticsBaseHediff">
+        <defName>Antibiotics_SnakeOilEffect</defName>
+        <label>placebo effect</label>
+        <description>They're sure they feel better already, and that helps a little: immunity builds slightly faster.</description>
+        <comps>
+            <li Class="HediffCompProperties_SeverityPerDay">
+                <showHoursToRecover>true</showHoursToRecover>
+                <severityPerDay>-1</severityPerDay>
+            </li>
+        </comps>
+        <stages>
+            <li>
+                <statOffsets>
+                    <ImmunityGainSpeed>0.02</ImmunityGainSpeed>
+                </statOffsets>
+            </li>
+        </stages>
+    </HediffDef>
+
+    <RecipeDef ParentName="AntibioticsRecipeBase">
+        <defName>Make_Antibiotics_SnakeOil</defName>
+        <label>make snake oil</label>
+        <description>Make snake oil.</description>
+        <jobString>Making snake oil.</jobString>
+        <descriptionHyperlinks><ThingDef>Antibiotics_SnakeOil</ThingDef></descriptionHyperlinks>
+        <workAmount>1600</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Beer</li>
+                    </thingDefs>
+                </filter>
+                <count>2</count>
+            </li>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Chemfuel</li>
+                    </thingDefs>
+                </filter>
+                <count>4</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>Beer</li>
+                <li>Chemfuel</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Antibiotics_SnakeOil>1</Antibiotics_SnakeOil>
+        </products>
+        <targetCountAdjustment>1</targetCountAdjustment>
+        <researchPrerequisites>
+            <li>Brewing</li>
+            <li>DrugProduction</li>
+        </researchPrerequisites>
+        <recipeUsers>
+            <li>DrugLab</li>
+        </recipeUsers>
+        <displayPriority>2110</displayPriority>
+    </RecipeDef>
+
+    <RecipeDef ParentName="AntibioticsRecipeBase">
+        <defName>Make_Antibiotics_SnakeOilBulk</defName>
+        <label>make snake oil x4</label>
+        <description>Make snake oil x4.</description>
+        <jobString>Making snake oil x4.</jobString>
+        <descriptionHyperlinks><ThingDef>Antibiotics_SnakeOil</ThingDef></descriptionHyperlinks>
+        <workAmount>6400</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Beer</li>
+                    </thingDefs>
+                </filter>
+                <count>8</count>
+            </li>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Chemfuel</li>
+                    </thingDefs>
+                </filter>
+                <count>16</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>Beer</li>
+                <li>Chemfuel</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Antibiotics_SnakeOil>4</Antibiotics_SnakeOil>
+        </products>
+        <targetCountAdjustment>4</targetCountAdjustment>
+        <researchPrerequisites>
+            <li>Brewing</li>
+            <li>DrugProduction</li>
+        </researchPrerequisites>
+        <recipeUsers>
+            <li>DrugLab</li>
+        </recipeUsers>
+        <displayPriority>2120</displayPriority>
+    </RecipeDef>
+</Defs>
