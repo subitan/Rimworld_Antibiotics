@@ -4,6 +4,12 @@ Where Antibiotics is headed, and why. Items move between milestones as plans cha
 under "Ideas" is a candidate, not a commitment. [docs/DESIGN.md](docs/DESIGN.md) describes how the
 mod works today.
 
+## Released
+
+- **0.1.2:** support for RimWorld 1.6 and 1.7.
+- **0.2:** descriptions that match what the drugs do, art for each drug, and a balance pass.
+- **0.3:** drugs that treat particular diseases instead of boosting immunity, and six new drugs.
+
 ## 0.4: What Doesn't Kill You
 
 A new name, antibiotic resistance, and snake oil. The numbers are starting guesses.
