@@ -89,10 +89,14 @@ it claims in `About/About.xml`. Static checks and the tooling's own tests run in
    - In the spawn menu, search for `Antibiotics_` and spawn every drug. (The names without that
      prefix, such as `Penicillin`, are the old Legacy drugs.) Check that singles and stacks render
      and the info cards open.
-   - Give a colonist a disease each drug treats, then the drug. On the Health tab, turn on
-     **Dev tool... > Hediff debug tooltips** and hover over the disease: its severity per day
-     should drop by the amount in [docs/BALANCE.md](docs/BALANCE.md). Albendazole and decoherin
-     clear a disease at random instead, so let a few days pass. Luminomycin does both.
+   - **Drugs that slow a disease:** on the Health tab, turn on **Dev tool... > Hediff debug
+     tooltips**, then add the disease. Hover over it before and after the colonist takes the drug:
+     the `severity/day` should drop by the amount in [docs/BALANCE.md](docs/BALANCE.md). Leave the
+     disease untended, so there's only one `severity/day` line. Try plague and lung rot too (and
+     blood rot, with Royalty), not only infections. Check that the drug lasts as long as it should.
+   - **Drugs that clear a disease** (albendazole and decoherin, and luminomycin for parasites): keep
+     a dose active, with the disease untended, until a message says it has been "cleared out". It's
+     random, so it can take a week or more. Use several colonists to see it sooner.
    - Give a colonist a Legacy drug: it should raise their immunity gain speed.
    - The debug log must show no errors.
 5. Tag the commit (`git tag v<version>`), push the tag, and create the GitHub release with the
