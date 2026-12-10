@@ -36,7 +36,8 @@ blood rot. Flu and plague include the animal kinds.
 Limits that keep the game from getting too easy:
 
 - Drugs for the same disease don't stack: a stronger one replaces a weaker one. The
-  exception is tetracycline with the malaria drugs; in real life it's paired with quinine. On RimWorld 1.4, penicillin and luminomycin stack too.
+  exception is tetracycline with the malaria drugs; in real life it's paired with quinine. On RimWorld
+  1.4, penicillin and luminomycin stack too.
 - Taking several doses at once doesn't make them work any better or faster.
 - Curing mechanites also ends the benefits they bring, and decoherin is expensive.
 
