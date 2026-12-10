@@ -7,7 +7,9 @@ Antibiotics slow down bacterial diseases, so a colonist has time to develop immu
 
 They work best alongside a good doctor, but they might save a colonist who doesn't have one. Drugs that slow a disease slow recovery too, so stop once the colonist is immune.
 
-Updating from an older version? Allow the new drugs in your stockpiles. Antibiotics you already have are now "(Legacy)" versions, which work as before but can't be made or bought any more.</description>
+Updating from an older version? Allow the new drugs in your stockpiles. Antibiotics you already have are now "(Legacy)" versions, which work as before but can't be made or bought any more.
+
+Tested on RimWorld 1.7 only. It should work on 1.4 to 1.6 too, so if something doesn't, please report it.</description>
     <author>Subitan</author>
     <url>http://github.com/subitan/Rimworld_Antibiotics</url>
     <supportedVersions>
