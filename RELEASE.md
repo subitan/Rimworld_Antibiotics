@@ -77,8 +77,9 @@ untested; check them the first time you run the gate on a Mac.
 
 In dev mode the game loads whatever is checked out, so a checkout of `main` plays unreleased code.
 Saves made with it may not load cleanly in an older version; check out a release branch to play
-on a colony you care about. Before checking out `release/0.3` or older, delete the `Pre-1.7` and `1.7`
-folders: those versions have no code, and the game might load the DLLs there anyway.
+on a colony you care about. Before checking out `release/0.3` or older, delete the `Assemblies` folder in
+each version's folder, such as `1.7/Assemblies`: those releases have no code, and the game might load
+the DLLs there anyway.
 
 ## Releasing
 

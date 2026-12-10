@@ -56,7 +56,9 @@ SHIPPED_FILES = {"LICENSE", "LICENSE.md", "LoadFolders.xml", "README.md", "Versi
 CODE_FILES = {".bazelrc", ".bazelversion", "MODULE.bazel", "MODULE.bazel.lock",
               "paket.dependencies", "paket.lock"}
 ASSEMBLIES = {
-    "Pre-1.7/Assemblies": ["//Source/Core:core_net472", "//Source/Game:game_1.4"],
+    "1.4/Assemblies": ["//Source/Core:core_net472", "//Source/Game:game_1.4"],
+    "1.5/Assemblies": ["//Source/Core:core_net472", "//Source/Game:game_1.5"],
+    "1.6/Assemblies": ["//Source/Core:core_net472", "//Source/Game:game_1.6"],
     "1.7/Assemblies": ["//Source/Core:core_net10.0", "//Source/Game:game_1.7"],
 }
 VERSION_DIR = re.compile(r"^\d+\.\d+$")
