@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <ThingDef ParentName="AntibioticsBase">
+        <defName>Antibiotics_Suramin</defName>
+        <label>suramin</label>
+        <description>A drug for sleeping sickness, first discovered among textile dyes. It slows sleeping sickness for one day, giving a sick person more time to develop immunity.\n\nIt does nothing for other diseases.</description>
+        <descriptionHyperlinks><HediffDef>Antibiotics_SuraminEffect</HediffDef></descriptionHyperlinks>
+        <techLevel>Industrial</techLevel>
+        <graphicData>
+            <texPath>Things/Item/Drug/Suramin</texPath>
+            <graphicClass>Graphic_StackCount</graphicClass>
+        </graphicData>
+        <statBases>
+            <WorkToMake>1000</WorkToMake>
+            <MarketValue>45</MarketValue>
+            <Mass>0.005</Mass>
+            <Flammability>0.7</Flammability>
+        </statBases>
+        <ingestible>
+            <outcomeDoers>
+                <li Class="IngestionOutcomeDoer_GiveHediff">
+                    <hediffDef>Antibiotics_SuraminEffect</hediffDef>
+                    <severity>1.0</severity>
+                </li>
+            </outcomeDoers>
+        </ingestible>
+        <comps>
+            <li Class="CompProperties_Drug">
+                <listOrder>1006</listOrder>
+            </li>
+        </comps>
+    </ThingDef>
+
+    <!-- What this does to each disease is set in Patches/. -->
+    <HediffDef ParentName="AntibioticsBaseHediff">
+        <defName>Antibiotics_SuraminEffect</defName>
+        <label>suramin</label>
+        <description>Sleeping sickness gets worse 25% more slowly.\n\nThe parasites that survive the drug hide deep in the skin and fat. They barely spread there, but they are also harder for the immune system to reach, so recovery takes longer until the drug wears off.</description>
+        <comps>
+            <li Class="HediffCompProperties_SeverityPerDay">
+                <showHoursToRecover>true</showHoursToRecover>
+                <severityPerDay>-1</severityPerDay>
+            </li>
+        </comps>
+    </HediffDef>
+
+    <RecipeDef ParentName="AntibioticsRecipeBase">
+        <defName>Make_Antibiotics_Suramin</defName>
+        <label>make suramin</label>
+        <description>Make suramin.</description>
+        <jobString>Making suramin.</jobString>
+        <descriptionHyperlinks><ThingDef>Antibiotics_Suramin</ThingDef></descriptionHyperlinks>
+        <workAmount>1000</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Neutroamine</li>
+                    </thingDefs>
+                </filter>
+                <count>3</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>Neutroamine</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Antibiotics_Suramin>1</Antibiotics_Suramin>
+        </products>
+        <targetCountAdjustment>1</targetCountAdjustment>
+        <researchPrerequisite>Antibiotics_SuraminProduction</researchPrerequisite>
+        <recipeUsers>
+            <li>DrugLab</li>
+        </recipeUsers>
+        <displayPriority>2106</displayPriority>
+    </RecipeDef>
+
+    <RecipeDef ParentName="AntibioticsRecipeBase">
+        <defName>Make_Antibiotics_SuraminBulk</defName>
+        <label>make suramin x4</label>
+        <description>Make suramin x4.</description>
+        <jobString>Making suramin x4.</jobString>
+        <descriptionHyperlinks><ThingDef>Antibiotics_Suramin</ThingDef></descriptionHyperlinks>
+        <workAmount>4000</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Neutroamine</li>
+                    </thingDefs>
+                </filter>
+                <count>12</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>Neutroamine</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Antibiotics_Suramin>4</Antibiotics_Suramin>
+        </products>
+        <targetCountAdjustment>4</targetCountAdjustment>
+        <researchPrerequisite>Antibiotics_SuraminProduction</researchPrerequisite>
+        <recipeUsers>
+            <li>DrugLab</li>
+        </recipeUsers>
+        <displayPriority>2116</displayPriority>
+    </RecipeDef>
+</Defs>

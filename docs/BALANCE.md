@@ -1,7 +1,7 @@
 # How much the drugs help
 
-Antibiotics slow a bacterial disease down, so that the colonist's immunity can win the race. The
-pace we're aiming for:
+Most of these drugs slow a disease down, so that the colonist's immunity can win the race. The pace
+we're aiming for, taking bacterial diseases as the model:
 
 - **Penicillin** (slows disease by 20%) takes away certain death. It's touch and go, but they have
   a shot, with or without a doctor.
@@ -10,7 +10,39 @@ pace we're aiming for:
 - **Luminomycin** (55%) is a glitterworld miracle drug. It takes a lot going wrong at once to die:
   they'll make it, they just might be down a bit while they get there.
 
-## Chance of surviving a wound infection
+Where that pace would make a disease too easy, the drug is weaker. [MEDICINE.md](MEDICINE.md) has
+the real medicine behind each one.
+
+## Every drug
+
+| Drug | Treats | Effect | A dose lasts |
+|---|---|---|---|
+| Penicillin | Wound infection, scaria infection, lung rot | Slows 20% | 1 day |
+| Tetracycline | All bacterial diseases | Slows 35% | 1 day |
+| | Malaria | Slows 5% | |
+| Luminomycin | All bacterial diseases | Slows 55% | 4 days |
+| | Parasites | Usually clears them | |
+| Quinine | Malaria | Slows 15% | 1 day |
+| Artemisinin | Malaria | Slows 35% | 1 day |
+| Suramin | Sleeping sickness | Slows 25% | 1 day |
+| Oseltamivir | Flu | Slows 10%, can cause vomiting | 1 day |
+| Albendazole | Gut worms | Clears them in 2 days on average | 1 day |
+| | Muscle parasites | Clears them in 4 days on average | |
+| Decoherin | Fibrous and sensory mechanites | Clears them in 3.5 days on average | 1 day |
+
+The bacterial diseases are wound infection, scaria infection, plague, lung rot and (with Royalty)
+blood rot. Flu and plague include the animal kinds.
+
+Limits that keep the game from getting too easy:
+
+- Drugs for the same disease don't stack: a stronger one replaces a weaker one. Quinine and
+  tetracycline are the exception, because they're used together in real life.
+- Taking several doses at once doesn't make them work any better or faster.
+- Curing mechanites also ends the benefits they bring, and decoherin is expensive.
+
+## Chance of surviving
+
+Wound infection (plague odds are similar or a little better, but penicillin doesn't treat it):
 
 | Situation | No drug | Penicillin | Tetracycline | Luminomycin |
 |---|---|---|---|---|
@@ -22,36 +54,71 @@ pace we're aiming for:
 | No doctor, hungry and worn out | 0% | 0% | 28% | 100% |
 | No doctor, starving and exhausted | 0% | 0% | 0% | 12% |
 
-Plague odds are similar or a little better. A drug also slows recovery while it lasts, so a
-colonist on luminomycin takes longer to get back on their feet after becoming immune (see below).
+Malaria:
+
+| Situation | No drug | Quinine | Quinine + tetracycline | Artemisinin |
+|---|---|---|---|---|
+| Decent doctor, in bed | 95% | 100% | 100% | 100% |
+| Awful doctor, no medicine, up and about | 13% | 58% | 69% | 100% |
+| No doctor, in bed | 14% | 57% | 67% | 100% |
+| No doctor, up and about | 0% | 32% | 44% | 92% |
+| Awful doctor, hungry and worn out | 0% | 9% | 23% | 82% |
+| No doctor, hungry and worn out | 0% | 0% | 0% | 49% |
+| No doctor, starving and exhausted | 0% | 0% | 0% | 0% |
+
+Sleeping sickness:
+
+| Situation | No drug | Suramin |
+|---|---|---|
+| Decent doctor, in bed | 97% | 100% |
+| Awful doctor, no medicine, up and about | 21% | 94% |
+| No doctor, in bed | 25% | 92% |
+| No doctor, up and about | 0% | 72% |
+| Awful doctor, hungry and worn out | 0% | 53% |
+| No doctor, hungry and worn out | 0% | 25% |
+| No doctor, starving and exhausted | 0% | 0% |
+
+Flu:
+
+| Situation | No drug | Oseltamivir |
+|---|---|---|
+| Decent doctor, in bed | 95% | 100% |
+| Awful doctor, no medicine, up and about | 48% | 73% |
+| No doctor, in bed | 61% | 83% |
+| No doctor, up and about | 36% | 62% |
+| Awful doctor, hungry and worn out | 0% | 26% |
+| No doctor, hungry and worn out | 0% | 13% |
+| No doctor, starving and exhausted | 0% | 0% |
 
 In the game, a dirty room makes catching an infection more likely, but doesn't make one a colonist
-already has any worse. In the table, poor care, hunger and exhaustion are what sink people.
+already has any worse. In these tables, poor care, hunger and exhaustion are what sink people.
 
 ## Why recovery is slower
 
 The game applies a drug's slowdown to the whole disease, so it slows recovery as well as decline.
-That has a reason in the world, too:
+That has a reason in the world, too: what survives the drug is hidden from the immune system.
 
-- **Penicillin and tetracycline:** the bacteria that survive the drug do it by going dormant.
-  Dormant bacteria barely spread, but the immune system also has a harder time finding them. Real
-  bacteria do this, sometimes hiding inside immune cells. They're called
+- **Penicillin, tetracycline, quinine and artemisinin:** the survivors go dormant. They barely
+  spread, but the immune system also has a harder time finding them. Real bacteria do this,
+  sometimes hiding inside immune cells. They're called
   [persisters](https://pmc.ncbi.nlm.nih.gov/articles/PMC11252167/).
 - **Luminomycin:** its nanorobots wall the bacteria up in tiny capsules. That stops them spreading,
   but it also shields them from the immune system until the nanorobots shut down.
+- **Suramin:** the surviving parasites hide deep in the skin and fat.
+- **Oseltamivir:** it traps new viruses inside the cells that made them.
 
 So once a colonist is immune, they recover faster if you stop dosing them.
 
 ## Where the numbers come from
 
-`scripts/simulate_survival.py` prints this table (`simulate_survival.py plague` for plague). It's a
-simplified model built on RimWorld 1.7's own numbers, not results from play. It assumes an
-otherwise healthy adult whose first dose is four hours in and who never misses one after that:
+`scripts/simulate_survival.py` prints these tables. It's a simplified model built on RimWorld 1.7's
+own numbers, not results from play. It assumes an otherwise healthy adult whose first dose is four
+hours in and who never misses one after that:
 
-| In the table | Means |
+| In the tables | Means |
 |---|---|
-| Decent doctor | 48% average tend quality, every 12 hours |
-| Awful doctor | 12% average tend quality, every 12 hours |
+| Decent doctor | 48% average tend quality, as often as the disease can be tended |
+| Awful doctor | 12% average tend quality, as often as the disease can be tended |
 | In bed | Immunity builds 10% faster |
 | Hungry and worn out | Immunity builds 17% slower (urgently hungry and very tired) |
 | Starving and exhausted | Immunity builds 44% slower |

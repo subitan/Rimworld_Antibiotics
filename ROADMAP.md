@@ -43,38 +43,32 @@ Make the mod honest and polished before changing how it works.
   three next to Penoxycyline.
   (`descriptionHyperlinks` to the effect hediffs: done.)
 
-## 0.3: The intended mechanic
+## 0.3: The intended mechanic, and more drugs
 
-Antibiotics slow the disease instead of boosting immunity, and only work on bacterial diseases and
-parasites. This was expected to need C#, but the 1.7 game data can do all of it, so the mod stays
-data only: no assembly, no Harmony.
+The drugs treat the disease instead of boosting immunity, and each treats what it would in real
+life, or close to it. This was expected to need C#, but the 1.7 game data can do all of it, so the
+mod stays data only: no assembly, no Harmony.
 
-| Disease | How the game runs it | What an antibiotic does | How (in `Patches/`) |
+[docs/BALANCE.md](docs/BALANCE.md) lists what each drug does, and how strong it's meant to feel.
+[docs/MEDICINE.md](docs/MEDICINE.md) has the real medicine behind them.
+
+| Disease | How the game runs it | What a drug does | How (in `Patches/`) |
 | --- | --- | --- | --- |
-| Wound infection, plague, animal plague | Races against immunity | Slows it | The game's `severityFactorsFromHediffs` |
-| Lung rot | Steady worsening, then goes away | Slows it | Same; its `SeverityPerDay` comp is swapped for an `Immunizable` one with the same rate and no immunity |
-| Gut worms, muscle parasites | Go away after enough tending | May clear them | The dose gives a hidden hediff, and `RemoveIfOtherHediff` removes the parasites |
+| Wound infection, scaria infection, plague, malaria, sleeping sickness, flu | Races against immunity | Slows it | The game's `severityFactorsFromHediffs` |
+| Lung rot, blood rot | Steady worsening, then goes away | Slows it | Same; its `SeverityPerDay` comp is swapped for an `Immunizable` one with the same rate and no immunity |
+| Gut worms, muscle parasites | Go away after enough tending | Clears them sooner | `RemoveIfOtherHediff`, after a random time |
+| Fibrous and sensory mechanites | Go away after 15-30 days | Clears them sooner | Same |
 
-| Drug | Disease gets worse | Lasts | Chance per dose to clear parasites |
-| --- | --- | --- | --- |
-| Penicillin | 20% more slowly | 1 day | 20% |
-| Tetracycline | 35% more slowly | 1 day | 40% |
-| Luminomycin | 55% more slowly | 4 days | 100% |
-
-Penicillin gives a colonist a shot, tetracycline usually saves them, and luminomycin is a miracle
-drug. [docs/BALANCE.md](docs/BALANCE.md) has the odds behind that.
-
-**Decided:** bacterial diseases and parasites only (malaria and viruses get their own drugs in 0.4,
-mechanites maybe later). Existing saves keep loading. DLC and other mods' content is optional.
+**Decided:** existing saves keep loading. DLC and other mods' content is optional.
 
 **Still to do:**
 
 - [x] Check that RimWorld 1.4, 1.5 and 1.6 have the game features this uses. They do, going by their
   reference assemblies, except that 1.4 spells one setting differently, so it has its own
-  `1.4/Patches/Parasites.xml` (see `LoadFolders.xml`).
+  `1.4/Patches/Removals.xml` (see `LoadFolders.xml`).
 - [x] Load a save made with 0.2 that has the old drugs, doses in progress, and bills for them.
 
-**RimWorld 1.4 can't be tested.** We have no copy of it to run, so `1.4/Patches/Parasites.xml` is
+**RimWorld 1.4 can't be tested.** We have no copy of it to run, so `1.4/Patches/Removals.xml` is
 written from its reference assembly alone. Players are told in the changelog. 1.5 and 1.6 haven't
 been run either, but load the same files as 1.7.
 
@@ -82,11 +76,12 @@ been run either, but load the same files as 1.7.
 
 - The game applies the same factor to recovery. While a dose lasts, a colonist who is already immune
   also gets better more slowly (tending is not affected). The in-game reason is in
-  [docs/BALANCE.md](docs/BALANCE.md): the drug makes bacteria dormant, or walls them off. Undoing it
-  would need C#.
-- Different antibiotics taken together stack.
+  [docs/BALANCE.md](docs/BALANCE.md): what survives the drug is hidden from the immune
+  system. Undoing it would need C#.
+- Drugs for the same disease don't stack (the stronger one replaces the weaker), except quinine with
+  tetracycline. On 1.4, penicillin and luminomycin do.
 - Resurrecting a colonist, and the game's other cures that look for diseases with immunity, now treat
-  lung rot as one.
+  lung rot and blood rot as one.
 
 ### Legacy drugs
 
@@ -105,26 +100,16 @@ Nothing outside `Defs/Legacy/` refers to these, so **final removal**, a few rele
 deleting that folder. Doing it cleanly, by turning leftover items into the new drugs, would need a
 back-compatibility converter, which is C#. Without one, leftovers disappear with a load error.
 
-## 0.4: Antibiotics+ (anti-malarials and antivirals)
+## 0.4
 
-Same niche, for the non-bacterial diseases. Built on the 0.3 mechanism.
+Not planned yet. Undecided from before:
 
-- **Anti-malarials:** malaria, and probably sleeping sickness (also a protozoan parasite in the
-  real world).
-- **Antivirals:** flu (+ animal flu).
-- Not covered: Biotech's infant illness. Its description calls it "effects of various birth
-  complications", and the game only adds it at birth, when the birth goes badly (in natural
-  births and growth vats alike; `PregnancyUtility.ApplyBirthOutcome`). It isn't caught or
-  spread. So it isn't bacterial, viral or mechanite, and no drug in this mod should target it.
-  It also progresses by a fourth mechanism (severity phases that change at random,
-  `HediffComp_RandomizeSeverityPhases`).
-- Undecided: whether the glitterworld tier covers everything.
-- Rename the display name to "Antibiotics+". **Keep `packageId` `subitan.antibiotics`**, so
-  subscriptions, other mods' load-order rules and saves keep working.
+- Rename the display name to "Antibiotics+", now that it treats more than bacteria. **Keep
+  `packageId` `subitan.antibiotics`**, so subscriptions, other mods' load-order rules and saves keep
+  working.
 
 ## Later
 
-- Mechanites (fibrous, sensory): a separate, glitterworld-tier treatment.
 - Optional support for diseases added by popular mods. First survey which common mods add
   diseases and how they progress; then cover them with patches that apply only when that mod is
   loaded (`MayRequire` / `PatchOperationFindMod`). Not planned in detail yet.

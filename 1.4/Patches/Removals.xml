@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+    <!-- For RimWorld 1.4 only, replacing Patches/Removals.xml: 1.4 spells one setting differently
+         (otherHediff, where later versions have hediffs) and allows only one drug there. -->
+
+    <!-- Parasites and mechanites don't kill; they go away after enough tending, or time. A drug may
+         clear them at any time while it lasts. mtbHours is the average time that takes, and taking
+         more doses at once doesn't make it any faster. -->
+    <Operation Class="PatchOperationConditional">
+        <xpath>Defs/HediffDef[defName="GutWorms"]/comps</xpath>
+        <match Class="PatchOperationAdd">
+            <xpath>Defs/HediffDef[defName="GutWorms"]/comps</xpath>
+            <value>
+                <li Class="HediffCompProperties_RemoveIfOtherHediff">
+                    <otherHediff>Antibiotics_ParasiteClearance</otherHediff>
+                    <mtbHours>48</mtbHours>
+                    <message>{0}'s gut worms have been cleared out.</message>
+                    <messageType>PositiveEvent</messageType>
+                </li>
+            </value>
+        </match>
+    </Operation>
+
+    <Operation Class="PatchOperationConditional">
+        <xpath>Defs/HediffDef[defName="MuscleParasites"]/comps</xpath>
+        <match Class="PatchOperationAdd">
+            <xpath>Defs/HediffDef[defName="MuscleParasites"]/comps</xpath>
+            <value>
+                <li Class="HediffCompProperties_RemoveIfOtherHediff">
+                    <otherHediff>Antibiotics_ParasiteClearance</otherHediff>
+                    <mtbHours>96</mtbHours>
+                    <message>{0}'s muscle parasites have been cleared out.</message>
+                    <messageType>PositiveEvent</messageType>
+                </li>
+            </value>
+        </match>
+    </Operation>
+
+    <!-- Both kinds share a base def. If that ever changes, patch each one. -->
+    <Operation Class="PatchOperationConditional">
+        <xpath>Defs/HediffDef[@Name="MechanitesBase"]/comps</xpath>
+        <match Class="PatchOperationAdd">
+            <xpath>Defs/HediffDef[@Name="MechanitesBase"]/comps</xpath>
+            <value>
+                <li Class="HediffCompProperties_RemoveIfOtherHediff">
+                    <otherHediff>Antibiotics_DecoherinEffect</otherHediff>
+                    <mtbHours>84</mtbHours>
+                    <message>{0}'s mechanites have lost coherence and been cleared out.</message>
+                    <messageType>PositiveEvent</messageType>
+                </li>
+            </value>
+        </match>
+        <nomatch Class="PatchOperationSequence">
+            <operations>
+                <li Class="PatchOperationConditional">
+                    <xpath>Defs/HediffDef[defName="FibrousMechanites"]/comps</xpath>
+                    <match Class="PatchOperationAdd">
+                        <xpath>Defs/HediffDef[defName="FibrousMechanites"]/comps</xpath>
+                        <value>
+                            <li Class="HediffCompProperties_RemoveIfOtherHediff">
+                                <otherHediff>Antibiotics_DecoherinEffect</otherHediff>
+                                <mtbHours>84</mtbHours>
+                                <message>{0}'s mechanites have lost coherence and been cleared out.</message>
+                                <messageType>PositiveEvent</messageType>
+                            </li>
+                        </value>
+                    </match>
+                </li>
+                <li Class="PatchOperationConditional">
+                    <xpath>Defs/HediffDef[defName="SensoryMechanites"]/comps</xpath>
+                    <match Class="PatchOperationAdd">
+                        <xpath>Defs/HediffDef[defName="SensoryMechanites"]/comps</xpath>
+                        <value>
+                            <li Class="HediffCompProperties_RemoveIfOtherHediff">
+                                <otherHediff>Antibiotics_DecoherinEffect</otherHediff>
+                                <mtbHours>84</mtbHours>
+                                <message>{0}'s mechanites have lost coherence and been cleared out.</message>
+                                <messageType>PositiveEvent</messageType>
+                            </li>
+                        </value>
+                    </match>
+                </li>
+            </operations>
+        </nomatch>
+    </Operation>
+
+    <!-- Drugs for the same disease don't stack: a stronger one replaces a weaker one. (Quinine and
+         tetracycline do work together on malaria.) -->
+    <Operation Class="PatchOperationConditional">
+        <xpath>Defs/HediffDef[defName="Antibiotics_PenicillinEffect"]/comps</xpath>
+        <match Class="PatchOperationAdd">
+            <xpath>Defs/HediffDef[defName="Antibiotics_PenicillinEffect"]/comps</xpath>
+            <value>
+                <li Class="HediffCompProperties_RemoveIfOtherHediff">
+                    <otherHediff>Antibiotics_TetracyclineEffect</otherHediff>
+                    <message>{0}'s penicillin was replaced by a stronger drug.</message>
+                    <messageType>NeutralEvent</messageType>
+                </li>
+            </value>
+        </match>
+    </Operation>
+
+    <Operation Class="PatchOperationConditional">
+        <xpath>Defs/HediffDef[defName="Antibiotics_TetracyclineEffect"]/comps</xpath>
+        <match Class="PatchOperationAdd">
+            <xpath>Defs/HediffDef[defName="Antibiotics_TetracyclineEffect"]/comps</xpath>
+            <value>
+                <li Class="HediffCompProperties_RemoveIfOtherHediff">
+                    <otherHediff>Antibiotics_LuminomycinEffect</otherHediff>
+                    <message>{0}'s tetracycline was replaced by a stronger drug.</message>
+                    <messageType>NeutralEvent</messageType>
+                </li>
+            </value>
+        </match>
+    </Operation>
+
+    <Operation Class="PatchOperationConditional">
+        <xpath>Defs/HediffDef[defName="Antibiotics_QuinineEffect"]/comps</xpath>
+        <match Class="PatchOperationAdd">
+            <xpath>Defs/HediffDef[defName="Antibiotics_QuinineEffect"]/comps</xpath>
+            <value>
+                <li Class="HediffCompProperties_RemoveIfOtherHediff">
+                    <otherHediff>Antibiotics_ArtemisininEffect</otherHediff>
+                    <message>{0}'s quinine was replaced by a stronger drug.</message>
+                    <messageType>NeutralEvent</messageType>
+                </li>
+            </value>
+        </match>
+    </Operation>
+</Patch>

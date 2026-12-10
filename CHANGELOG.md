@@ -5,11 +5,12 @@ Steam Workshop change note, so keep entries short and leave out development-only
 
 ## 0.3.0
 
-- Antibiotics now slow the disease instead of boosting immunity, and only work on bacterial diseases: infections, plague and lung rot. Penicillin slows them by 20%, tetracycline by 35%, luminomycin by 55%.
-- Each dose can also clear gut worms and muscle parasites: a 20% chance for penicillin, 40% for tetracycline, 100% for luminomycin.
-- They no longer help against malaria, sleeping sickness, flu or mechanites.
+- Antibiotics now slow the disease instead of boosting immunity. Penicillin treats infected wounds and lung rot (20% slower). Tetracycline (35%) and luminomycin (55%) treat every bacterial disease.
+- Six new drugs, each with its own research: quinine and artemisinin for malaria, suramin for sleeping sickness, oseltamivir for flu, albendazole for gut worms and muscle parasites, and decoherin for mechanites.
+- Luminomycin also usually clears out parasites.
+- Drugs for the same disease don't stack, except quinine with tetracycline. A drug also slows recovery, so stop dosing a colonist once they're immune.
 - Antibiotics you already have are now "(Legacy)" versions that work as before. They can't be made or bought any more. Existing bills make the new ones.
-- RimWorld 1.4 support is untested: this version has a change just for 1.4 that we have no way to test. If something doesn't work there, please report it.
+- RimWorld 1.4 support is untested: this version has changes just for 1.4 that we have no way to test. If something doesn't work there, please report it.
 
 ## 0.2.0
 
