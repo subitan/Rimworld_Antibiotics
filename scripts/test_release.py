@@ -9,7 +9,9 @@ import shutil
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release  # noqa: E402
@@ -19,6 +21,22 @@ _TMP = Path(tempfile.mkdtemp(prefix="antibiotics-test-"))
 release.DIST = _TMP / "dist"
 release.BUILD_INFO = _TMP / "dist.build.json"
 release.CHECKS = _TMP / "dist.checks.json"
+
+
+DLLS = {f"{folder}/{name}" for folder in ("Pre-1.7/Assemblies", "1.7/Assemblies")
+        for name in ("Antibiotics.Core.dll", "Antibiotics.dll")}
+
+REAL_BUILD_ASSEMBLIES = release.build_assemblies
+
+
+def fake_build_assemblies(dest, from_worktree=False):
+    """Stands in for the real one, which runs Bazel."""
+    for dll in DLLS:
+        (dest / dll).parent.mkdir(parents=True, exist_ok=True)
+        (dest / dll).write_bytes(b"dll")
+
+
+release.build_assemblies = fake_build_assemblies
 
 
 def tearDownModule():
@@ -37,15 +55,110 @@ class ShippedRules(unittest.TestCase):
                   ".gitignore", "dist/About/About.xml", "Defs/" + release.MARKER_FILE, "notes/x.txt"]:
             self.assertFalse(ship(p), p)
 
+    def test_code(self):
+        for p in ["Source/Core/ResistancePressure.cs", "Source/Game/BUILD.bazel", "MODULE.bazel",
+                  "MODULE.bazel.lock", ".bazelversion", ".bazelrc", "paket.dependencies", "paket.lock"]:
+            self.assertTrue(release.is_code(p), p)
+        for p in ["Source/Core.Tests/ResistancePressureTests.cs", "BUILD.bazel", "scripts/release.py",
+                  "Defs/Penicillin.xml", ".bazelrc.user"]:
+            self.assertFalse(release.is_code(p), p)
+
 
 class Build(unittest.TestCase):
     def test_build_holds_exactly_the_shipped_files_of_head(self):
         release.build()
         built = sorted(p.relative_to(release.DIST).as_posix()
                        for p in release.DIST.rglob("*") if p.is_file())
-        self.assertEqual(built, release.shipped_paths("HEAD"))
+        self.assertEqual(built, sorted(set(release.shipped_paths("HEAD")) | DLLS))
         self.assertIn("About/About.xml", built)
         self.assertFalse(any(b.startswith(("scripts/", ".git")) for b in built))
+
+
+class Assemblies(unittest.TestCase):
+    """build_assemblies(), with a stand-in for Bazel."""
+
+    def setUp(self):
+        self.execroot = Path(tempfile.mkdtemp())
+        self.dest = Path(tempfile.mkdtemp())
+        self.commands = []
+        patches = [
+            mock.patch.object(release, "bazel", self.bazel),
+            mock.patch.object(release, "dirty_paths", lambda wanted: []),
+        ]
+        for p in patches:
+            p.start()
+            self.addCleanup(p.stop)
+        self.addCleanup(shutil.rmtree, self.execroot)
+        self.addCleanup(shutil.rmtree, self.dest)
+
+    def bazel(self, *args):
+        self.commands.append(args)
+        if args[0] == "info":
+            return f"{self.execroot}\n"
+        if args[0] == "cquery":
+            out = []
+            for target in re.findall(r"//[\w/.:]+", args[-1]):
+                name = "Antibiotics.Core" if "/Core:" in target else "Antibiotics"
+                for ext in ("dll", "pdb"):
+                    path = "out/" + target.strip("/").replace(":", "/") + f"/{name}.{ext}"
+                    (self.execroot / path).parent.mkdir(parents=True, exist_ok=True)
+                    (self.execroot / path).write_text(target, encoding="utf-8")
+                    out.append(path)
+            return "\n".join(out) + "\n"
+        return ""
+
+    def files(self):
+        return {p.relative_to(self.dest).as_posix(): p.read_text(encoding="utf-8")
+                for p in self.dest.rglob("*") if p.is_file()}
+
+    def test_each_folder_gets_its_own_build(self):
+        REAL_BUILD_ASSEMBLIES(self.dest)
+        self.assertEqual(self.files(), {
+            "Pre-1.7/Assemblies/Antibiotics.Core.dll": "//Source/Core:core_net472",
+            "Pre-1.7/Assemblies/Antibiotics.dll": "//Source/Game:game_1.4",
+            "1.7/Assemblies/Antibiotics.Core.dll": "//Source/Core:core_net10.0",
+            "1.7/Assemblies/Antibiotics.dll": "//Source/Game:game_1.7",
+        })
+
+    def test_everything_is_built_optimized_first(self):
+        REAL_BUILD_ASSEMBLIES(self.dest)
+        self.assertEqual(self.commands[0][0], "build")
+        self.assertEqual(len([t for t in self.commands[0] if t.startswith("//")]), 4)
+        for command in self.commands:
+            self.assertIn("--compilation_mode=opt", command)
+
+    def test_leftovers_are_removed(self):
+        stray = self.dest / "1.7" / "Assemblies" / "Old.dll"
+        stray.parent.mkdir(parents=True)
+        stray.write_text("old", encoding="utf-8")
+        REAL_BUILD_ASSEMBLIES(self.dest)
+        self.assertNotIn("1.7/Assemblies/Old.dll", self.files())
+
+    def test_a_missing_dll_fails(self):
+        with mock.patch.object(release, "bazel", lambda *args: str(self.execroot)):
+            with self.assertRaises(release.Fail):
+                REAL_BUILD_ASSEMBLIES(self.dest)
+
+    def test_a_release_build_refuses_uncommitted_code(self):
+        with mock.patch.object(release, "dirty_paths", lambda wanted: [" M Source/Game/x.cs"]):
+            with self.assertRaises(release.Fail):
+                REAL_BUILD_ASSEMBLIES(self.dest)
+            REAL_BUILD_ASSEMBLIES(self.dest, from_worktree=True)
+
+    def test_bazel_missing_fails_cleanly(self):
+        mock.patch.stopall()
+        with mock.patch.dict(os.environ, {"BAZEL": ""}), \
+                mock.patch.object(release.shutil, "which", lambda name: None):
+            with self.assertRaises(release.Fail):
+                release.bazel("info")
+
+    def test_every_supported_version_loads_one_build(self):
+        about = ET.parse(release.REPO / "About" / "About.xml").getroot()
+        folders = ET.parse(release.REPO / "LoadFolders.xml").getroot()
+        for version in [li.text for li in about.findall("supportedVersions/li")]:
+            loaded = [li.text for li in folders.findall(f"v{version}/li")]
+            builds = [f for f in ("Pre-1.7", "1.7") if f in loaded]
+            self.assertEqual(builds, ["1.7" if version == "1.7" else "Pre-1.7"], version)
 
 
 class Link(unittest.TestCase):
@@ -171,6 +284,10 @@ class TagRule(unittest.TestCase):
         self.assertIn("About/About.xml", a)
         self.assertEqual(a, release.shipped_blobs("a772b85"))
         self.assertNotEqual(a, release.shipped_blobs("559205d"))
+
+
+    def test_code_changes_are_not_fine(self):
+        self.assertIn("Source/Game/ResistanceTracker.cs", release.shipped_blobs("HEAD"))
 
 
 class ChangeNote(unittest.TestCase):

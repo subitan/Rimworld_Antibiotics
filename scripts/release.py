@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build, link and release-check this RimWorld mod. Works on Windows and macOS; needs only
-Python 3.9+ (the version macOS ships) and git.
+Python 3.9+ (the version macOS ships), git, and Bazel (on the PATH, or named by BAZEL).
 
 The game sees this mod through one link in its Mods folder, Mods/Antibiotics: a junction on
 Windows, a symlink on macOS. It points at one of two places:
@@ -14,7 +14,8 @@ Commands:
   release.py link release    point it at dist/ (build first)
   release.py link status     show where it points and what dist/ was built from
   release.py link off        remove the link
-  release.py build           copy the shipped files of HEAD into dist/
+  release.py build           copy the shipped files of HEAD into dist/, and build the mod's DLLs
+  release.py assemblies      rebuild the checkout's DLLs, for dev mode, after changing the code
   release.py upload          upload dist/ to the Workshop through the running Steam client
   release.py check           the release gate: build HEAD, switch to release mode, load the
                              game with only Core (or Core and the expansions with
@@ -51,6 +52,13 @@ LINK_NAME = "Antibiotics"
 # LoadFolders.xml names. Everything else in the repo (scripts, docs, CI, .git) stays out.
 SHIPPED_DIRS = {"About", "Assemblies", "Defs", "Languages", "News", "Patches", "Sounds", "Textures"}
 SHIPPED_FILES = {"LICENSE", "LICENSE.md", "LoadFolders.xml", "README.md", "Version.txt"}
+# The DLLs aren't in git: they're built from this code, into these folders, by these Bazel targets.
+CODE_FILES = {".bazelrc", ".bazelversion", "MODULE.bazel", "MODULE.bazel.lock",
+              "paket.dependencies", "paket.lock"}
+ASSEMBLIES = {
+    "Pre-1.7/Assemblies": ["//Source/Core:core_net472", "//Source/Game:game_1.4"],
+    "1.7/Assemblies": ["//Source/Core:core_net10.0", "//Source/Game:game_1.7"],
+}
 VERSION_DIR = re.compile(r"^\d+\.\d+$")
 
 MARKER_FILE = "zz_ReleaseCheckMarker.xml"
@@ -102,6 +110,11 @@ def is_shipped(path, extra_dirs):
     return top in SHIPPED_DIRS or top in extra_dirs or bool(VERSION_DIR.match(top))
 
 
+def is_code(path):
+    """Whether the mod's DLLs depend on this file."""
+    return path in CODE_FILES or (path.startswith("Source/") and not path.startswith("Source/Core.Tests/"))
+
+
 def shipped_paths(rev=None):
     """Shipped files at a commit, or in the working tree (tracked and untracked, not ignored)."""
     if rev:
@@ -119,10 +132,9 @@ def shipped_paths(rev=None):
     return sorted({n for n in names if n and is_shipped(n, extra)})
 
 
-def dirty_shipped_paths():
+def dirty_paths(wanted):
+    """Uncommitted changes to the paths that wanted() accepts."""
     out = git("status", "--porcelain", "-z", "--untracked-files=all")
-    extra = load_folder_dirs((REPO / "LoadFolders.xml").read_text(encoding="utf-8")
-                             if (REPO / "LoadFolders.xml").is_file() else "")
     dirty = []
     entries = out.split("\0")
     i = 0
@@ -134,9 +146,16 @@ def dirty_shipped_paths():
         code, path = e[:2], e[3:]
         if "R" in code or "C" in code:  # renames and copies carry the old path as the next entry
             i += 1
-        if is_shipped(path, extra):
+        if wanted(path):
             dirty.append(f"{code} {path}")
     return dirty
+
+
+def dirty_shipped_paths():
+    """Uncommitted changes to the shipped files, or to the code they're built from."""
+    extra = load_folder_dirs((REPO / "LoadFolders.xml").read_text(encoding="utf-8")
+                             if (REPO / "LoadFolders.xml").is_file() else "")
+    return dirty_paths(lambda path: is_shipped(path, extra) or is_code(path))
 
 
 # --- build ----------------------------------------------------------------------------------
@@ -172,8 +191,46 @@ def manifest_changes(expected, actual):
     return changes
 
 
+def bazel(*args):
+    """Run Bazel in the checkout, and return what it prints to stdout."""
+    exe = os.environ.get("BAZEL") or shutil.which("bazel") or shutil.which("bazelisk")
+    if not exe:
+        raise Fail("Bazel not found. Install Bazelisk as `bazel`, or set BAZEL to its path.")
+    try:
+        r = subprocess.run([exe, *args], cwd=str(REPO), stdout=subprocess.PIPE)
+    except OSError as e:
+        raise Fail(f"could not run {exe}: {e}")
+    if r.returncode != 0:
+        raise Fail(f"`bazel {args[0]}` failed (see above)")
+    return r.stdout.decode("utf-8")
+
+
+def build_assemblies(dest, from_worktree=False):
+    """Build the mod's DLLs into dest. Bazel builds the working tree, so unless that's what's
+    wanted, refuse if its code differs from HEAD's."""
+    if not from_worktree:
+        dirty = dirty_paths(is_code)
+        if dirty:
+            raise Fail("uncommitted changes to the mod's code:\n  " + "\n  ".join(dirty))
+    opt = "--compilation_mode=opt"
+    bazel("build", opt, *[t for targets in ASSEMBLIES.values() for t in targets])
+    execroot = Path(bazel("info", opt, "execution_root").strip())
+    for folder, targets in ASSEMBLIES.items():
+        outputs = bazel("cquery", opt, "--output=files", " + ".join(targets)).splitlines()
+        dlls = [execroot / f for f in outputs if f.endswith(".dll")]
+        if len(dlls) != len(targets):
+            raise Fail(f"expected {len(targets)} DLLs for {folder}, but Bazel made {len(dlls)}")
+        out = dest / folder
+        if out.exists():
+            _rmtree(out)
+        out.mkdir(parents=True)
+        for dll in dlls:
+            shutil.copyfile(dll, out / dll.name)
+
+
 def build(from_worktree=False):
-    """Fill dist/ with the shipped files of HEAD (or of the working tree, for test runs)."""
+    """Fill dist/ with the shipped files of HEAD (or of the working tree, for test runs), and the
+    DLLs built from its code."""
     if is_link(DIST):
         raise Fail(f"{DIST} is a link; refusing to build into it")
     head = git("rev-parse", "HEAD").strip()
@@ -206,13 +263,14 @@ def build(from_worktree=False):
                     tar.extractall(DIST, members=members, filter="data")
                 else:
                     tar.extractall(DIST, members=members)
+    build_assemblies(DIST, from_worktree)
     manifest = dist_manifest()
-    info = {"commit": head, "worktree": from_worktree, "files": len(files),
+    info = {"commit": head, "worktree": from_worktree, "files": len(manifest),
             "built": datetime.now().isoformat(timespec="seconds"),
             "manifest_hash": manifest_hash(manifest), "manifest": manifest}
     BUILD_INFO.write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     src = "working tree" if from_worktree else f"HEAD {head[:7]}"
-    print(f"  built {len(files)} files from {src} into {DIST}")
+    print(f"  built {len(manifest)} files from {src} into {DIST}")
     return info
 
 
@@ -789,12 +847,12 @@ def build_refusals(head, game_version):
 
 
 def shipped_blobs(rev):
-    """{path: blob id} of the shipped files at a commit."""
+    """{path: blob id} of the shipped files at a commit, and of the code they're built from."""
     names = set(shipped_paths(rev))
     out = {}
     for line in git("ls-tree", "-r", rev).splitlines():
         meta, path = line.split("	", 1)
-        if path in names:
+        if path in names or is_code(path):
             out[path] = meta.split()[2]
     return out
 
@@ -946,7 +1004,9 @@ def main(argv=None):
     p = sub.add_parser("link", parents=[common], help="point Mods/Antibiotics at the checkout or dist/")
     p.add_argument("mode", choices=["dev", "release", "status", "off"])
 
-    p = sub.add_parser("build", help="copy the shipped files of HEAD into dist/")
+    sub.add_parser("assemblies", help="rebuild the checkout's DLLs, for dev mode")
+
+    p = sub.add_parser("build", help="copy the shipped files of HEAD into dist/, and build the DLLs")
     p.add_argument("--worktree", action="store_true",
                    help="build the working tree instead of HEAD (for testing; not for release)")
 
@@ -972,6 +1032,9 @@ def main(argv=None):
         if args.cmd == "build":
             step("Build")
             build(from_worktree=args.worktree)
+        elif args.cmd == "assemblies":
+            step("Assemblies")
+            build_assemblies(REPO, from_worktree=True)
         elif args.cmd == "link":
             mods, _ = mods_dir_from(args)
             step(f"Link ({mods})")
@@ -986,6 +1049,8 @@ def main(argv=None):
                     print(f"  {link} does not exist")
             else:
                 set_link(mods, args.mode)
+                if args.mode == "dev":
+                    build_assemblies(REPO, from_worktree=True)
         elif args.cmd == "check":
             check(args)
         elif args.cmd == "upload":
