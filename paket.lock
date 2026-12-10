@@ -1,0 +1,27 @@
+GROUP rimworld14
+STORAGE: NONE
+RESTRICTION: == net472
+NUGET
+  remote: https://api.nuget.org/v3/index.json
+    Krafs.Rimworld.Ref (1.4.3901)
+
+GROUP rimworld15
+STORAGE: NONE
+RESTRICTION: == net472
+NUGET
+  remote: https://api.nuget.org/v3/index.json
+    Krafs.Rimworld.Ref (1.5.4409)
+
+GROUP rimworld16
+STORAGE: NONE
+RESTRICTION: == net472
+NUGET
+  remote: https://api.nuget.org/v3/index.json
+    Krafs.Rimworld.Ref (1.6.4871)
+
+GROUP rimworld17
+STORAGE: NONE
+RESTRICTION: == net10.0
+NUGET
+  remote: https://api.nuget.org/v3/index.json
+    Krafs.Rimworld.Ref (1.7.5028)

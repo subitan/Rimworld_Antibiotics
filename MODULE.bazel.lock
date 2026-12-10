@@ -695,6 +695,10 @@
       "sha512/v1:runtime.win-x64.microsoft.dotnet.ilcompiler/9.0.10": "sha512-gLjz+tUBox/YJyZJ4mmfbgvymG3Lp73JDQXzGA8pc4DSXDWBINeI/KUC14UUvZrI8Q14tiZZhkcYPdcqEkzY0g=="
     },
     "@@rules_dotnet+//dotnet:paket.bzl%paket": {
+      "sha512/v1:krafs.rimworld.ref/1.4.3901": "sha512-MoyMrMHZxO1B3Vx6NRBB+LQNHEEISm4LgVCQCiJVRw92Lvs/ghDvLre8C7Dft/YFsutCGWtlL3Y3v1pS2+vzYg==",
+      "sha512/v1:krafs.rimworld.ref/1.5.4409": "sha512-K4atFrWRn/hknbN0lEridv6oTR35oBNkig2gW9D8P1GCRYR3j8gyEmJby2XttxFMl0TSLPWl9+/WN1yNVES2cA==",
+      "sha512/v1:krafs.rimworld.ref/1.6.4871": "sha512-892qPYPJ4ylZZk+zRCrMUKh1xZAGusrwXxKlMMI0mRrgXbdvyLmocZOrbOSAIkQUs6wSnuWJveffoLYD0xtDjQ==",
+      "sha512/v1:krafs.rimworld.ref/1.7.5028": "sha512-H8VJH8Sy8IqEzKCiTo184PbqcHK2pESUR4BjTZXYJFkzcE+GIB4lp1sS0pFu96lAj44Kg73ztx7VxITqDu2coA==",
       "sha512/v1:microsoft.netcore.platforms/6.0.5": "sha512-GTMT/dgCRBCRUj11ssZ8K1FJm6Md+C/tSJl8I7YjxOFwSvopaIneV32y1VlnBTI4wy1SwueI7ou2sVfHkWENrA==",
       "sha512/v1:netstandard.library/2.0.3": "sha512-548M6mnBSJWxsIlkQHfbzoYxpiYFXZZSL00p4GHYv8PkiqFBnnT68mW5mGEsA/ch9fDO9GkPgkFQpWiXZN7mAQ==",
       "sha512/v1:nunit/3.14.0": "sha512-XXEZJblHyeSp9T9rXXabxKcC79crz/a0/k/lGnJFRKUmbQIxf9tf5eMS+STOvjFUnl7rLFeBycLzXD5OMa40hA==",

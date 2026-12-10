@@ -12,6 +12,20 @@ use_repo(dotnet, "dotnet_toolchains")
 
 register_toolchains("@dotnet_toolchains//:all")
 
+# Stand-ins for the game's own classes, to compile against, for each version the mod supports.
+paket = use_extension("@rules_dotnet//dotnet:paket.bzl", "paket")
+paket.parse(
+    dependencies = "//:paket.dependencies",
+    lock = "//:paket.lock",
+)
+use_repo(
+    paket,
+    "paket.rimworld14",
+    "paket.rimworld15",
+    "paket.rimworld16",
+    "paket.rimworld17",
+)
+
 python = use_extension("@rules_python//python/extensions:python.bzl", "python")
 python.toolchain(
     is_default = True,
