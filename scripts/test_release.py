@@ -59,7 +59,7 @@ class ShippedRules(unittest.TestCase):
         for p in ["Source/Core/ResistancePressure.cs", "Source/Game/BUILD.bazel", "MODULE.bazel",
                   "MODULE.bazel.lock", ".bazelversion", ".bazelrc", "paket.dependencies", "paket.lock"]:
             self.assertTrue(release.is_code(p), p)
-        for p in ["Source/Core.Tests/ResistancePressureTests.cs", "BUILD.bazel", "scripts/release.py",
+        for p in ["Source/Core.Tests/ResistancePressureTests.cs", "Source/PlayTests/Check.cs", "BUILD.bazel", "scripts/release.py",
                   "Defs/Penicillin.xml", ".bazelrc.user"]:
             self.assertFalse(release.is_code(p), p)
 

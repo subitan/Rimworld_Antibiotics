@@ -21,6 +21,11 @@ it mangles names that start with `//`. Put your own settings, such as where Baze
 The release tooling has its own tests, outside Bazel: `py -3 scripts/test_release.py` on
 Windows, or `python3 scripts/test_release.py` on macOS.
 
+`Source/PlayTests` holds tests that run inside RimWorld 1.7, so they don't run in CI. Run them after
+changing `Source/Game`. Close the game first, then run `scripts/playtest.py`, which starts it on a
+new colony and takes about half a minute. It gives the game a save folder of its own, so it doesn't
+touch your saves, settings or mod list. It leaves the mod in dev mode.
+
 ## How the game sees the mod
 
 Keep the git checkout **outside** the game's Mods folder. The game sees the mod through a single

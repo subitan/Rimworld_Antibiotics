@@ -39,6 +39,7 @@ Side effects:
 | `Source/Core` | The rules. Knows nothing about the game. | .NET Framework 4.7.2 and .NET 10 |
 | `Source/Core.Tests` | The rules' tests, which run without the game | .NET 10 |
 | `Source/Game` | What connects the rules to the game | Each RimWorld version |
+| `Source/PlayTests` | Tests of `Source/Game`, which run inside the game | RimWorld 1.7 |
 
 The DLLs aren't in git. `release.py build` has Bazel make them, and puts them in two folders:
 

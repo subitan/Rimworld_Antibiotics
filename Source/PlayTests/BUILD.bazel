@@ -1,0 +1,17 @@
+load("@rules_dotnet//dotnet:defs.bzl", "csharp_library")
+
+# Tests that run inside RimWorld 1.7, as a mod of their own. scripts/playtest.py runs them.
+csharp_library(
+    name = "playtests",
+    srcs = glob(["*.cs"]),
+    out = "Antibiotics.PlayTests",
+    langversion = "latest",
+    nullable = "enable",
+    target_frameworks = ["net10.0"],
+    treat_warnings_as_errors = True,
+    deps = [
+        "//Source/Core:core_net10.0",
+        "//Source/Game:game_1.7",
+        "@paket.rimworld17//krafs.rimworld.ref",
+    ],
+)
