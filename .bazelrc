@@ -1,0 +1,14 @@
+common --incompatible_strict_action_env
+common --test_output=errors
+
+# Lets tests find their files on Windows without Developer Mode.
+common --enable_runfiles
+
+# Python packages are only folders that say so.
+common --incompatible_default_to_explicit_init_py
+
+# No bazel-* links in the checkout: the game loads the checkout in dev mode.
+common --experimental_convenience_symlinks=ignore
+
+# Your own settings, if any. Git ignores this file.
+try-import %workspace%/.bazelrc.user

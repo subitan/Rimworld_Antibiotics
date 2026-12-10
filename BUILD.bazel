@@ -1,0 +1,21 @@
+load("@rules_python//python:defs.bzl", "py_test")
+
+# Everything validate_mod.py reads: the parts of the mod that aren't code.
+filegroup(
+    name = "mod_data",
+    srcs = glob([
+        "About/**",
+        "Defs/**",
+        "Patches/**",
+        "Textures/**",
+    ]),
+)
+
+py_test(
+    name = "validate_mod_test",
+    size = "small",
+    srcs = ["//scripts:validate_mod.py"],
+    args = ["--mod-root ."],
+    data = [":mod_data"],
+    main = "//scripts:validate_mod.py",
+)
