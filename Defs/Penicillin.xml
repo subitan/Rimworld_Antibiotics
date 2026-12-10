@@ -3,7 +3,7 @@
     <ThingDef ParentName="AntibioticsBase">
         <defName>Antibiotics_Penicillin</defName>
         <label>penicillin</label>
-        <description>A simple antibiotic drug, refined from mold grown in a fermenting brew. It slightly slows bacterial diseases for one day, giving a sick person more time to develop immunity. Each dose also has a 20% chance to clear out parasites.
+        <description>A simple antibiotic drug, refined from mold grown in a fermenting brew. It slows bacterial diseases for one day, giving a sick person more time to develop immunity. Each dose also has a 20% chance to clear out parasites.
 
 It works on infections, plague, lung rot, gut worms and muscle parasites. It does nothing for malaria, sleeping sickness, flu or mechanites.</description>
         <descriptionHyperlinks><HediffDef>Antibiotics_PenicillinEffect</HediffDef></descriptionHyperlinks>
@@ -40,7 +40,7 @@ It works on infections, plague, lung rot, gut worms and muscle parasites. It doe
     <HediffDef ParentName="AntibioticsBaseHediff">
         <defName>Antibiotics_PenicillinEffect</defName>
         <label>penicillin</label>
-        <description>Infections, plague and lung rot get worse 10% more slowly.</description>
+        <description>Infections, plague and lung rot get worse 20% more slowly.\n\nThe bacteria that survive the drug do it by going dormant. Dormant bacteria barely spread, but they are also harder for the immune system to find, so recovery takes longer until the drug wears off.</description>
         <comps>
             <li Class="HediffCompProperties_SeverityPerDay">
                 <showHoursToRecover>true</showHoursToRecover>

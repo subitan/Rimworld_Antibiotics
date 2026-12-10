@@ -57,11 +57,12 @@ data only: no assembly, no Harmony.
 
 | Drug | Disease gets worse | Lasts | Chance per dose to clear parasites |
 | --- | --- | --- | --- |
-| Penicillin | 10% more slowly | 1 day | 20% |
-| Tetracycline | 20% more slowly | 1 day | 40% |
-| Luminomycin | 50% more slowly | 4 days | 100% |
+| Penicillin | 20% more slowly | 1 day | 20% |
+| Tetracycline | 35% more slowly | 1 day | 40% |
+| Luminomycin | 55% more slowly | 4 days | 100% |
 
-Untended, only Luminomycin beats a wound infection or plague; the others still need a doctor.
+Penicillin gives a colonist a shot, tetracycline usually saves them, and luminomycin is a miracle
+drug. [docs/BALANCE.md](docs/BALANCE.md) has the odds behind that.
 
 **Decided:** bacterial diseases and parasites only (malaria and viruses get their own drugs in 0.4,
 mechanites maybe later). Existing saves keep loading. DLC and other mods' content is optional.
@@ -80,7 +81,9 @@ been run either, but load the same files as 1.7.
 **Known side effects:**
 
 - The game applies the same factor to recovery. While a dose lasts, a colonist who is already immune
-  also gets better more slowly (tending is not affected).
+  also gets better more slowly (tending is not affected). The in-game reason is in
+  [docs/BALANCE.md](docs/BALANCE.md): the drug makes bacteria dormant, or walls them off. Undoing it
+  would need C#.
 - Different antibiotics taken together stack.
 - Resurrecting a colonist, and the game's other cures that look for diseases with immunity, now treat
   lung rot as one.

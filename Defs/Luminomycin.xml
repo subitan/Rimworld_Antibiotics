@@ -3,7 +3,7 @@
     <ThingDef ParentName="AntibioticsBase">
         <defName>Antibiotics_Luminomycin</defName>
         <label>luminomycin</label>
-        <description>A glitterworld drug whose nanorobots hunt down bacteria and parasites. It greatly slows bacterial diseases for four days, giving a sick person more time to develop immunity. Each dose also clears out parasites.
+        <description>A glitterworld drug whose nanorobots wall off bacteria and hunt down parasites. It greatly slows bacterial diseases for four days, giving a sick person more time to develop immunity. Each dose also clears out parasites.
 
 It works on infections, plague, lung rot, gut worms and muscle parasites. It does nothing for malaria, sleeping sickness, flu or mechanites.</description>
         <descriptionHyperlinks><HediffDef>Antibiotics_LuminomycinEffect</HediffDef></descriptionHyperlinks>
@@ -40,7 +40,7 @@ It works on infections, plague, lung rot, gut worms and muscle parasites. It doe
     <HediffDef ParentName="AntibioticsBaseHediff">
         <defName>Antibiotics_LuminomycinEffect</defName>
         <label>luminomycin</label>
-        <description>Infections, plague and lung rot get worse 50% more slowly.</description>
+        <description>Infections, plague and lung rot get worse 55% more slowly.\n\nNanorobots wall the bacteria up in tiny capsules to stop them spreading. The capsules also shield the bacteria from the immune system, so recovery takes longer until the nanorobots shut down.</description>
         <comps>
             <li Class="HediffCompProperties_SeverityPerDay">
                 <showHoursToRecover>true</showHoursToRecover>

@@ -13,15 +13,15 @@
                 <value>
                     <li>
                         <hediffDef>Antibiotics_PenicillinEffect</hediffDef>
-                        <factor>0.9</factor>
-                    </li>
-                    <li>
-                        <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
                         <factor>0.8</factor>
                     </li>
                     <li>
+                        <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
+                        <factor>0.65</factor>
+                    </li>
+                    <li>
                         <hediffDef>Antibiotics_LuminomycinEffect</hediffDef>
-                        <factor>0.5</factor>
+                        <factor>0.45</factor>
                     </li>
                 </value>
             </match>
@@ -31,15 +31,15 @@
                     <severityFactorsFromHediffs>
                         <li>
                             <hediffDef>Antibiotics_PenicillinEffect</hediffDef>
-                            <factor>0.9</factor>
-                        </li>
-                        <li>
-                            <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
                             <factor>0.8</factor>
                         </li>
                         <li>
+                            <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
+                            <factor>0.65</factor>
+                        </li>
+                        <li>
                             <hediffDef>Antibiotics_LuminomycinEffect</hediffDef>
-                            <factor>0.5</factor>
+                            <factor>0.45</factor>
                         </li>
                     </severityFactorsFromHediffs>
                 </value>
@@ -56,15 +56,15 @@
                 <value>
                     <li>
                         <hediffDef>Antibiotics_PenicillinEffect</hediffDef>
-                        <factor>0.9</factor>
-                    </li>
-                    <li>
-                        <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
                         <factor>0.8</factor>
                     </li>
                     <li>
+                        <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
+                        <factor>0.65</factor>
+                    </li>
+                    <li>
                         <hediffDef>Antibiotics_LuminomycinEffect</hediffDef>
-                        <factor>0.5</factor>
+                        <factor>0.45</factor>
                     </li>
                 </value>
             </match>
@@ -74,15 +74,15 @@
                     <severityFactorsFromHediffs>
                         <li>
                             <hediffDef>Antibiotics_PenicillinEffect</hediffDef>
-                            <factor>0.9</factor>
-                        </li>
-                        <li>
-                            <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
                             <factor>0.8</factor>
                         </li>
                         <li>
+                            <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
+                            <factor>0.65</factor>
+                        </li>
+                        <li>
                             <hediffDef>Antibiotics_LuminomycinEffect</hediffDef>
-                            <factor>0.5</factor>
+                            <factor>0.45</factor>
                         </li>
                     </severityFactorsFromHediffs>
                 </value>
@@ -99,15 +99,15 @@
                 <value>
                     <li>
                         <hediffDef>Antibiotics_PenicillinEffect</hediffDef>
-                        <factor>0.9</factor>
-                    </li>
-                    <li>
-                        <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
                         <factor>0.8</factor>
                     </li>
                     <li>
+                        <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
+                        <factor>0.65</factor>
+                    </li>
+                    <li>
                         <hediffDef>Antibiotics_LuminomycinEffect</hediffDef>
-                        <factor>0.5</factor>
+                        <factor>0.45</factor>
                     </li>
                 </value>
             </match>
@@ -117,15 +117,15 @@
                     <severityFactorsFromHediffs>
                         <li>
                             <hediffDef>Antibiotics_PenicillinEffect</hediffDef>
-                            <factor>0.9</factor>
-                        </li>
-                        <li>
-                            <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
                             <factor>0.8</factor>
                         </li>
                         <li>
+                            <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
+                            <factor>0.65</factor>
+                        </li>
+                        <li>
                             <hediffDef>Antibiotics_LuminomycinEffect</hediffDef>
-                            <factor>0.5</factor>
+                            <factor>0.45</factor>
                         </li>
                     </severityFactorsFromHediffs>
                 </value>
@@ -146,15 +146,15 @@
                     <severityFactorsFromHediffs>
                         <li>
                             <hediffDef>Antibiotics_PenicillinEffect</hediffDef>
-                            <factor>0.9</factor>
-                        </li>
-                        <li>
-                            <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
                             <factor>0.8</factor>
                         </li>
                         <li>
+                            <hediffDef>Antibiotics_TetracyclineEffect</hediffDef>
+                            <factor>0.65</factor>
+                        </li>
+                        <li>
                             <hediffDef>Antibiotics_LuminomycinEffect</hediffDef>
-                            <factor>0.5</factor>
+                            <factor>0.45</factor>
                         </li>
                     </severityFactorsFromHediffs>
                 </li>
