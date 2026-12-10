@@ -1,8 +1,8 @@
 # How the mod works
 
 Each drug treats what it would in real life, or close to it, by slowing a disease or clearing it.
-(The exceptions are snake oil, which treats nothing, and the [Legacy drugs](#legacy-drugs).) That's all
-XML. Antibiotic resistance needs [code](#code), but no Harmony.
+(The exceptions are snake oil, which treats nothing, and the [Legacy drugs](#legacy-drugs).) They're all
+XML. The [code](#code) is the groundwork for antibiotic resistance, and doesn't use Harmony.
 [BALANCE.md](BALANCE.md) lists what each drug does, and how strong it's meant to feel.
 [MEDICINE.md](MEDICINE.md) has the real medicine behind them.
 

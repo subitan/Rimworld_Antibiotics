@@ -81,9 +81,10 @@ class Assemblies(unittest.TestCase):
         self.execroot = Path(tempfile.mkdtemp())
         self.dest = Path(tempfile.mkdtemp())
         self.commands = []
+        self.status = ""
         patches = [
             mock.patch.object(release, "bazel", self.bazel),
-            mock.patch.object(release, "dirty_paths", lambda wanted: []),
+            mock.patch.object(release, "git", lambda *args: self.status),
         ]
         for p in patches:
             p.start()
@@ -140,10 +141,43 @@ class Assemblies(unittest.TestCase):
                 REAL_BUILD_ASSEMBLIES(self.dest)
 
     def test_a_release_build_refuses_uncommitted_code(self):
-        with mock.patch.object(release, "dirty_paths", lambda wanted: [" M Source/Game/x.cs"]):
+        self.status = " M Source/Game/x.cs\0"
+        with self.assertRaises(release.Fail):
+            REAL_BUILD_ASSEMBLIES(self.dest)
+        REAL_BUILD_ASSEMBLIES(self.dest, from_worktree=True)
+
+    def test_a_release_build_allows_other_uncommitted_changes(self):
+        self.status = " M ROADMAP.md\0?? Source/Core.Tests/x.cs\0"
+        REAL_BUILD_ASSEMBLIES(self.dest)
+
+    def test_builds_say_whether_they_are_for_release(self):
+        mock.patch.stopall()
+        calls = []
+
+        def build_assemblies(dest, from_worktree=False):
+            calls.append((dest, from_worktree))
+            fake_build_assemblies(dest)
+
+        with mock.patch.object(release, "build_assemblies", build_assemblies):
+            release.build()
+            release.build(from_worktree=True)
+        self.assertEqual(calls, [(release.DIST, False), (release.DIST, True)])
+
+    def test_a_dll_in_use_fails_cleanly(self):
+        (self.dest / "1.7" / "Assemblies").mkdir(parents=True)
+        with mock.patch.object(release, "_rmtree", side_effect=PermissionError("in use")):
             with self.assertRaises(release.Fail):
                 REAL_BUILD_ASSEMBLIES(self.dest)
-            REAL_BUILD_ASSEMBLIES(self.dest, from_worktree=True)
+
+    def test_dev_commands_build_into_the_checkout(self):
+        mods = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, mods)
+        for command in (["assemblies"], ["link", "dev", "--mods-dir", str(mods)]):
+            with mock.patch.object(release, "build_assemblies") as build, \
+                    mock.patch.object(release, "set_link"), \
+                    mock.patch.object(release, "mods_dir_from", lambda args: (mods, None)):
+                release.main(command)
+            build.assert_called_once_with(release.REPO, from_worktree=True)
 
     def test_bazel_missing_fails_cleanly(self):
         mock.patch.stopall()
@@ -159,6 +193,30 @@ class Assemblies(unittest.TestCase):
             loaded = [li.text for li in folders.findall(f"v{version}/li")]
             builds = [f for f in ("Pre-1.7", "1.7") if f in loaded]
             self.assertEqual(builds, ["1.7" if version == "1.7" else "Pre-1.7"], version)
+
+
+class DirtyPaths(unittest.TestCase):
+    def dirty(self, status):
+        with mock.patch.object(release, "git", lambda *args: status):
+            return release.dirty_paths(release.is_code)
+
+    def test_finds_the_wanted_paths(self):
+        self.assertEqual(self.dirty(" M Source/Game/a.cs\0 M ROADMAP.md\0"), [" M Source/Game/a.cs"])
+
+    def test_finds_renames_into_and_out_of_the_wanted_paths(self):
+        # git gives the new path first, then the old one.
+        self.assertEqual(self.dirty("R  Source/Game/a.cs\0notes/a.cs\0"), ["R  Source/Game/a.cs"])
+        self.assertEqual(self.dirty("R  notes/a.cs\0Source/Game/a.cs\0"), ["R  Source/Game/a.cs"])
+        self.assertEqual(self.dirty("R  notes/b\0notes/a\0"), [])
+
+    def test_reads_on_after_a_rename(self):
+        self.assertEqual(self.dirty("R  notes/b\0notes/a\0 M MODULE.bazel\0"), [" M MODULE.bazel"])
+
+    def test_code_counts_as_shipped(self):
+        def git(*args):
+            return " M Source/Game/a.cs\0"
+        with mock.patch.object(release, "git", git):
+            self.assertEqual(release.dirty_shipped_paths(), [" M Source/Game/a.cs"])
 
 
 class Link(unittest.TestCase):

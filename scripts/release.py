@@ -144,10 +144,11 @@ def dirty_paths(wanted):
         if not e:
             continue
         code, path = e[:2], e[3:]
+        paths = [path]
         if "R" in code or "C" in code:  # renames and copies carry the old path as the next entry
+            paths.append(entries[i])
             i += 1
-        if wanted(path):
-            dirty.append(f"{code} {path}")
+        dirty += [f"{code} {p}" for p in paths if wanted(p)]
     return dirty
 
 
@@ -221,11 +222,14 @@ def build_assemblies(dest, from_worktree=False):
         if len(dlls) != len(targets):
             raise Fail(f"expected {len(targets)} DLLs for {folder}, but Bazel made {len(dlls)}")
         out = dest / folder
-        if out.exists():
-            _rmtree(out)
-        out.mkdir(parents=True)
-        for dll in dlls:
-            shutil.copyfile(dll, out / dll.name)
+        try:
+            if out.exists():
+                _rmtree(out)
+            out.mkdir(parents=True)
+            for dll in dlls:
+                shutil.copyfile(dll, out / dll.name)
+        except OSError as e:
+            raise Fail(f"could not replace the DLLs in {out}; close RimWorld if it's running ({e})")
 
 
 def build(from_worktree=False):

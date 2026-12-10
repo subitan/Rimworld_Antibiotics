@@ -54,7 +54,7 @@ On a resistant strain, each of the cheaper antibiotics drops a tier:
   "(resistant)". The first one sends a letter.
 - **Only bacterial diseases.** Drug-resistant malaria is real, but left out to keep this simple.
 
-**How:** this needs the mod's first C#, but no Harmony. A patch points each bacterial disease's
+**How:** this needs C#, but no Harmony. A patch points each bacterial disease's
 `Immunizable` comp at a subclass of the game's own (its `HediffComp_ImmunizableToxic` works the same
 way), which rolls the strain and adjusts the drug's effect. Doses are best counted from the drug's
 hediff, because the ingestion method changed after 1.4. The base classes are the same in 1.4-1.7.
