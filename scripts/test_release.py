@@ -4,6 +4,7 @@ CI runs these on Windows, macOS and Linux:  python scripts/test_release.py
 """
 
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -187,11 +188,13 @@ class ChangeNote(unittest.TestCase):
         self.assertIsNone(release.changelog_section(self.TEXT, "0.1.0"))
         self.assertIsNone(release.changelog_section("", "0.1.2"))
 
-    def test_current_version_has_an_entry_that_fits(self):
-        version = (release.REPO / "Version.txt").read_text(encoding="utf-8").split()[0]
+    def test_newest_entry_fits(self):
+        # Not Version.txt's entry: main's version is ahead of the changelog until it has changes for
+        # players. `release.py upload` refuses a version without an entry.
         text = (release.REPO / "CHANGELOG.md").read_text(encoding="utf-8")
+        version = re.search(r"^## v?(\S+)", text, re.M).group(1)
         changes = release.changelog_section(text, version)
-        self.assertTrue(changes, f"CHANGELOG.md needs a '## {version}' section")
+        self.assertTrue(changes, f"CHANGELOG.md's '## {version}' section is empty")
         # Room for the title and the link.
         self.assertLess(len(changes.encode("utf-8")), release.CHANGE_NOTE_MAX - 500)
 
