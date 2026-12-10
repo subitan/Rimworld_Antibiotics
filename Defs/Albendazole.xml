@@ -3,7 +3,7 @@
     <ThingDef ParentName="AntibioticsBase">
         <defName>Antibiotics_Albendazole</defName>
         <label>albendazole</label>
-        <description>A deworming drug. A dose a day clears gut worms in about two days, and muscle parasites in about four.\n\nIt does nothing for other diseases.</description>
+        <description>A deworming drug. A dose a day clears gut worms in about two days on average, and muscle parasites in about four.\n\nIt does nothing for other diseases.</description>
         <descriptionHyperlinks><HediffDef>Antibiotics_AlbendazoleEffect</HediffDef></descriptionHyperlinks>
         <techLevel>Industrial</techLevel>
         <graphicData>
@@ -39,7 +39,7 @@
     <HediffDef ParentName="AntibioticsBaseHediff">
         <defName>Antibiotics_AlbendazoleEffect</defName>
         <label>albendazole</label>
-        <description>Gut worms and muscle parasites may be cleared out at any time.</description>
+        <description>While this drug is in the body, it has a constant chance of clearing out parasites.\n\nWith a dose every day, gut worms take about 2 days to clear on average, and muscle parasites about 4. It can happen sooner or take longer.</description>
         <comps>
             <li Class="HediffCompProperties_SeverityPerDay">
                 <showHoursToRecover>true</showHoursToRecover>
