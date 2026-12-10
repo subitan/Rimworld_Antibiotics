@@ -18,11 +18,9 @@ namespace Antibiotics.PlayTests
             Pressure.AddDose(needed: true);
             var before = Pressure.Doses;
 
-            TickAt(5 * GenDate.TicksPerDay - 1);
-            Check.Equal(before, Pressure.Doses);
+            RunTicks(2 * GenDate.TicksPerDay);
 
-            TickAt(5 * GenDate.TicksPerDay);
-            Check.Equal(before * Math.Pow(0.5, 1 / 60.0), Pressure.Doses, 1e-9);
+            Check.Equal(before * Math.Pow(0.5, 2 / 60.0), Pressure.Doses, 1e-9);
         }
 
         [PlayTest]
@@ -42,11 +40,15 @@ namespace Antibiotics.PlayTests
             };
         }
 
-        private static void TickAt(int tick)
+        private static void RunTicks(int count)
         {
             var now = Find.TickManager.TicksGame;
-            Find.TickManager.DebugSetTicksGame(tick);
-            Tracker.GameComponentTick();
+            for (var tick = now + 1; tick <= now + count; tick++)
+            {
+                Find.TickManager.DebugSetTicksGame(tick);
+                Tracker.GameComponentTick();
+            }
+
             Find.TickManager.DebugSetTicksGame(now);
         }
     }

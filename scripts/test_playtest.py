@@ -57,6 +57,12 @@ class Problems(unittest.TestCase):
         found = self.problems(self.GOOD, self.GOOD_LOG + "\n" + log("WARN [Other] Antibiotics_Penicillin is odd"))
         self.assertEqual(len(found), 1)
 
+    def test_warnings_that_only_passed_through_our_code(self):
+        warning = log("WARN [Verse] The game's own problem") + "
+    at Antibiotics.PlayTests.PlayTestRunner.X()"
+        self.assertEqual(self.problems(self.GOOD, self.GOOD_LOG + "
+" + warning), [])
+
 
 class ModsConfig(unittest.TestCase):
     def test_expansions_are_known_but_not_active(self):

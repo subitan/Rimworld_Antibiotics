@@ -6,7 +6,7 @@
 
 Builds the working tree's DLLs, points Mods/Antibiotics at the checkout (dev mode), and starts the
 game with only Core, this mod and its tests. The game gets a save folder of its own, so your saves,
-settings and mod list aren't touched. Close RimWorld first.
+settings and mod list aren't touched, but its log (Player.log) is replaced. Close RimWorld first.
 """
 
 import argparse
@@ -74,7 +74,7 @@ def problems(results, log, mods):
         found.append(f"the game should have loaded {mods}, but the log says {loaded_mods(log)}")
     found += [e["text"] for e in release.parse_log(log) if
               (e["level"] == "ERROR" and e["category"] == "Verse") or
-              (e["level"] != "INFO" and "antibiotics" in e["text"].lower())]
+              (e["level"] != "INFO" and "antibiotics" in e["head"].lower())]
     return found
 
 
@@ -131,17 +131,20 @@ def run_in(work, game, timeout):
     release.make_link(work / "mod", link)
     started = time.time()
     proc = None
+    closed = True
     try:
         proc = subprocess.Popen([str(game.exe), "-quicktest", f"-savedatafolder={data}"], cwd=str(game.dir))
         try:
             proc.wait(timeout)  # The tests close the game when they're done.
         except subprocess.TimeoutExpired:
-            print("  took too long; closing RimWorld")
+            closed = False
     finally:
-        if proc and proc.poll() is None:
-            proc.kill()
-            proc.wait(30)
-        release.remove_link(link)
+        try:
+            if proc and proc.poll() is None:
+                proc.kill()
+                proc.wait(30)
+        finally:
+            release.remove_link(link)
     print(f"  ran for {time.time() - started:.0f} s")
 
     log = max((p for p in logs if p.is_file() and p.stat().st_mtime >= started), default=None,
@@ -154,6 +157,8 @@ def run_in(work, game, timeout):
     release.step("Results")
     print("".join(f"  {line}\n" for line in results.splitlines()), end="")
     found = problems(results, log.read_text(encoding="utf-8", errors="replace"), mods)
+    if not closed:
+        found.append(f"RimWorld was still running after {timeout} s")
     if found:
         raise release.Fail("\n  ".join(["the play tests didn't pass:"] + found))
 

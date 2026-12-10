@@ -9,7 +9,8 @@ namespace Antibiotics.PlayTests
 {
     /// <summary>
     /// Runs every <see cref="PlayTestAttribute"/> method once a colony has started. Writes a line
-    /// for each to playtest-results.txt in the save data folder: PASS or FAIL, then DONE at the end. Then closes the game.
+    /// for each to playtest-results.txt in the save data folder: PASS or FAIL, then DONE at the
+    /// end. Then closes the game.
     /// </summary>
     public sealed class PlayTestRunner : GameComponent
     {
@@ -35,6 +36,7 @@ namespace Antibiotics.PlayTests
             if (afterLoading == null)
             {
                 afterLoading = RunTests();
+                WriteResults();
                 GameDataSaveLoader.SaveGame(SaveName);
                 GameDataSaveLoader.LoadGame(SaveName);
                 return;
@@ -47,9 +49,12 @@ namespace Antibiotics.PlayTests
             }
 
             Results.Add("DONE");
-            File.WriteAllLines(Path.Combine(GenFilePaths.SaveDataFolderPath, "playtest-results.txt"), Results);
+            WriteResults();
             Root.Shutdown();
         }
+
+        private static void WriteResults() =>
+            File.WriteAllLines(Path.Combine(GenFilePaths.SaveDataFolderPath, "playtest-results.txt"), Results);
 
         private static List<(string Name, Action Check)> RunTests()
         {
