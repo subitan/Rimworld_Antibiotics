@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
     <name>Antibiotics</name>
-    <description>This mod adds Antibiotics to the game, three drugs that speed up a colonist's immunity gain to help them fight off disease.</description>
+    <description>This mod adds Antibiotics to the game, nine drugs, from penicillin to glitterworld miracles, that slow down or clear diseases: infections, plague, malaria, sleeping sickness, flu, parasites and mechanites.</description>
     <author>Subitan</author>
     <url>http://github.com/subitan/Rimworld_Antibiotics</url>
     <supportedVersions>
