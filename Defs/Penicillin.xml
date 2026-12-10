@@ -36,7 +36,7 @@ It works on infected wounds (including scaria infections) and lung rot. It does 
     <HediffDef ParentName="AntibioticsBaseHediff">
         <defName>Antibiotics_PenicillinEffect</defName>
         <label>penicillin</label>
-        <description>Infections and lung rot get worse 20% more slowly.\n\nThe bacteria that survive the drug do it by going dormant. Dormant bacteria barely spread, but they are also harder for the immune system to find, so recovering from an infection takes longer until the drug wears off.</description>
+        <description>Infections and lung rot get worse 20% more slowly, unless the strain is resistant.\n\nThe bacteria that survive the drug do it by going dormant. Dormant bacteria barely spread, but they are also harder for the immune system to find, so recovering from an infection takes longer until the drug wears off.</description>
         <comps>
             <li Class="Antibiotics.Game.HediffCompProperties_Resistible">
                 <resistantFactor>1.0</resistantFactor>

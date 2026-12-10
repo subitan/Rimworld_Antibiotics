@@ -42,7 +42,7 @@ namespace Antibiotics.Game
             announced = true;
             Find.LetterStack.ReceiveLetter(
                 "Antibiotics_ResistantLetterLabel".Translate(),
-                "Antibiotics_ResistantLetterText".Translate(pawn.LabelShort, disease.label),
+                "Antibiotics_ResistantLetterText".Translate(pawn.LabelShortCap, disease.label),
                 LetterDefOf.NegativeEvent,
                 pawn);
         }
