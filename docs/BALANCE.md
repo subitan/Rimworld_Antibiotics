@@ -44,6 +44,24 @@ Limits that keep the game from getting too easy:
 - Snake oil sells for a lot, but it's slow to make. Flake is still the better earner, per hour of
   drug lab work.
 
+## Resistance
+
+The colony's use of penicillin and tetracycline makes bacteria resistant to them. These numbers are
+starting guesses.
+
+| | Normal strain | Resistant strain |
+|---|---|---|
+| Penicillin | Slows 20% | No effect |
+| Tetracycline | Slows 35% | Slows 20% |
+| Luminomycin | Slows 55% | Slows 55% |
+
+- The colony keeps one count of doses. A dose counts as three if the person has nothing it treats.
+- A new bacterial disease has no chance of being resistant until the count reaches 30. The chance then
+  rises steadily to 15% at 130, where the count stops.
+- The count halves each year, whether or not more doses are taken. So even a careless colony can
+  recover in about two years.
+- The strain is decided when someone in the colony falls ill, and stays the same until they recover.
+
 ## Chance of surviving
 
 Wound infection (plague odds are similar or a little better, but penicillin doesn't treat it):

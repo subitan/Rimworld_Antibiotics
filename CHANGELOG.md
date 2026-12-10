@@ -5,6 +5,7 @@ Steam Workshop change note, so keep entries short and leave out development-only
 
 ## 0.4.0
 
+- Antibiotic resistance: the more penicillin and tetracycline your colony uses, the likelier a new bacterial disease is a resistant strain, up to 15%. Against one, penicillin does nothing and tetracycline only slows it by 20%. Luminomycin always works. A dose given to someone it can't help counts as three. The effect of past doses halves every year.
 - Snake oil: a pricey tonic that does next to nothing. Make it from beer and chemfuel, and sell it to someone else. In existing saves, allow it in your stockpiles, or it won't be stored.
 
 ## 0.3.0

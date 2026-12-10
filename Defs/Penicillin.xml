@@ -38,6 +38,9 @@ It works on infected wounds (including scaria infections) and lung rot. It does 
         <label>penicillin</label>
         <description>Infections and lung rot get worse 20% more slowly.\n\nThe bacteria that survive the drug do it by going dormant. Dormant bacteria barely spread, but they are also harder for the immune system to find, so recovering from an infection takes longer until the drug wears off.</description>
         <comps>
+            <li Class="Antibiotics.Game.HediffCompProperties_Resistible">
+                <resistantFactor>1.0</resistantFactor>
+            </li>
             <li Class="HediffCompProperties_SeverityPerDay">
                 <showHoursToRecover>true</showHoursToRecover>
                 <severityPerDay>-1</severityPerDay>

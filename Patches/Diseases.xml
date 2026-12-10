@@ -241,6 +241,38 @@
         </match>
     </Operation>
 
+    <!-- The bacterial ones can be resistant to some drugs. (Lung rot and blood rot are set up below.)
+         A comp that another mod has already replaced is left alone. -->
+    <Operation Class="PatchOperationConditional">
+        <xpath>Defs/HediffDef[defName="WoundInfection"]/comps/li[@Class="HediffCompProperties_Immunizable"][not(compClass)]</xpath>
+        <match Class="PatchOperationAdd">
+            <xpath>Defs/HediffDef[defName="WoundInfection"]/comps/li[@Class="HediffCompProperties_Immunizable"][not(compClass)]</xpath>
+            <value>
+                <compClass>Antibiotics.Game.HediffComp_BacterialStrain</compClass>
+            </value>
+        </match>
+    </Operation>
+
+    <Operation Class="PatchOperationConditional">
+        <xpath>Defs/HediffDef[defName="Plague"]/comps/li[@Class="HediffCompProperties_Immunizable"][not(compClass)]</xpath>
+        <match Class="PatchOperationAdd">
+            <xpath>Defs/HediffDef[defName="Plague"]/comps/li[@Class="HediffCompProperties_Immunizable"][not(compClass)]</xpath>
+            <value>
+                <compClass>Antibiotics.Game.HediffComp_BacterialStrain</compClass>
+            </value>
+        </match>
+    </Operation>
+
+    <Operation Class="PatchOperationConditional">
+        <xpath>Defs/HediffDef[defName="Animal_Plague"]/comps/li[@Class="HediffCompProperties_Immunizable"][not(compClass)]</xpath>
+        <match Class="PatchOperationAdd">
+            <xpath>Defs/HediffDef[defName="Animal_Plague"]/comps/li[@Class="HediffCompProperties_Immunizable"][not(compClass)]</xpath>
+            <value>
+                <compClass>Antibiotics.Game.HediffComp_BacterialStrain</compClass>
+            </value>
+        </match>
+    </Operation>
+
     <!-- Lung rot and (with Royalty) blood rot get worse at a fixed rate, through a comp that can't be
          slowed by a drug. Swap it for the immunity comp, which can, with no immunity to gain: the rate
          stays exactly the same. -->
@@ -250,6 +282,7 @@
             <xpath>Defs/HediffDef[defName="LungRot"]/comps/li[@Class="HediffCompProperties_SeverityPerDay"]</xpath>
             <value>
                 <li Class="HediffCompProperties_Immunizable">
+                    <compClass>Antibiotics.Game.HediffComp_BacterialStrain</compClass>
                     <severityPerDayNotImmune>0.3</severityPerDayNotImmune>
                     <hidden>true</hidden>
                     <severityFactorsFromHediffs>
@@ -277,6 +310,7 @@
             <xpath>Defs/HediffDef[defName="BloodRot"]/comps/li[@Class="HediffCompProperties_SeverityPerDay"]</xpath>
             <value>
                 <li Class="HediffCompProperties_Immunizable">
+                    <compClass>Antibiotics.Game.HediffComp_BacterialStrain</compClass>
                     <severityPerDayNotImmune>0.4</severityPerDayNotImmune>
                     <hidden>true</hidden>
                     <severityFactorsFromHediffs>
