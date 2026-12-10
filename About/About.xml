@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
     <name>Antibiotics</name>
-    <description>This mod adds Antibiotics to the game, nine drugs, from penicillin to glitterworld miracles, that slow down or clear diseases: infections, plague, malaria, sleeping sickness, flu, parasites and mechanites.</description>
+    <description>Give your sick colonists a fighting chance. This mod adds nine drugs, from humble penicillin to glitterworld miracles.
+
+Three antibiotics slow down bacterial diseases, such as infections, plague and lung rot, so a colonist has time to develop immunity. Other drugs slow malaria, sleeping sickness and flu, or clear out parasites and mechanites. You research them in the new Antibiotics tab.
+
+None of them replaces a good doctor, but they might buy your colonists enough time to pull through.
+
+Playing an existing save? Allow the new drugs in your stockpiles and add them to your drug policies. Antibiotics you already have still work, as "(Legacy)" versions.</description>
     <author>Subitan</author>
     <url>http://github.com/subitan/Rimworld_Antibiotics</url>
     <supportedVersions>
