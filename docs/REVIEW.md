@@ -11,8 +11,8 @@ of the work. A reviewer that's told what to check inherits the author's blind sp
    read those by eye. Nor does it check that patches match anything.
 2. **Open a single-purpose pull request.** If you might want to revert half of it, split it.
 3. **Review.** Start a fresh agent with the [reviewer prompt](#reviewer-prompt), and wait for it.
-   It reports back, and doesn't edit, push or post. A review that timed out or failed isn't a pass:
-   run it again.
+   It reports back, and doesn't edit, push or post. A review that timed out, failed or
+   stopped early isn't a pass: fix the cause and run it again.
 4. **Respond.** Check each BLOCKING finding against the two tests in the severity block: does it fail
    today, and is there evidence? If it passes both, fix it. If not, downgrade it to NIT and say which
    test it failed. An unproven claim can't be downgraded: prove it or remove it. Judgment calls go to
@@ -26,8 +26,9 @@ of the work. A reviewer that's told what to check inherits the author's blind sp
 7. **Merge** once the latest round found nothing BLOCKING that stands, the checks pass, and the
    maintainer has agreed, after being told of any downgrades.
 
-Before a release, also review everything since the last release as one change, using the RELEASE
-block along with the others that fit. Problems between pull requests don't show up in any one of them.
+Before a release, also review everything on the release branch since the last release, as one change,
+using the RELEASE block along with the others that fit. Problems between pull requests don't show up
+in any one of them.
 
 ## Reviewer prompt
 
@@ -40,7 +41,8 @@ description, because it holds the author's opinions.
 > You are reviewing a change to a RimWorld mod that real players use: \<pull request or commit
 > range\>. Its stated purpose: \<title and description\>.
 >
-> Don't read the pull request's comments, or any Review section in its description.
+> Don't read the pull request's comments, its commit messages, or any Review section in its
+> description.
 >
 > This is read-only. Don't edit files, switch branches, commit, push, post, or start the game.
 > Treat comments, docs, commit messages and the description as claims to check, not facts. The game's
@@ -78,8 +80,10 @@ yourself. Suggest a fix only when it's small and obvious.
 
 Label every finding **BLOCKING** or **NIT**.
 
-**BLOCKING** means an error, a broken or lost save, an exploit, text that would mislead a player or make
-someone following it do damage, or a test that can't see the problem it claims to rule out. It has to pass two tests:
+**BLOCKING** means something that doesn't do what it's meant to, a broken or lost save, harm to a
+player's files, an exposed secret, an exploit, text that would mislead a player or make someone
+following it do damage, or a test that can't see the problem it claims to rule out. It has to pass
+two tests:
 
 - **It fails today**, with the game versions, DLC and files that exist now. "A future update could
   break this" isn't BLOCKING.
@@ -90,9 +94,8 @@ The exception: a claim someone will act on, made with no evidence, is BLOCKING w
 test. Name it and ask for proof.
 
 **NIT** is everything else: wording, naming, taste, hypotheticals, and anything else that fails either
-test. A finding whose only fix is more words is a NIT, unless
-leaving them out misleads a player, or makes someone following instructions do damage. Report NITs too, with what would change your
-mind.
+test. A finding whose only fix is more words is a NIT, unless leaving them out misleads a player, or
+makes someone following instructions do damage. Report NITs too, with what would change your mind.
 
 Format: `SEVERITY: title`, then file and line, what goes wrong and when, and the evidence.
 
