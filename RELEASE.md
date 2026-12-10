@@ -85,10 +85,16 @@ it claims in `About/About.xml`. Static checks and the tooling's own tests run in
    stops with a clear message on older versions, so for those, load the game by hand in release
    mode and check the debug log. List every version you could not test in the release notes.
 4. Spawn test, still in release mode, so it tests the bytes you will upload. Start the game with
-   dev mode on, check that `release.py link status` shows release mode, then spawn Penicillin,
-   Tetracycline and Luminomycin. Check that singles and stacks render and the info cards open,
-   have a pawn take each one, and check the effect, its duration and the immunity gain on the
-   Health tab. The debug log must show no errors.
+   dev mode on, and check that `release.py link status` shows release mode.
+   - In the spawn menu, search for `Antibiotics_` and spawn every drug. (The names without that
+     prefix, such as `Penicillin`, are the old Legacy drugs.) Check that singles and stacks render
+     and the info cards open.
+   - Give a colonist a disease each drug treats, then the drug. On the Health tab, turn on
+     **Dev tool... > Hediff debug tooltips** and hover over the disease: its severity per day
+     should drop by the amount in [docs/BALANCE.md](docs/BALANCE.md). Albendazole and decoherin
+     clear a disease at random instead, so let a few days pass. Luminomycin does both.
+   - Give a colonist a Legacy drug: it should raise their immunity gain speed.
+   - The debug log must show no errors.
 5. Tag the commit (`git tag v<version>`), push the tag, and create the GitHub release with the
    changelog entry, the game versions tested and the gate's summary lines.
 6. Close RimWorld and upload:
