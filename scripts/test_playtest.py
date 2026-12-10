@@ -58,10 +58,8 @@ class Problems(unittest.TestCase):
         self.assertEqual(len(found), 1)
 
     def test_warnings_that_only_passed_through_our_code(self):
-        warning = log("WARN [Verse] The game's own problem") + "
-    at Antibiotics.PlayTests.PlayTestRunner.X()"
-        self.assertEqual(self.problems(self.GOOD, self.GOOD_LOG + "
-" + warning), [])
+        warning = log("WARN [Verse] The game's own problem") + "\n    at Antibiotics.PlayTests.PlayTestRunner.X()"
+        self.assertEqual(self.problems(self.GOOD, self.GOOD_LOG + "\n" + warning), [])
 
 
 class ModsConfig(unittest.TestCase):
