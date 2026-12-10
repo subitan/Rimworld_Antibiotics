@@ -5,13 +5,13 @@ using Verse;
 namespace Antibiotics.Game
 {
     /// <summary>
-    /// Keeps a colony's <see cref="ResistancePressure"/>: saves it with the game, and fades it daily.
+    /// Keeps the player's <see cref="ResistancePressure"/>: saves it with the game, and fades it daily.
     /// </summary>
     public sealed class ResistanceTracker : GameComponent
     {
         private const double YearsPerDay = 1.0 / GenDate.DaysPerYear;
 
-        /// <remarks>The game makes one for each colony, and needs this signature to do it.</remarks>
+        /// <remarks>The game makes one for each saved game, and needs this signature to do it.</remarks>
         public ResistanceTracker(Verse.Game game)
         {
         }
