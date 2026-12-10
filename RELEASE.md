@@ -1,7 +1,7 @@
 # Developing and releasing
 
-The tooling is `scripts/release.py`. It needs Python 3.9+ (macOS ships 3.9) and git, and works
-on Windows and macOS. Run it as `py -3 scripts/release.py …` on Windows and
+The tooling is `scripts/release.py`. It needs Python 3.9+ (macOS ships 3.9), git and
+Bazel, and works on Windows and macOS. Run it as `py -3 scripts/release.py …` on Windows and
 `python3 scripts/release.py …` on macOS; the examples below use `release.py` for short.
 
 ## Testing
@@ -32,10 +32,15 @@ places:
 | dev | the checkout | everyday work: the game loads your working tree as it is, uncommitted edits included |
 | release | `dist/`, built from a clean commit | the release gate, the spawn test and the Workshop upload |
 
-`dist/` holds only what ships (`About`, `Defs`, `Textures` and the other content folders, version
-folders, `LoadFolders.xml`, `LICENSE`, `LICENSE.md`, `README.md`, `Version.txt`), so scripts,
+`dist/` holds only what ships (`About`, `Defs`, `Textures` and the other content folders, the folders
+that `LoadFolders.xml` names, `LoadFolders.xml`, `LICENSE`, `LICENSE.md`, `README.md`, `Version.txt`), so scripts,
 docs, CI and `.git` are never uploaded. It is git-ignored. `release.py build` builds it from
 HEAD; `release.py build --worktree` builds your uncommitted working tree instead, for testing.
+
+The mod's DLLs aren't in git: Bazel builds them (see [Testing](#testing) for how to install it). If
+`bazel` isn't on your PATH, set `BAZEL` to where it is. `release.py build` puts them in `dist/`, and
+`release.py link dev` in the checkout. In dev mode, close the game and run `release.py assemblies`
+after changing the code.
 
 Only one copy of the mod may be in the Mods folder: the game loads one copy of a packageId and
 logs an error for the rest. `release.py link` refuses to run while another copy is there. A
@@ -66,7 +71,8 @@ untested; check them the first time you run the gate on a Mac.
 
 In dev mode the game loads whatever is checked out, so a checkout of `main` plays unreleased code.
 Saves made with it may not load cleanly in an older version; check out a release branch to play
-on a colony you care about.
+on a colony you care about. Before checking out `release/0.3` or older, delete the `Pre-1.7` and `1.7`
+folders: those versions have no code, and the game might load the DLLs there anyway.
 
 ## Releasing
 
@@ -90,7 +96,7 @@ reported on one is tested there. Static checks and the tooling's own tests run i
    release.py check --include-expansions
    ```
 
-   It refuses uncommitted or untracked changes to shipped files. It builds `dist/` from HEAD,
+   It refuses uncommitted or untracked changes to shipped files or the mod's code. It builds `dist/` from HEAD,
    runs `scripts/validate_mod.py` on the build against the game's Defs, switches the link to
    release mode, and loads the game with only Core (or Core and the official expansions) and this
    mod. A temporary marker def proves the game loaded `dist/` and shows when loading has
@@ -130,12 +136,13 @@ reported on one is tested there. Static checks and the tooling's own tests run i
    with the same Steamworks calls the game's own **Update on Steam Workshop** makes: title,
    preview, content and tags (`Mod` plus each version in `supportedVersions`). It needs no
    password; it uses Steam's existing login. It refuses unless:
-   - the shipped files are committed, and `dist/` is exactly the build of HEAD that passed
+   - the shipped files and the mod's code are committed, and `dist/` is exactly the build of HEAD that passed
      both gate runs on the installed game version. Every file in `dist/` is compared with the
      build's checksums, so nothing added or edited since (for example through the link during
      the spawn test) can slip into the upload;
    - the tag `v<version>` (from `Version.txt`) is pushed to origin and points at a commit that
-     ships exactly what HEAD ships (later commits that change only tooling or docs are fine);
+     ships exactly what HEAD ships, with the same code (later commits that change only tooling or
+     docs are fine);
    - the logged-in Steam account owns the Workshop item (`About/PublishedFileId.txt`). This is
      checked through Steam's public web API, and the upload refuses if that check can't be made.
 

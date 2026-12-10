@@ -1,8 +1,8 @@
 # How the mod works
 
 Each drug treats what it would in real life, or close to it, by slowing a disease or clearing it.
-(The exceptions are snake oil, which treats nothing, and the [Legacy drugs](#legacy-drugs).) The mod
-is all XML, with no code and no Harmony.
+(The exceptions are snake oil, which treats nothing, and the [Legacy drugs](#legacy-drugs).) They're all
+XML. The [code](#code) is the groundwork for antibiotic resistance, and doesn't use Harmony.
 [BALANCE.md](BALANCE.md) lists what each drug does, and how strong it's meant to feel.
 [MEDICINE.md](MEDICINE.md) has the real medicine behind them.
 
@@ -32,10 +32,25 @@ Side effects:
 - Resurrecting a colonist, and the game's other cures that look for diseases with immunity, treat
   lung rot and blood rot as one.
 
+## Code
+
+| Folder | Holds | Built for |
+| --- | --- | --- |
+| `Source/Core` | The rules. Knows nothing about the game. | .NET Framework 4.7.2 and .NET 10 |
+| `Source/Core.Tests` | The rules' tests, which run without the game | .NET 10 |
+| `Source/Game` | What connects the rules to the game | Each RimWorld version |
+
+The DLLs aren't in git. `release.py build` has Bazel make them, and puts them in two folders:
+
+- `Pre-1.7/Assemblies`, for RimWorld 1.4-1.6, which run on .NET Framework 4.7.2. The game layer in it
+  is the one built for 1.4.
+- `1.7/Assemblies`, for 1.7, which runs on .NET 10.
+
 ## RimWorld versions
 
-The mod supports 1.4-1.7. All of them load the same files, except that 1.4 spells one setting
-differently, so it has its own `1.4/Patches/Removals.xml` (see `LoadFolders.xml`).
+The mod supports 1.4-1.7. `LoadFolders.xml` says which folders each one loads. They share everything
+but the DLLs, except that 1.4 spells one setting differently, so it has its own
+`1.4/Patches/Removals.xml`.
 
 Only 1.7 is tested in the game. 1.4-1.6 are supported on a best-effort basis: the C# is
 compiled against each of them on every pull request, and bugs reported on them are tested there.
