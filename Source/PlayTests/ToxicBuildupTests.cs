@@ -94,6 +94,28 @@ namespace Antibiotics.PlayTests
         }
 
         [PlayTest]
+        private static void Vitamin_c_clears_a_little()
+        {
+            var pawn = NewColonist();
+            var toxins = AddToxins(pawn, 0.5f);
+            ThingMaker.MakeThing(ThingDef.Named("Antibiotics_VitaminC")).Ingested(pawn, 0);
+            Clearing(pawn, "Antibiotics_VitaminCEffect").Clear(GenDate.TicksPerDay);
+            Check.Equal(0.46, toxins.Severity, 1e-4, "a day of vitamin C");
+        }
+
+        [PlayTest]
+        private static void Vitamin_c_adds_to_succimer()
+        {
+            var pawn = NewColonist();
+            var toxins = AddToxins(pawn, 0.5f);
+            ThingMaker.MakeThing(ThingDef.Named("Antibiotics_Succimer")).Ingested(pawn, 0);
+            ThingMaker.MakeThing(ThingDef.Named("Antibiotics_VitaminC")).Ingested(pawn, 0);
+            Succimer(pawn).Clear(GenDate.TicksPerDay);
+            Clearing(pawn, "Antibiotics_VitaminCEffect").Clear(GenDate.TicksPerDay);
+            Check.Equal(0.30, toxins.Severity, 1e-4, "a day of both");
+        }
+
+        [PlayTest]
         private static void Succimer_does_nothing_without_toxic_buildup()
         {
             var pawn = NewColonist();
@@ -110,8 +132,10 @@ namespace Antibiotics.PlayTests
             return toxins;
         }
 
-        private static HediffComp_ClearsToxicBuildup Succimer(Pawn pawn) =>
-            pawn.health.hediffSet.hediffs.Single(hediff => hediff.def.defName == "Antibiotics_SuccimerEffect")
+        private static HediffComp_ClearsToxicBuildup Succimer(Pawn pawn) => Clearing(pawn, "Antibiotics_SuccimerEffect");
+
+        private static HediffComp_ClearsToxicBuildup Clearing(Pawn pawn, string effect) =>
+            pawn.health.hediffSet.hediffs.Single(hediff => hediff.def.defName == effect)
                 .TryGetComp<HediffComp_ClearsToxicBuildup>();
 
         // Not on the map, where the ground might be polluted and stop the body clearing toxins.

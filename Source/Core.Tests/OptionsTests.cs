@@ -35,8 +35,8 @@ namespace Antibiotics.Core.Tests
         }
 
         [Test]
-        public void There_are_twenty_one_options_with_resistance() =>
-            Assert.That(options.All, Has.Count.EqualTo(20));
+        public void There_are_twenty_two_options_with_resistance() =>
+            Assert.That(options.All, Has.Count.EqualTo(21));
 
         [Test]
         public void Succimer_clears_sixteen_percent_of_toxic_buildup_a_day()
@@ -47,6 +47,17 @@ namespace Antibiotics.Core.Tests
             Assert.That(options.SuccimerPerDay.Min, Is.EqualTo(0));
             Assert.That(options.SuccimerPerDay.Max, Is.EqualTo(100));
             Assert.That(options.SuccimerPerDay.Step, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Vitamin_c_clears_four_percent_of_toxic_buildup_a_day()
+        {
+            Assert.That(options.VitaminCPerDay.Name, Is.EqualTo("vitaminCPerDay"));
+            Assert.That(options.VitaminCPerDay.Unit, Is.EqualTo(OptionUnit.Percent));
+            Assert.That(options.VitaminCPerDay.Default, Is.EqualTo(4));
+            Assert.That(options.VitaminCPerDay.Min, Is.EqualTo(0));
+            Assert.That(options.VitaminCPerDay.Max, Is.EqualTo(100));
+            Assert.That(options.VitaminCPerDay.Step, Is.EqualTo(1));
         }
 
         [Test]

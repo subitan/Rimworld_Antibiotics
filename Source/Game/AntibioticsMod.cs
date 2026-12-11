@@ -85,8 +85,8 @@ namespace Antibiotics.Game
             Sliders(page, Options.SnakeOil);
 
             page.GapLine();
-            Title(page, "Antibiotics_Options_Succimer");
-            Sliders(page, Options.SuccimerPerDay);
+            Title(page, "Antibiotics_Options_ToxicBuildup");
+            Sliders(page, Options.SuccimerPerDay, Options.VitaminCPerDay);
 
             page.GapLine();
             if (page.ButtonText("Antibiotics_Options_Reset".Translate()))

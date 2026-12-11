@@ -26,7 +26,7 @@
         </ingestible>
         <comps>
             <li Class="CompProperties_Drug">
-                <listOrder>1011</listOrder>
+                <listOrder>1014</listOrder>
             </li>
         </comps>
     </ThingDef>
@@ -129,6 +129,6 @@
         <recipeUsers>
             <li>DrugLab</li>
         </recipeUsers>
-        <displayPriority>2122</displayPriority>
+        <displayPriority>2123</displayPriority>
     </RecipeDef>
 </Defs>

@@ -2,8 +2,8 @@
 
 Each drug treats what it would in real life, or close to it, by slowing a disease or clearing it.
 (The exceptions are snake oil, which treats nothing, and the [Legacy drugs](#legacy-drugs).) They're all
-XML, apart from [antibiotic resistance](#resistance), [the options](#options) and succimer's clearing
-of toxic buildup, which are [code](#code). The mod doesn't use
+XML, apart from [antibiotic resistance](#resistance), [the options](#options) and the clearing
+of toxic buildup by succimer and vitamin C, which are [code](#code). The mod doesn't use
 Harmony.
 [BALANCE.md](BALANCE.md) lists what each drug does, and how strong it's meant to feel.
 [MEDICINE.md](MEDICINE.md) has the real medicine behind them.

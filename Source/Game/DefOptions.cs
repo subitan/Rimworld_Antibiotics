@@ -40,6 +40,7 @@ namespace Antibiotics.Game
             SetImmunityGain(options.SnakeOil, "Antibiotics_SnakeOilEffect");
 
             SetToxinClearing(options.SuccimerPerDay, "Antibiotics_SuccimerEffect");
+            SetToxinClearing(options.VitaminCPerDay, "Antibiotics_VitaminCEffect");
 
             Describe(options);
         }

@@ -131,6 +131,6 @@ It works on parasites, and on bacterial diseases such as infections, plague and 
         <recipeUsers>
             <li>FabricationBench</li>
         </recipeUsers>
-        <displayPriority>2114</displayPriority>
+        <displayPriority>2115</displayPriority>
     </RecipeDef>
 </Defs>

@@ -130,6 +130,6 @@ It works on bacterial diseases such as infections, plague and lung rot. It does 
         <recipeUsers>
             <li>DrugLab</li>
         </recipeUsers>
-        <displayPriority>2113</displayPriority>
+        <displayPriority>2114</displayPriority>
     </RecipeDef>
 </Defs>

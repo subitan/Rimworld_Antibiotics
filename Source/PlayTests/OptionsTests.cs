@@ -70,11 +70,15 @@ namespace Antibiotics.PlayTests
         [PlayTest]
         private static void Succimer_can_be_changed() => WithDefaultsAfter(() =>
         {
-            var comp = HediffDef.Named("Antibiotics_SuccimerEffect").CompProps<HediffCompProperties_ClearsToxicBuildup>();
-            Check.Equal(0.16, comp.severityPerDay, 1e-6);
+            var succimer = HediffDef.Named("Antibiotics_SuccimerEffect").CompProps<HediffCompProperties_ClearsToxicBuildup>();
+            var vitaminC = HediffDef.Named("Antibiotics_VitaminCEffect").CompProps<HediffCompProperties_ClearsToxicBuildup>();
+            Check.Equal(0.16, succimer.severityPerDay, 1e-6);
+            Check.Equal(0.04, vitaminC.severityPerDay, 1e-6);
             Options.SuccimerPerDay.Value = 55;
+            Options.VitaminCPerDay.Value = 9;
             Mod.WriteSettings();
-            Check.Equal(0.55, comp.severityPerDay, 1e-6);
+            Check.Equal(0.55, succimer.severityPerDay, 1e-6);
+            Check.Equal(0.09, vitaminC.severityPerDay, 1e-6);
         });
 
         [PlayTest]
@@ -96,6 +100,7 @@ namespace Antibiotics.PlayTests
             CheckText("Luminomycin", "Gut worms take about 2 days on average, and muscle parasites about 4 days");
             CheckText("Decoherin", "about 3.5 days");
             CheckText("Succimer", "clears 16% of toxic buildup a day");
+            CheckText("VitaminC", "clears 4% of toxic buildup a day");
 
             Options.Tetracycline.Value = 41;
             Options.GutWorms.Value = 1;
@@ -180,9 +185,8 @@ namespace Antibiotics.PlayTests
                 Check.Equal(1 - (option.Default / 100), (double)factor, 1e-9, drug);
             }
 
-            var succimer = XDocument.Load(Path.Combine(Mod.Content.RootDir, "Defs", "Succimer.xml"))
-                .Descendants("li").Single(li => (string?)li.Attribute("Class") == "Antibiotics.Game.HediffCompProperties_ClearsToxicBuildup");
-            Check.Equal(Options.SuccimerPerDay.Default / 100, (double)succimer.Element("severityPerDay")!, 1e-9, "succimer");
+            CheckToxinClearing("Succimer.xml", Options.SuccimerPerDay);
+            CheckToxinClearing("VitaminC.xml", Options.VitaminCPerDay);
 
             var hours = patches.SelectMany(patch => patch.Descendants("mtbHours")).Select(element => (double)element / 24).ToList();
             var days = new[] { Options.GutWorms, Options.MuscleParasites, Options.Mechanites, Options.Mechanites, Options.Mechanites };
@@ -212,6 +216,13 @@ namespace Antibiotics.PlayTests
                 }
             }
         });
+
+        private static void CheckToxinClearing(string file, Option option)
+        {
+            var comp = XDocument.Load(Path.Combine(Mod.Content.RootDir, "Defs", file))
+                .Descendants("li").Single(li => (string?)li.Attribute("Class") == "Antibiotics.Game.HediffCompProperties_ClearsToxicBuildup");
+            Check.Equal(option.Default / 100, (double)comp.Element("severityPerDay")!, 1e-9, file);
+        }
 
         private static void CheckClearing(Option option, int normalHours, params string[] diseases)
         {

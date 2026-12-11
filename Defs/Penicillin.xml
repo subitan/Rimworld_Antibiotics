@@ -111,6 +111,6 @@ It works on infected wounds (including scaria infections) and lung rot. It does 
         <recipeUsers>
             <li>DrugLab</li>
         </recipeUsers>
-        <displayPriority>2112</displayPriority>
+        <displayPriority>2113</displayPriority>
     </RecipeDef>
 </Defs>

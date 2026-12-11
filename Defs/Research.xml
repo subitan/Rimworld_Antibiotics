@@ -158,4 +158,15 @@
         <researchViewX>1</researchViewX>
         <researchViewY>3</researchViewY>
     </ResearchProjectDef>
+
+    <ResearchProjectDef>
+        <defName>Antibiotics_VitaminCExtraction</defName>
+        <label>Vitamin C Extraction</label>
+        <description>Press vitamin C from berries, to help clear toxic buildup a little faster.</description>
+        <baseCost>300</baseCost>
+        <techLevel>Neolithic</techLevel>
+        <tab>Antibiotics</tab>
+        <researchViewX>0</researchViewX>
+        <researchViewY>4</researchViewY>
+    </ResearchProjectDef>
 </Defs>
