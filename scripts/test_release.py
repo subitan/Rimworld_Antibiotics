@@ -26,17 +26,22 @@ release.CHECKS = _TMP / "dist.checks.json"
 DLLS = {f"{version}/Assemblies/{name}" for version in ("1.4", "1.5", "1.6", "1.7")
         for name in ("Antibiotics.Core.dll", "Antibiotics.dll")}
 
-REAL_BUILD_ASSEMBLIES = release.build_assemblies
+REAL_COMPILE_ASSEMBLIES = release.compile_assemblies
 
 
-def fake_build_assemblies(dest, from_worktree=False):
+def fake_compile_assemblies(from_worktree=False):
     """Stands in for the real one, which runs Bazel."""
-    for dll in DLLS:
-        (dest / dll).parent.mkdir(parents=True, exist_ok=True)
-        (dest / dll).write_bytes(b"dll")
+    built = {}
+    for dll in sorted(DLLS):
+        folder, name = dll.rsplit("/", 1)
+        path = _TMP / "bazel-out" / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_bytes(b"dll")
+        built.setdefault(folder, []).append(path)
+    return built
 
 
-release.build_assemblies = fake_build_assemblies
+release.compile_assemblies = fake_compile_assemblies
 
 
 def tearDownModule():
@@ -73,6 +78,15 @@ class Build(unittest.TestCase):
         self.assertIn("About/About.xml", built)
         self.assertFalse(any(b.startswith(("scripts/", ".git")) for b in built))
 
+    def test_the_last_build_is_kept_if_the_code_does_not_build(self):
+        release.build()
+        before = release.dist_manifest(), release.BUILD_INFO.read_text(encoding="utf-8")
+        for from_worktree in (False, True):
+            with mock.patch.object(release, "compile_assemblies", side_effect=release.Fail("no")):
+                with self.assertRaises(release.Fail):
+                    release.build(from_worktree)
+            self.assertEqual((release.dist_manifest(), release.BUILD_INFO.read_text(encoding="utf-8")), before)
+
 
 class Assemblies(unittest.TestCase):
     """build_assemblies(), with a stand-in for Bazel."""
@@ -83,6 +97,7 @@ class Assemblies(unittest.TestCase):
         self.commands = []
         self.status = ""
         patches = [
+            mock.patch.object(release, "compile_assemblies", REAL_COMPILE_ASSEMBLIES),
             mock.patch.object(release, "bazel", self.bazel),
             mock.patch.object(release, "git", lambda *args: self.status),
         ]
@@ -113,7 +128,7 @@ class Assemblies(unittest.TestCase):
                 for p in self.dest.rglob("*") if p.is_file()}
 
     def test_each_version_gets_its_own_build(self):
-        REAL_BUILD_ASSEMBLIES(self.dest)
+        release.build_assemblies(self.dest)
         self.assertEqual(self.files(), {
             "1.4/Assemblies/Antibiotics.Core.dll": "//Source/Core:core_net472",
             "1.4/Assemblies/Antibiotics.dll": "//Source/Game:game_1.4",
@@ -126,7 +141,7 @@ class Assemblies(unittest.TestCase):
         })
 
     def test_everything_is_built_optimized_first(self):
-        REAL_BUILD_ASSEMBLIES(self.dest)
+        release.build_assemblies(self.dest)
         self.assertEqual(self.commands[0][0], "build")
         targets = [t for t in self.commands[0] if t.startswith("//")]
         self.assertEqual(set(targets), {t for needed in release.ASSEMBLIES.values() for t in needed})
@@ -137,42 +152,42 @@ class Assemblies(unittest.TestCase):
         stray = self.dest / "1.7" / "Assemblies" / "Old.dll"
         stray.parent.mkdir(parents=True)
         stray.write_text("old", encoding="utf-8")
-        REAL_BUILD_ASSEMBLIES(self.dest)
+        release.build_assemblies(self.dest)
         self.assertNotIn("1.7/Assemblies/Old.dll", self.files())
 
     def test_a_missing_dll_fails(self):
         with mock.patch.object(release, "bazel", lambda *args: str(self.execroot)):
             with self.assertRaises(release.Fail):
-                REAL_BUILD_ASSEMBLIES(self.dest)
+                release.build_assemblies(self.dest)
 
     def test_a_release_build_refuses_uncommitted_code(self):
         self.status = " M Source/Game/x.cs\0"
         with self.assertRaises(release.Fail):
-            REAL_BUILD_ASSEMBLIES(self.dest)
-        REAL_BUILD_ASSEMBLIES(self.dest, from_worktree=True)
+            release.build_assemblies(self.dest)
+        release.build_assemblies(self.dest, from_worktree=True)
 
     def test_a_release_build_allows_other_uncommitted_changes(self):
         self.status = " M ROADMAP.md\0?? Source/Core.Tests/x.cs\0"
-        REAL_BUILD_ASSEMBLIES(self.dest)
+        release.build_assemblies(self.dest)
 
     def test_builds_say_whether_they_are_for_release(self):
         mock.patch.stopall()
         calls = []
 
-        def build_assemblies(dest, from_worktree=False):
-            calls.append((dest, from_worktree))
-            fake_build_assemblies(dest)
+        def compile_assemblies(from_worktree=False):
+            calls.append(from_worktree)
+            return fake_compile_assemblies()
 
-        with mock.patch.object(release, "build_assemblies", build_assemblies):
+        with mock.patch.object(release, "compile_assemblies", compile_assemblies):
             release.build()
             release.build(from_worktree=True)
-        self.assertEqual(calls, [(release.DIST, False), (release.DIST, True)])
+        self.assertEqual(calls, [False, True])
 
     def test_a_dll_in_use_fails_cleanly(self):
         (self.dest / "1.7" / "Assemblies").mkdir(parents=True)
         with mock.patch.object(release, "_rmtree", side_effect=PermissionError("in use")):
             with self.assertRaises(release.Fail):
-                REAL_BUILD_ASSEMBLIES(self.dest)
+                release.build_assemblies(self.dest)
 
     def test_dev_commands_build_into_the_checkout(self):
         mods = Path(tempfile.mkdtemp())
@@ -184,20 +199,44 @@ class Assemblies(unittest.TestCase):
                 release.main(command)
             build.assert_called_once_with(release.REPO, from_worktree=True)
 
-    def test_bazel_missing_fails_cleanly(self):
-        mock.patch.stopall()
-        with mock.patch.dict(os.environ, {"BAZEL": ""}), \
-                mock.patch.object(release.shutil, "which", lambda name: None):
-            with self.assertRaises(release.Fail):
-                release.bazel("info")
+    def test_dev_mode_is_not_turned_on_if_the_code_does_not_build(self):
+        with mock.patch.object(release, "build_assemblies", side_effect=release.Fail("no")), \
+                mock.patch.object(release, "set_link") as set_link, \
+                mock.patch.object(release, "mods_dir_from", lambda args: (self.dest, None)):
+            self.assertEqual(release.main(["link", "dev"]), 1)
+        set_link.assert_not_called()
 
     def test_every_supported_version_loads_only_its_own_build(self):
         about = ET.parse(release.REPO / "About" / "About.xml").getroot()
         folders = ET.parse(release.REPO / "LoadFolders.xml").getroot()
         for version in [li.text for li in about.findall("supportedVersions/li")]:
             loaded = [li.text for li in folders.findall(f"v{version}/li")]
-            builds = [f for f in loaded if f"{f}/Assemblies" in release.ASSEMBLIES]
-            self.assertEqual(builds, [version])
+            self.assertEqual(loaded, ["/", version])
+            self.assertIn(f"{version}/Assemblies", release.ASSEMBLIES)
+
+
+class Bazel(unittest.TestCase):
+    """bazel(), with Python standing in for Bazel."""
+
+    def run_as_bazel(self, exe, *args):
+        with mock.patch.dict(os.environ, {"BAZEL": str(exe)}):
+            return release.bazel(*args)
+
+    def test_returns_what_it_prints(self):
+        self.assertEqual(self.run_as_bazel(sys.executable, "-c", "print('hello')").strip(), "hello")
+
+    def test_an_error_fails_cleanly(self):
+        with self.assertRaises(release.Fail):
+            self.run_as_bazel(sys.executable, "-c", "raise SystemExit(3)")
+
+    def test_a_wrong_path_fails_cleanly(self):
+        with self.assertRaises(release.Fail):
+            self.run_as_bazel(_TMP / "no-such-bazel", "info")
+
+    def test_missing_fails_cleanly(self):
+        with mock.patch.object(release.shutil, "which", lambda name: None):
+            with self.assertRaises(release.Fail):
+                self.run_as_bazel("", "info")
 
 
 class DirtyPaths(unittest.TestCase):

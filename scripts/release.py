@@ -209,9 +209,9 @@ def bazel(*args):
     return r.stdout.decode("utf-8")
 
 
-def build_assemblies(dest, from_worktree=False):
-    """Build the mod's DLLs into dest. Bazel builds the working tree, so unless that's what's
-    wanted, refuse if its code differs from HEAD's."""
+def compile_assemblies(from_worktree=False):
+    """Build the mod's DLLs, and return where Bazel put them: {folder they ship in: [paths]}. Bazel
+    builds the working tree, so unless that's what's wanted, refuse if its code differs from HEAD's."""
     if not from_worktree:
         dirty = dirty_paths(is_code)
         if dirty:
@@ -219,11 +219,19 @@ def build_assemblies(dest, from_worktree=False):
     opt = "--compilation_mode=opt"
     bazel("build", opt, *[t for targets in ASSEMBLIES.values() for t in targets])
     execroot = Path(bazel("info", opt, "execution_root").strip())
+    built = {}
     for folder, targets in ASSEMBLIES.items():
         outputs = bazel("cquery", opt, "--output=files", " + ".join(targets)).splitlines()
         dlls = [execroot / f for f in outputs if f.endswith(".dll")]
         if len(dlls) != len(targets):
             raise Fail(f"expected {len(targets)} DLLs for {folder}, but Bazel made {len(dlls)}")
+        built[folder] = dlls
+    return built
+
+
+def copy_assemblies(built, dest):
+    """Replace the DLLs in dest with the ones compile_assemblies() built."""
+    for folder, dlls in built.items():
         out = dest / folder
         try:
             if out.exists():
@@ -235,6 +243,11 @@ def build_assemblies(dest, from_worktree=False):
             raise Fail(f"could not replace the DLLs in {out}; close RimWorld if it's running ({e})")
 
 
+def build_assemblies(dest, from_worktree=False):
+    """Build the mod's DLLs into dest. See compile_assemblies() for from_worktree."""
+    copy_assemblies(compile_assemblies(from_worktree), dest)
+
+
 def build(from_worktree=False):
     """Fill dist/ with the shipped files of HEAD (or of the working tree, for test runs), and the
     DLLs built from its code."""
@@ -244,6 +257,7 @@ def build(from_worktree=False):
     files = shipped_paths(None if from_worktree else "HEAD")
     if "About/About.xml" not in files:
         raise Fail("About/About.xml is not in the build")
+    assemblies = compile_assemblies(from_worktree)  # before dist/ is wiped, as this can fail
     if BUILD_INFO.exists():  # so a build that fails partway is never described as a good one
         BUILD_INFO.unlink()
     if DIST.exists():
@@ -270,7 +284,7 @@ def build(from_worktree=False):
                     tar.extractall(DIST, members=members, filter="data")
                 else:
                     tar.extractall(DIST, members=members)
-    build_assemblies(DIST, from_worktree)
+    copy_assemblies(assemblies, DIST)
     manifest = dist_manifest()
     info = {"commit": head, "worktree": from_worktree, "files": len(manifest),
             "built": datetime.now().isoformat(timespec="seconds"),
@@ -1055,9 +1069,9 @@ def main(argv=None):
                 else:
                     print(f"  {link} does not exist")
             else:
-                set_link(mods, args.mode)
                 if args.mode == "dev":
                     build_assemblies(REPO, from_worktree=True)
+                set_link(mods, args.mode)
         elif args.cmd == "check":
             check(args)
         elif args.cmd == "upload":
