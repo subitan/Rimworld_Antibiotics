@@ -21,7 +21,7 @@ namespace Antibiotics.PlayTests
         [PlayTest]
         private static void Only_bacterial_diseases_have_strains()
         {
-            foreach (var disease in new[] { "WoundInfection", "ScariaInfection", "Plague", "Animal_Plague", "LungRot" })
+            foreach (var disease in Diseases.Installed("WoundInfection", "ScariaInfection", "Plague", "Animal_Plague", "LungRot", "BloodRot"))
             {
                 Check.True(Catch(NewColonist(), disease) is HediffComp_BacterialStrain, disease);
             }
@@ -41,20 +41,24 @@ namespace Antibiotics.PlayTests
                 CheckSlowing(disease, Tetracycline, resistant: false, 0.65);
                 CheckSlowing(disease, Luminomycin, resistant: false, 0.45);
             }
+
+            foreach (var disease in Diseases.Installed("Plague", "BloodRot"))
+            {
+                CheckSlowing(disease, Penicillin, resistant: false, 1);
+                CheckSlowing(disease, Tetracycline, resistant: false, 0.65);
+                CheckSlowing(disease, Luminomycin, resistant: false, 0.45);
+            }
         }
 
         [PlayTest]
         private static void Cheap_drugs_are_weaker_on_a_resistant_strain()
         {
-            foreach (var disease in new[] { "WoundInfection", "LungRot" })
+            foreach (var disease in Diseases.Installed("WoundInfection", "LungRot", "Plague", "BloodRot"))
             {
                 CheckSlowing(disease, Penicillin, resistant: true, 1);
                 CheckSlowing(disease, Tetracycline, resistant: true, 0.8);
                 CheckSlowing(disease, Luminomycin, resistant: true, 0.45);
             }
-
-            CheckSlowing("Plague", Penicillin, resistant: true, 1);
-            CheckSlowing("Plague", Tetracycline, resistant: true, 0.8);
         }
 
         [PlayTest]

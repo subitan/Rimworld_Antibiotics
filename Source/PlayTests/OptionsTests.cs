@@ -20,8 +20,8 @@ namespace Antibiotics.PlayTests
         private static void Slowing_can_be_changed()
         {
             CheckSlowing(Options.Penicillin, "Penicillin", "WoundInfection", "ScariaInfection", "LungRot");
-            CheckSlowing(Options.Tetracycline, "Tetracycline", "WoundInfection", "ScariaInfection", "Plague", "Animal_Plague", "LungRot");
-            CheckSlowing(Options.Luminomycin, "Luminomycin", "WoundInfection", "ScariaInfection", "Plague", "Animal_Plague", "LungRot");
+            CheckSlowing(Options.Tetracycline, "Tetracycline", "WoundInfection", "ScariaInfection", "Plague", "Animal_Plague", "LungRot", "BloodRot");
+            CheckSlowing(Options.Luminomycin, "Luminomycin", "WoundInfection", "ScariaInfection", "Plague", "Animal_Plague", "LungRot", "BloodRot");
             CheckSlowing(Options.Quinine, "Quinine", "Malaria");
             CheckSlowing(Options.Artemisinin, "Artemisinin", "Malaria");
             CheckSlowing(Options.TetracyclineMalaria, "Tetracycline", "Malaria");
@@ -178,7 +178,7 @@ namespace Antibiotics.PlayTests
         {
             option.Value = 33;
             Mod.WriteSettings();
-            foreach (var disease in diseases)
+            foreach (var disease in Diseases.Installed(diseases))
             {
                 var pawn = NewColonist();
                 var comp = pawn.health.AddHediff(HediffDef.Named(disease)).TryGetComp<HediffComp_Immunizable>();

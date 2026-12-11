@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Tests for scripts/playtest.py that need no game:  python scripts/test_playtest.py"""
 
+import shutil
 import sys
+import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -53,6 +55,12 @@ class Problems(unittest.TestCase):
         self.assertEqual(len(found), 1)
         self.assertIn(error, found[0])
 
+    def test_errors_from_our_code(self):
+        error = log("ERROR [Other] oops") + "\n    at Antibiotics.Game.ResistanceTracker.X()"
+        found = self.problems(self.GOOD, self.GOOD_LOG + "\n" + error)
+        self.assertEqual(len(found), 1)
+        self.assertIn("ResistanceTracker", found[0])
+
     def test_warnings_about_this_mod(self):
         found = self.problems(self.GOOD, self.GOOD_LOG + "\n" + log("WARN [Other] Antibiotics_Penicillin is odd"))
         self.assertEqual(len(found), 1)
@@ -67,6 +75,28 @@ class ModsConfig(unittest.TestCase):
         root = ET.fromstring(playtest.mods_config("1.7", ["core", "mod"], ["royalty"]).split("?>", 1)[1])
         self.assertEqual([li.text for li in root.find("activeMods")], ["core", "mod"])
         self.assertEqual([li.text for li in root.find("knownExpansions")], ["royalty"])
+
+
+class Expansions(unittest.TestCase):
+    """expansions() lists the installed expansions, in the order the game loads them."""
+
+    def installed(self, *names):
+        data = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, data)
+        for name in names:
+            (data / name / "About").mkdir(parents=True)
+            (data / name / "About" / "About.xml").write_text(
+                f"<ModMetaData><packageId>Ludeon.RimWorld.{name}</packageId></ModMetaData>", encoding="utf-8")
+        (data / "NotAMod").mkdir()
+        return playtest.expansions(data)
+
+    def test_in_release_order(self):
+        self.assertEqual(
+            self.installed("Anomaly", "Biotech", "Core", "Ideology", "Newest", "Odyssey", "Royalty"),
+            [f"ludeon.rimworld.{n}" for n in ("royalty", "ideology", "biotech", "anomaly", "odyssey", "newest")])
+
+    def test_none(self):
+        self.assertEqual(self.installed("Core"), [])
 
 
 if __name__ == "__main__":

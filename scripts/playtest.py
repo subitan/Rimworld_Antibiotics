@@ -5,8 +5,9 @@
     python3 scripts/playtest.py      (macOS)
 
 Builds the working tree's DLLs, points Mods/Antibiotics at the checkout (dev mode), and starts the
-game with only Core, this mod and its tests. The game gets a save folder of its own, so your saves,
-settings and mod list aren't touched, but its log (Player.log) is replaced. Close RimWorld first.
+game with only Core, this mod and its tests (and the expansions you own, with --include-expansions).
+The game gets a save folder of its own, so your saves, settings and mod list aren't touched, but its
+log (Player.log) is replaced. Close RimWorld first.
 """
 
 import argparse
@@ -23,6 +24,9 @@ import release
 TEST_MOD_ID = "subitan.antibiotics.playtests"
 TEST_LINK_NAME = "AntibioticsPlayTests"
 TEST_TARGET = "//Source/PlayTests:playtests"
+
+# In the order they came out, which is the order the game loads them in.
+EXPANSIONS = [f"ludeon.rimworld.{name}" for name in ("royalty", "ideology", "biotech", "anomaly", "odyssey")]
 
 ABOUT_XML = f"""<?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
@@ -45,14 +49,21 @@ PREFS_XML = """<?xml version="1.0" encoding="utf-8"?>
 """
 
 
-def mods_config(version, mods, expansions):
-    """The text of a ModsConfig.xml. The game turns on any installed expansion that it doesn't list
-    as known, so `expansions` names the ones to leave off."""
+def expansions(data):
+    """The ids of the expansions in the game's Data folder, in the order the game loads them."""
+    ids = [release.package_id(d) for d in sorted(data.iterdir())
+           if d.name != "Core" and (d / "About" / "About.xml").is_file()]
+    return sorted(ids, key=lambda i: EXPANSIONS.index(i) if i in EXPANSIONS else len(EXPANSIONS))
+
+
+def mods_config(version, mods, known):
+    """The text of a ModsConfig.xml. `known` names every installed expansion: the game turns on any
+    that isn't listed as known, whether or not it's in `mods`."""
     def items(ids):
         return "".join(f"<li>{i}</li>" for i in ids)
     return (f'<?xml version="1.0" encoding="utf-8"?>\n<ModsConfigData><version>{version}</version>'
             f"<activeMods>{items(mods)}</activeMods>"
-            f"<knownExpansions>{items(expansions)}</knownExpansions></ModsConfigData>\n")
+            f"<knownExpansions>{items(known)}</knownExpansions></ModsConfigData>\n")
 
 
 def loaded_mods(log):
@@ -73,7 +84,7 @@ def problems(results, log, mods):
     if loaded_mods(log) != [m.lower() for m in mods]:
         found.append(f"the game should have loaded {mods}, but the log says {loaded_mods(log)}")
     found += [e["text"] for e in release.parse_log(log) if
-              (e["level"] == "ERROR" and e["category"] == "Verse") or
+              (e["level"] == "ERROR" and (e["category"] == "Verse" or "antibiotics" in e["text"].lower())) or
               (e["level"] != "INFO" and "antibiotics" in e["head"].lower())]
     return found
 
@@ -98,13 +109,13 @@ def run(args):
 
     work = Path(tempfile.mkdtemp(prefix="antibiotics-playtest-"))
     try:
-        run_in(work, game, args.timeout)
+        run_in(work, game, args.timeout, args.include_expansions)
     finally:
         shutil.rmtree(work, ignore_errors=True)
     print("PASS")
 
 
-def run_in(work, game, timeout):
+def run_in(work, game, timeout, include_expansions):
     data = work / "data"
     if "=" in str(data):
         # The game would ignore -savedatafolder, and use the player's own folder.
@@ -115,12 +126,11 @@ def run_in(work, game, timeout):
     release.build_assemblies(release.REPO, from_worktree=True)
     release.set_link(game.mods, "dev")
 
-    mods = ["ludeon.rimworld", release.our_package_id(), TEST_MOD_ID]
-    expansions = [release.package_id(d) for d in sorted(game.data.iterdir())
-                  if d.name != "Core" and (d / "About" / "About.xml").is_file()]
+    installed = expansions(game.data)
+    mods = ["ludeon.rimworld", *(installed if include_expansions else []), release.our_package_id(), TEST_MOD_ID]
     (data / "Config").mkdir(parents=True)
     (data / "Config" / "Prefs.xml").write_text(PREFS_XML, encoding="utf-8")
-    (data / "Config" / "ModsConfig.xml").write_text(mods_config(game.version, mods, expansions), encoding="utf-8")
+    (data / "Config" / "ModsConfig.xml").write_text(mods_config(game.version, mods, installed), encoding="utf-8")
     results_file = data / "playtest-results.txt"
     logs = release.log_candidates(data, None) + release.log_candidates(release.user_dir(None), None)
 
@@ -166,6 +176,7 @@ def run_in(work, game, timeout):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--game-dir", help="the RimWorld folder (default: found in your Steam libraries)")
+    ap.add_argument("--include-expansions", action="store_true", help="also turn on the official expansions")
     ap.add_argument("--timeout", type=int, default=300, help="seconds to wait for the tests (default 300)")
     args = ap.parse_args()
     try:

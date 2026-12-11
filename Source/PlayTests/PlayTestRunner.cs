@@ -59,7 +59,7 @@ namespace Antibiotics.PlayTests
         private static List<(string Name, Action Check)> RunTests()
         {
             var tests = typeof(PlayTestRunner).Assembly.GetTypes()
-                .SelectMany(type => type.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
+                .SelectMany(type => type.GetMethods(BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
                 .Where(method => method.IsDefined(typeof(PlayTestAttribute)))
                 .OrderBy(method => method.ReturnType == typeof(Action)) // Those last, so the others can't undo what they set up.
                 .ThenBy(method => method.Name);
@@ -68,6 +68,12 @@ namespace Antibiotics.PlayTests
             foreach (var test in tests)
             {
                 var name = test.DeclaringType!.Name + "." + test.Name;
+                if (!test.IsStatic)
+                {
+                    Fail(name, new Exception("a test has to be static"));
+                    continue;
+                }
+
                 if (test.ReturnType != typeof(Action))
                 {
                     Run(name, () => test.Invoke(null, null));
