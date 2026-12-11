@@ -22,7 +22,7 @@ Other drugs treat other ailments:
 [*][b]Oseltamivir[/b]: slows flu a little, but can cause vomiting.
 [*][b]Albendazole[/b]: clears out gut worms and muscle parasites, in a few days.
 [*][b]Decoherin[/b]: clears out mechanites, in a few days.
-[*][b]Succimer[/b]: makes toxic buildup clear three times as fast.
+[*][b]Succimer[/b]: clears toxic buildup three times as fast as the body alone, and still helps while exposed.
 [/list]
 
 Drugs that slow a disease slow recovery too, so stop once the colonist is immune. You research them in the Antibiotics tab.

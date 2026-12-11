@@ -49,8 +49,8 @@
     <Antibiotics_Option_snakeOil>Immunity builds faster by</Antibiotics_Option_snakeOil>
 
     <Antibiotics_Options_Succimer>Succimer</Antibiotics_Options_Succimer>
-    <Antibiotics_Option_succimer>Toxic buildup clears</Antibiotics_Option_succimer>
-    <Antibiotics_Option_succimer_Tip>How fast, compared with the body alone.</Antibiotics_Option_succimer_Tip>
+    <Antibiotics_Option_succimerPerDay>Toxic buildup cleared each day</Antibiotics_Option_succimerPerDay>
+    <Antibiotics_Option_succimerPerDay_Tip>On top of what the body clears alone (8% a day), and even while it's still taking in toxins.</Antibiotics_Option_succimerPerDay_Tip>
 
     <Antibiotics_Options_Default>Default: {0}</Antibiotics_Options_Default>
     <Antibiotics_Options_Reset>Reset all</Antibiotics_Options_Reset>
@@ -59,6 +59,4 @@
     <Antibiotics_Days_One>{0} day</Antibiotics_Days_One>
     <Antibiotics_Years>{0} years</Antibiotics_Years>
     <Antibiotics_Years_One>{0} year</Antibiotics_Years_One>
-    <!-- Like "3× as fast". -->
-    <Antibiotics_Times>{0}× as fast</Antibiotics_Times>
 </LanguageData>
