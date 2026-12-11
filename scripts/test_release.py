@@ -3,11 +3,15 @@
 CI runs these on Windows, macOS and Linux:  python scripts/test_release.py
 """
 
+import contextlib
+import io
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
+import types
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -256,11 +260,10 @@ class DirtyPaths(unittest.TestCase):
     def test_reads_on_after_a_rename(self):
         self.assertEqual(self.dirty("R  notes/b\0notes/a\0 M MODULE.bazel\0"), [" M MODULE.bazel"])
 
-    def test_code_counts_as_shipped(self):
-        def git(*args):
-            return " M Source/Game/a.cs\0"
-        with mock.patch.object(release, "git", git):
-            self.assertEqual(release.dirty_shipped_paths(), [" M Source/Game/a.cs"])
+    def test_code_and_descriptions_count_as_shipped(self):
+        for path in ("Source/Game/a.cs", "CHANGELOG.md", "Descriptions/in-game.txt", "Descriptions/workshop.txt"):
+            with mock.patch.object(release, "git", lambda *args: f" M {path}\0 M ROADMAP.md\0"):
+                self.assertEqual(release.dirty_shipped_paths(), [f" M {path}"])
 
 
 class Link(unittest.TestCase):
@@ -322,6 +325,84 @@ class GateRecords(unittest.TestCase):
         self.assertEqual({p["expansions"] for p in release.load_passes()}, {False, True})
         release.record_pass("bbb", "h2", "1.7.1", False, "log3")  # a new commit drops the old records
         self.assertEqual([p["commit"] for p in release.load_passes()], ["bbb"])
+
+
+class Gate(unittest.TestCase):
+    """`release.py check`, with a stand-in for the game."""
+
+    LOG = ("2026-12-10 00:00:00.000  INFO [Verse] starting\n"
+           f"2026-12-10 00:00:00.000 ERROR [Verse] {release.MARKER_XML}\n"
+           f"2026-12-10 00:00:00.000 ERROR [Verse] {release.MARKER_CONFIG}\n")
+    MODS_CONFIG = ("<ModsConfigData><activeMods><li>someone.else</li></activeMods>"
+                   "<knownExpansions><li>ludeon.rimworld.royalty</li></knownExpansions></ModsConfigData>")
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.dir)
+        for name in ("Mods", "Data", "user/Config"):
+            (self.dir / name).mkdir(parents=True)
+        self.mods_config = self.dir / "user" / "Config" / "ModsConfig.xml"
+        self.mods_config.write_text(self.MODS_CONFIG, encoding="utf-8")
+        self.log = self.LOG
+        self.mods_in_game = None
+        game = types.SimpleNamespace(dir=self.dir, data=self.dir / "Data", mods=self.dir / "Mods",
+                                     version="1.7.1 rev1", exe=self.dir / "RimWorld.exe")
+        if release.CHECKS.exists():
+            release.CHECKS.unlink()
+        for name, value in [("locate_game", lambda arg: game),
+                            ("game_running", lambda exe: False),
+                            ("dirty_shipped_paths", lambda: []),
+                            ("version_refusals", lambda version: []),
+                            ("subprocess", types.SimpleNamespace(
+                                run=self.run_command, Popen=self.start_game,
+                                CalledProcessError=subprocess.CalledProcessError)),
+                            ("time", types.SimpleNamespace(time=release.time.time, sleep=lambda s: None))]:
+            p = mock.patch.object(release, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+        p = mock.patch.object(release.tempfile, "gettempdir", lambda: str(_TMP))  # where check() keeps its logs
+        p.start()
+        self.addCleanup(p.stop)
+
+    def run_command(self, command, **kwargs):
+        if command[0] == "git":
+            return subprocess.run(command, **kwargs)
+        return types.SimpleNamespace(returncode=0)
+
+    def start_game(self, command, **kwargs):
+        self.mods_in_game = [li.text for li in ET.parse(self.mods_config).findall("activeMods/li")]
+        (self.dir / "Player.log").write_text(self.log, encoding="utf-8")
+        return types.SimpleNamespace(poll=lambda: None, kill=lambda: None, wait=lambda timeout: None)
+
+    def check(self, *args):
+        try:
+            return release.main(["check", "--user-dir", str(self.dir / "user"), "--settle", "0", "--timeout", "20",
+                                 "--log-file", str(self.dir / "Player.log"), *args])
+        finally:
+            release.remove_link(self.dir / "Mods" / release.LINK_NAME)
+            self.assertEqual(self.mods_config.read_text(encoding="utf-8"), self.MODS_CONFIG)
+
+    def test_a_pass_counts(self):
+        self.assertEqual(self.check(), 0)
+        self.assertEqual(self.mods_in_game, ["ludeon.rimworld", "subitan.antibiotics"])
+        self.assertEqual(self.check("--include-expansions"), 0)
+        self.assertEqual(self.mods_in_game, ["ludeon.rimworld", "ludeon.rimworld.royalty", "subitan.antibiotics"])
+        self.assertEqual([p["expansions"] for p in release.load_passes()], [False, True])
+
+    def test_an_error_fails(self):
+        self.log += "2026-12-10 00:00:00.000 ERROR [Verse] oops\n"
+        self.assertEqual(self.check(), 1)
+        self.assertEqual(release.load_passes(), [])
+
+    def test_a_pass_of_an_unfinished_version_does_not_count(self):
+        with mock.patch.object(release, "version_refusals", lambda version: ["not finished"]):
+            self.assertEqual(self.check(), 0)
+        self.assertEqual(release.load_passes(), [])
+
+    def test_a_pass_of_uncommitted_changes_does_not_count(self):
+        with mock.patch.object(release, "dirty_shipped_paths", lambda: [" M Defs/x.xml"]):
+            self.assertEqual(self.check("--allow-dirty"), 0)
+        self.assertEqual(release.load_passes(), [])
 
 
 class UploadRefusals(unittest.TestCase):
@@ -416,6 +497,83 @@ class ChangeNote(unittest.TestCase):
         self.assertTrue(changes, f"CHANGELOG.md's '## {version}' section is empty")
         # Room for the title and the link.
         self.assertLess(len(changes.encode("utf-8")), release.CHANGE_NOTE_MAX - 500)
+
+
+class Descriptions(unittest.TestCase):
+    """The descriptions players see, which say the version and what's new in it."""
+
+    CHANGELOG = "# Changelog\n\n## 0.4.0\n\n- New & better.\n- Cheaper.\n\n## 0.3.0\n\n- Old.\n"
+
+    def render(self, template, version, changelog=CHANGELOG):
+        return release.render_description(template, version, changelog, bbcode=False)
+
+    def test_says_the_version_and_the_changes(self):
+        self.assertEqual(self.render("Version {version}\n\nHello.\n\n{changes}\n", "0.4.0"),
+                         "Version 0.4.0\n\nHello.\n\nNew in 0.4.0:\n- New & better.\n- Cheaper.")
+
+    def test_a_version_that_is_not_out_yet(self):
+        self.assertEqual(self.render("Version {version}\n\n{changes}\n", "0.4.0-dev"),
+                         "Version 0.4.0-dev (not released yet)\n\nNew in 0.4.0:\n- New & better.\n- Cheaper.")
+
+    def test_no_changes_yet(self):
+        self.assertEqual(self.render("Version {version}\n\n{changes}\n\nBye.\n", "0.5.0-dev"),
+                         "Version 0.5.0-dev (not released yet)\n\nBye.")
+
+    def test_bbcode(self):
+        text = release.render_description("{changes}", "0.4.0", self.CHANGELOG, bbcode=True)
+        self.assertEqual(text, "[h2]New in 0.4.0[/h2]\n[list]\n[*]New & better.\n[*]Cheaper.\n[/list]")
+
+    def test_templates_must_say_the_version_and_the_changes(self):
+        for template in ("Version {version}", "{changes}"):
+            with self.assertRaises(release.Fail):
+                release.check_template("x.txt", template)
+        release.check_template("x.txt", "{version} {changes}")
+
+    def test_about_is_filled_in_and_the_rest_is_kept(self):
+        about = ("<M>\r\n    <name>N</name>\r\n    <description>old\r\ntext</description>\r\n"
+                 "    <modVersion>0.1</modVersion>\r\n    <author>A</author>\r\n</M>")
+        want = ("<M>\r\n    <name>N</name>\r\n    <description>a &amp; b\r\n\r\nc</description>\r\n"
+                "    <modVersion>0.4.0</modVersion>\r\n    <author>A</author>\r\n</M>")
+        self.assertEqual(release.fill_about(about, "0.4.0", "a & b\n\nc"), want)
+        self.assertEqual(release.fill_about(want, "0.4.0", "a & b\n\nc"), want)
+
+    def test_about_without_the_fields_fails(self):
+        with self.assertRaises(release.Fail):
+            release.fill_about("<M><description>x</description></M>", "0.4.0", "x")
+
+    def test_up_to_date(self):
+        self.assertEqual(release.about_text(), release.ABOUT.read_bytes().decode("utf-8"),
+                         "run `release.py describe`")
+        text = release.workshop_description(release.read_text)
+        self.assertIn(release.mod_version(), text)
+        self.assertNotIn("{", text)
+        self.assertLess(len(text.encode("utf-8")), release.DESCRIPTION_MAX)
+
+    def test_describe_updates_about(self):
+        about = _TMP / "About.xml"
+        about.write_bytes(release.ABOUT.read_bytes().replace(b"</modVersion>", b"9</modVersion>"))
+        with mock.patch.object(release, "ABOUT", about):
+            self.assertEqual(release.main(["describe"]), 0)
+        self.assertEqual(about.read_bytes(), release.ABOUT.read_bytes())
+
+    def test_describe_shows_the_workshop_description(self):
+        about = _TMP / "About.xml"
+        about.write_bytes(release.ABOUT.read_bytes())
+        out = io.StringIO()
+        with mock.patch.object(release, "ABOUT", about), contextlib.redirect_stdout(out):
+            release.main(["describe"])
+        self.assertIn(release.workshop_description(release.read_text), out.getvalue())
+
+    def test_an_outdated_description_is_refused(self):
+        self.assertEqual(release.description_refusals(), [])
+        about = _TMP / "About.xml"
+        about.write_bytes(release.ABOUT.read_bytes().replace(b"</modVersion>", b"9</modVersion>"))
+        with mock.patch.object(release, "ABOUT", about):
+            self.assertEqual(len(release.description_refusals()), 1)
+
+    def test_only_finished_versions_are_uploaded(self):
+        self.assertEqual(release.version_refusals("0.4.0"), [])
+        self.assertEqual(len(release.version_refusals("0.4.0-dev")), 1)
 
 
 class WorkshopTags(unittest.TestCase):

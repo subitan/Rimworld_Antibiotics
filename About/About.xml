@@ -1,15 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
     <name>Antibiotics</name>
-    <description>Give your sick colonists a fighting chance. This mod adds nine drugs, from humble penicillin to glitterworld miracles.
+    <description>Version 0.4.0-dev (not released yet)
+
+Give your sick colonists a fighting chance. This mod adds nine drugs, from humble penicillin to glitterworld miracles, and a snake oil that does next to nothing.
 
 Antibiotics slow down bacterial diseases, so a colonist has time to develop immunity: penicillin for infected wounds and lung rot, and two stronger ones that treat plague as well. Other drugs slow malaria, sleeping sickness and flu, or clear out parasites and mechanites. You research them in the Antibiotics tab.
 
 They work best alongside a good doctor, but they might save a colonist who doesn't have one. Drugs that slow a disease slow recovery too, so stop once the colonist is immune.
 
-Updating from an older version? Allow the new drugs in your stockpiles. Antibiotics you already have are now "(Legacy)" versions, which work as before but can't be made or bought any more.
+Use penicillin and tetracycline sparingly: the more your colony takes, the likelier a new bacterial disease is to resist them. You can turn that off in the mod options, or change how strong each drug is.
 
-Tested on RimWorld 1.7 only. It should work on 1.4 to 1.6 too, so if something doesn't, please report it.</description>
+Updating from an older version? Allow the new drugs in your stockpiles. Antibiotics made before 0.3 become "(Legacy)" versions, which work as before but can't be made or bought any more.
+
+Tested on RimWorld 1.7 only. It should work on 1.4 to 1.6 too, so if something doesn't, please report it.
+
+New in 0.4.0:
+- Options: in the game's mod options, change how much each drug helps and how resistance works, or turn resistance off.
+- Antibiotic resistance: the more penicillin and tetracycline your colony uses, the likelier a new bacterial disease is a resistant strain, up to 15%. Against one, penicillin does nothing and tetracycline only slows it by 20%. Luminomycin always works. A dose given to someone it can't help counts as three. The effect of past doses halves every year.
+- Snake oil: a pricey tonic that does next to nothing. Make it from beer and chemfuel, and sell it to someone else. In existing saves, allow it in your stockpiles, or it won't be stored.</description>
+    <modVersion>0.4.0-dev</modVersion>
     <author>Subitan</author>
     <url>http://github.com/subitan/Rimworld_Antibiotics</url>
     <supportedVersions>

@@ -129,6 +129,8 @@ Format: `SEVERITY: title`, then file and line, what goes wrong and when, and the
 - Is the same fact the same everywhere it appears?
 - Does it describe what's shipped, or only what's planned?
 - Do commands, paths and links work as written?
+- If players would notice this change, is it in the changelog, and are both descriptions in
+  `Descriptions/` still right and complete?
 - **Instructions:** could someone following them literally do the wrong thing? Do any contradict?
 
 ### CATEGORY: TOOLING (`scripts/`, `.github/`)
