@@ -418,6 +418,68 @@ class ChangeNote(unittest.TestCase):
         self.assertLess(len(changes.encode("utf-8")), release.CHANGE_NOTE_MAX - 500)
 
 
+class Descriptions(unittest.TestCase):
+    """The descriptions players see, which say the version and what's new in it."""
+
+    CHANGELOG = "# Changelog\n\n## 0.4.0\n\n- New & better.\n- Cheaper.\n\n## 0.3.0\n\n- Old.\n"
+
+    def render(self, template, version, changelog=CHANGELOG):
+        return release.render_description(template, version, changelog, bbcode=False)
+
+    def test_says_the_version_and_the_changes(self):
+        self.assertEqual(self.render("Version {version}\n\nHello.\n\n{changes}\n", "0.4.0"),
+                         "Version 0.4.0\n\nHello.\n\nNew in 0.4.0:\n- New & better.\n- Cheaper.")
+
+    def test_a_version_that_is_not_out_yet(self):
+        self.assertEqual(self.render("Version {version}\n\n{changes}\n", "0.4.0-dev"),
+                         "Version 0.4.0-dev (not released yet)\n\nNew in 0.4.0:\n- New & better.\n- Cheaper.")
+
+    def test_no_changes_yet(self):
+        self.assertEqual(self.render("Version {version}\n\n{changes}\n\nBye.\n", "0.5.0-dev"),
+                         "Version 0.5.0-dev (not released yet)\n\nBye.")
+
+    def test_bbcode(self):
+        text = release.render_description("{changes}", "0.4.0", self.CHANGELOG, bbcode=True)
+        self.assertEqual(text, "[h2]New in 0.4.0[/h2]\n[list]\n[*]New & better.\n[*]Cheaper.\n[/list]")
+
+    def test_templates_must_say_the_version_and_the_changes(self):
+        for template in ("Version {version}", "{changes}"):
+            with self.assertRaises(release.Fail):
+                release.check_template("x.txt", template)
+        release.check_template("x.txt", "{version} {changes}")
+
+    def test_about_is_filled_in_and_the_rest_is_kept(self):
+        about = ("<M>\r\n    <name>N</name>\r\n    <description>old\r\ntext</description>\r\n"
+                 "    <modVersion>0.1</modVersion>\r\n    <author>A</author>\r\n</M>")
+        want = ("<M>\r\n    <name>N</name>\r\n    <description>a &amp; b\r\n\r\nc</description>\r\n"
+                "    <modVersion>0.4.0</modVersion>\r\n    <author>A</author>\r\n</M>")
+        self.assertEqual(release.fill_about(about, "0.4.0", "a & b\n\nc"), want)
+        self.assertEqual(release.fill_about(want, "0.4.0", "a & b\n\nc"), want)
+
+    def test_about_without_the_fields_fails(self):
+        with self.assertRaises(release.Fail):
+            release.fill_about("<M><description>x</description></M>", "0.4.0", "x")
+
+    def test_up_to_date(self):
+        self.assertEqual(release.about_text(), release.ABOUT.read_bytes().decode("utf-8"),
+                         "run `release.py describe`")
+        text = release.workshop_description(release.read_text)
+        self.assertIn(release.mod_version(), text)
+        self.assertNotIn("{", text)
+        self.assertLess(len(text.encode("utf-8")), release.DESCRIPTION_MAX)
+
+    def test_describe_updates_about(self):
+        about = _TMP / "About.xml"
+        about.write_bytes(release.ABOUT.read_bytes().replace(b"</modVersion>", b"9</modVersion>"))
+        with mock.patch.object(release, "ABOUT", about):
+            self.assertEqual(release.main(["describe"]), 0)
+        self.assertEqual(about.read_bytes(), release.ABOUT.read_bytes())
+
+    def test_only_finished_versions_are_uploaded(self):
+        self.assertEqual(release.version_refusals("0.4.0"), [])
+        self.assertEqual(len(release.version_refusals("0.4.0-dev")), 1)
+
+
 class WorkshopTags(unittest.TestCase):
     def test_tags_like_the_game(self):
         self.assertEqual(release.workshop_tags(["1.4", "1.6.4000", "1.6", "1.7"]), ["Mod", "1.4", "1.6", "1.7"])

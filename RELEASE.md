@@ -81,6 +81,24 @@ on a colony you care about. Before checking out `release/0.3` or older, delete t
 each version's folder, such as `1.7/Assemblies`: those releases have no code, and the game might load
 the DLLs there anyway.
 
+## Versions and descriptions
+
+Players see the mod's version, and what's new in it, in three places: the game's mod list, the
+Workshop page's description, and the Workshop change note. All three come from these files:
+
+| File | Holds |
+| --- | --- |
+| `Version.txt` | the version. It ends in `-dev`, such as `0.5.0-dev`, until that version is released, so players and testers can tell. |
+| `CHANGELOG.md` | what each version changes for players |
+| `Descriptions/in-game.txt` | the mod list's description, with `{version}` and `{changes}` where those go |
+| `Descriptions/workshop.txt` | the same for the Workshop page, in Steam's BBCode |
+
+A pull request that changes something players would notice adds it to `CHANGELOG.md`, and updates both
+descriptions if they're no longer right or complete. After changing any of these files, run
+`release.py describe`, which puts the result into `About/About.xml`, and commit that too. Don't edit
+the description there by hand; CI and the release gate fail if it's out of date. `release.py upload`
+fills in the Workshop page, replacing any edits made there by hand.
+
 ## Releasing
 
 A release is a tagged commit on a release branch that has passed the release gate on RimWorld 1.7.
@@ -89,9 +107,11 @@ reported on one is tested there. Static checks and the tooling's own tests run i
 (`.github/workflows/validate.yml`); the gate needs the game, so it runs locally.
 
 1. Merge everything for the release into `main`, with a `## <version>` section in `CHANGELOG.md`
-   listing what changed for players, and `Version.txt` set to that version. Cut
+   listing what changed for players, `Version.txt` set to that version without `-dev`, and
+   `release.py describe` run. Cut
    `release/<major>.<minor>` from `main` and push it (for a patch release, use the branch that's
-   there), and check it out. Then bump `Version.txt` on `main` to the next version.
+   there), and check it out. Then set `Version.txt` on `main` to the next version with `-dev`,
+   and run `release.py describe`.
 
    Before going on, review everything on the release branch since the last release's tag, as
    [docs/REVIEW.md](docs/REVIEW.md) describes. Fix BLOCKING findings on `main` and cherry-pick them
@@ -141,7 +161,8 @@ reported on one is tested there. Static checks and the tooling's own tests run i
 
    This uploads `dist/` through the Steam client that is running and logged in on this machine,
    with the same Steamworks calls the game's own **Update on Steam Workshop** makes: title,
-   preview, content and tags (`Mod` plus each version in `supportedVersions`). It needs no
+   preview, content and tags (`Mod` plus each version in `supportedVersions`). It also sets the
+   description. It needs no
    password; it uses Steam's existing login. It refuses unless:
    - the shipped files and the mod's code are committed, and `dist/` is exactly the build of HEAD that passed
      both gate runs on the installed game version. Every file in `dist/` is compared with the
@@ -156,16 +177,16 @@ reported on one is tested there. Static checks and the tooling's own tests run i
    `--dry-run` checks all of that and shows what would be uploaded. Without `--yes` it asks you
    to confirm. The change note is this version's section of `CHANGELOG.md` (as committed, in plain
    text) plus a link to the GitHub release, and the upload refuses if there is no such section.
-   Use `--change-note` or `--change-note-file` to write your own instead.
-   `--description-file` replaces the Workshop description (Steam BBCode); without it the
-   description is left alone.
+   Use `--change-note` or `--change-note-file` to write your own instead. The Workshop description
+   comes from `Descriptions/workshop.txt` (see [Versions and descriptions](#versions-and-descriptions));
+   both commands show how it differs from the one on the page now.
 
    Fallback, if the script can't reach Steam: in game with dev mode on, open **Mods**, open the
    menu on **Antibiotics** and choose **Update on Steam Workshop**. Untick **Build asset pack**
    (the gate tests the plain files, and packs are 1.7 only), leave the other boxes unticked, and
    confirm. That upload never changes the description and writes an auto-generated change note,
    so fix both on the Workshop page.
-7. Check the Workshop page: tags, preview and visibility.
+7. Check the Workshop page: version, description, tags, preview and visibility.
 8. Run `release.py link dev` to go back to everyday work.
 
 ## Looking into a bug on an older RimWorld version

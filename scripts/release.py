@@ -16,6 +16,7 @@ Commands:
   release.py link off        remove the link
   release.py build           copy the shipped files of HEAD into dist/, and build the mod's DLLs
   release.py assemblies      rebuild the checkout's DLLs, for dev mode, after changing the code
+  release.py describe        put the version and its changes into the mod's in-game description
   release.py upload          upload dist/ to the Workshop through the running Steam client
   release.py check           the release gate: build HEAD, switch to release mode, load the
                              game with only Core (or Core and the expansions with
@@ -27,6 +28,7 @@ set RIMWORLD_DIR. RELEASE.md describes the release process.
 """
 
 import argparse
+import difflib
 import hashlib
 import json
 import os
@@ -41,12 +43,19 @@ import time
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 REPO = Path(__file__).resolve().parent.parent
 DIST = REPO / "dist"
 BUILD_INFO = REPO / "dist.build.json"
 CHECKS = REPO / "dist.checks.json"  # clean gate passes for the current HEAD
 LINK_NAME = "Antibiotics"
+
+ABOUT = REPO / "About" / "About.xml"
+# The descriptions players see: {version} and {changes} stand for the mod's version, and what's
+# new in it.
+IN_GAME_TEMPLATE = "Descriptions/in-game.txt"
+WORKSHOP_TEMPLATE = "Descriptions/workshop.txt"
 
 # What ships: these top-level folders and files, version folders such as 1.6/, and any folder
 # LoadFolders.xml names. Everything else in the repo (scripts, docs, CI, .git) stays out.
@@ -623,6 +632,11 @@ def check(args):
     else:
         print("  clean")
 
+    step("Descriptions")
+    if about_text() != ABOUT.read_bytes().decode("utf-8"):
+        raise Fail("About.xml's description is out of date. Run `release.py describe`, and commit it.")
+    print("  up to date")
+
     step("Build")
     built = build(from_worktree=bool(dirty))
 
@@ -798,6 +812,86 @@ def record_pass(commit, build_hash, game_version, expansions, log):
     CHECKS.write_text(json.dumps(passes, indent=2) + "\n", encoding="utf-8")
 
 
+# --- versions and descriptions --------------------------------------------------------------
+
+# Steam's limit for a description (k_cchPublishedDocumentDescriptionMax), in bytes.
+DESCRIPTION_MAX = 8000
+DEV_SUFFIX = "-dev"  # ends the version while it's in development
+
+
+def mod_version():
+    """Such as "0.4.0", or "0.4.0-dev" while that's in development."""
+    return read_text("Version.txt").split()[0]
+
+
+def read_text(path):
+    """A file in the checkout, with newlines (LF) for line ends."""
+    return (REPO / path).read_text(encoding="utf-8")
+
+
+def committed_text(path):
+    """The same file at HEAD."""
+    return git("show", f"HEAD:{path}").replace("\r\n", "\n")
+
+
+def check_template(path, template):
+    for token in ("{version}", "{changes}"):
+        if token not in template:
+            raise Fail(f"{path} doesn't say where {token} goes")
+
+
+def render_description(template, version, changelog, bbcode):
+    released = version[:-len(DEV_SUFFIX)] if version.endswith(DEV_SUFFIX) else version
+    changes = changelog_section(changelog, released) or ""
+    if changes and bbcode:
+        items = re.sub(r"^- ", "[*]", changes, flags=re.M)
+        changes = f"[h2]New in {released}[/h2]\n[list]\n{items}\n[/list]"
+    elif changes:
+        changes = f"New in {released}:\n{changes}"
+    shown = version if version == released else f"{version} (not released yet)"
+    text = template.replace("{version}", shown).replace("{changes}", changes)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+def workshop_description(read):
+    """The Workshop page's description. `read` is read_text or committed_text."""
+    template = read(WORKSHOP_TEMPLATE)
+    check_template(WORKSHOP_TEMPLATE, template)
+    return render_description(template, read("Version.txt").split()[0], read("CHANGELOG.md"), bbcode=True)
+
+
+def fill_about(about, version, description):
+    """The text of an About.xml with this version and description put in."""
+    eol = "\r\n" if "\r\n" in about else "\n"
+    for field, value in (("modVersion", version), ("description", description)):
+        value = escape(value).replace("\n", eol)
+        about, n = re.subn(rf"<{field}>.*?</{field}>", lambda m: f"<{field}>{value}</{field}>", about, flags=re.S)
+        if n != 1:
+            raise Fail(f"About.xml should have one <{field}>, but has {n}")
+    return about
+
+
+def about_text():
+    """What About.xml should hold."""
+    template = read_text(IN_GAME_TEMPLATE)
+    check_template(IN_GAME_TEMPLATE, template)
+    version = mod_version()
+    description = render_description(template, version, read_text("CHANGELOG.md"), bbcode=False)
+    return fill_about(ABOUT.read_bytes().decode("utf-8"), version, description)
+
+
+def describe():
+    """Update About.xml's version and description."""
+    ABOUT.write_bytes(about_text().encode("utf-8"))
+    print(f"  {ABOUT} describes {mod_version()}")
+
+
+def version_refusals(version):
+    if version.endswith(DEV_SUFFIX):
+        return [f"Version.txt says {version}, which is in development; take off {DEV_SUFFIX} to release it"]
+    return []
+
+
 # --- Workshop upload ------------------------------------------------------------------------
 
 def github_url():
@@ -912,11 +1006,11 @@ def upload(args):
 
     game = locate_game(args.game_dir)
     head = git("rev-parse", "HEAD").strip()
-    version = (REPO / "Version.txt").read_text(encoding="utf-8").split()[0]
+    version = mod_version()
     tag = f"v{version}"
 
     step("Release state")
-    refusals = build_refusals(head, game.version) + tag_refusals(head, tag)
+    refusals = version_refusals(version) + build_refusals(head, game.version) + tag_refusals(head, tag)
     info = json.loads(BUILD_INFO.read_text(encoding="utf-8")) if BUILD_INFO.is_file() else None
     if game.exe and game_running(game.exe):
         refusals.append("RimWorld is running; close it first")
@@ -947,7 +1041,9 @@ def upload(args):
             note = ""
     if len(note.encode("utf-8")) > CHANGE_NOTE_MAX:
         refusals.append(f"the change note is longer than Steam's limit of {CHANGE_NOTE_MAX} bytes")
-    description = Path(args.description_file).read_text(encoding="utf-8") if args.description_file else None
+    description = workshop_description(committed_text)
+    if len(description.encode("utf-8")) >= DESCRIPTION_MAX:
+        refusals.append(f"the Workshop description reaches Steam's limit of {DESCRIPTION_MAX} bytes")
 
     files = [p for p in DIST.rglob("*") if p.is_file()] if DIST.is_dir() else []
     size = sum(p.stat().st_size for p in files)
@@ -957,7 +1053,6 @@ def upload(args):
     print(f"  content:     {DIST} ({len(files)} files, {size / 1024:.0f} KB)"
           + (f", built from {info['commit'][:7]}" if info else ""))
     print(f"  preview:     {preview}")
-    print(f"  description: {'replaced from ' + args.description_file if description is not None else 'unchanged'}")
     print("  change note:")
     for line in (note or "(none)").splitlines():
         print(f"    {line}".rstrip())
@@ -978,6 +1073,10 @@ def upload(args):
             try:
                 details = sw.published_file_details(file_id)
                 print(f"  item: \"{details.get('title')}\", owner {details.get('creator')}")
+                diff = difflib.unified_diff(details.get("description", "").splitlines(), description.splitlines(),
+                                            "description now on the Workshop", "description to upload", lineterm="")
+                for line in diff:
+                    print(f"    {line}".rstrip())
                 if str(details.get("creator")) != str(sid):
                     refusals.append(f"this Steam account ({sid}) does not own item {file_id} "
                                     f"(owner {details.get('creator')})")
@@ -1027,6 +1126,8 @@ def main(argv=None):
 
     sub.add_parser("assemblies", help="rebuild the checkout's DLLs, for dev mode")
 
+    sub.add_parser("describe", help="put the version and its changes into the mod's in-game description")
+
     p = sub.add_parser("build", help="copy the shipped files of HEAD into dist/, and build the DLLs")
     p.add_argument("--worktree", action="store_true",
                    help="build the working tree instead of HEAD (for testing; not for release)")
@@ -1046,7 +1147,6 @@ def main(argv=None):
     p.add_argument("--yes", action="store_true", help="don't ask for confirmation (for remote or scripted use)")
     p.add_argument("--change-note", help="the Workshop change note (default: this version's entry in CHANGELOG.md)")
     p.add_argument("--change-note-file", help="read the change note from a file")
-    p.add_argument("--description-file", help="replace the Workshop description with this file (Steam BBCode)")
     args = ap.parse_args(argv)
 
     try:
@@ -1056,6 +1156,9 @@ def main(argv=None):
         elif args.cmd == "assemblies":
             step("Assemblies")
             build_assemblies(REPO, from_worktree=True)
+        elif args.cmd == "describe":
+            step("Descriptions")
+            describe()
         elif args.cmd == "link":
             mods, _ = mods_dir_from(args)
             step(f"Link ({mods})")

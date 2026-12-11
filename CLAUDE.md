@@ -9,4 +9,6 @@
   "Changes" section or a decision log, in `ROADMAP.md`, which may sum up past releases briefly, or to
   explain compatibility with old saves.
 - **History** belongs in commit and pull request descriptions, and the changelog.
+- **What players see:** a change they'd notice goes in `CHANGELOG.md`, and in the mod's descriptions if
+  they're no longer right or complete. See "Versions and descriptions" in [RELEASE.md](RELEASE.md).
 - **Releases and branches:** follow [RELEASE.md](RELEASE.md).

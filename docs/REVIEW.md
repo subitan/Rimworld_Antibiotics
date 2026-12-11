@@ -142,5 +142,6 @@ Format: `SEVERITY: title`, then file and line, what goes wrong and when, and the
 ### CATEGORY: RELEASE (everything since the last release)
 
 - Does the changelog cover everything a player would notice, and nothing that isn't there?
+- Are the descriptions in `Descriptions/` still right and complete?
 - Is the mod's description, in the game and on the Workshop, still true?
 - What hasn't been tested, and are players told?
