@@ -1,5 +1,8 @@
-# Rimworld_Antibiotics
-A RimWorld mod that adds antibiotics: drugs that slow down or clear diseases, from infected wounds to malaria and mechanites.
+# What Doesn't Kill You: Antibiotics & Medicines
+
+*Take two and call me in the mourning.*
+
+A RimWorld mod that adds drugs to slow down or clear diseases, from infected wounds to malaria and mechanites.
 
 What's new: the [latest release](https://github.com/subitan/Rimworld_Antibiotics/releases/latest).
 

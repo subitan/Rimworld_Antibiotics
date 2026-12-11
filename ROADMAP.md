@@ -1,6 +1,6 @@
 # Roadmap
 
-Where Antibiotics is headed, and why. Items move between milestones as plans change; anything
+Where this mod is headed, and why. Items move between milestones as plans change; anything
 under "Ideas" is a candidate, not a commitment. [docs/DESIGN.md](docs/DESIGN.md) describes how the
 mod works today.
 
@@ -14,25 +14,14 @@ mod works today.
 
 A new name, antibiotic resistance, options, and snake oil. The resistance numbers are starting guesses.
 
-### The new name
+### The new name (done)
 
 **What Doesn't Kill You: Antibiotics & Medicines**, with the tagline *"Take two and call me in the
 mourning."* It has two meanings: the drugs keep colonists alive long enough to get stronger, and
 resistance does the same for the bacteria.
 
-**Keep `packageId` `subitan.antibiotics`**, so subscriptions, other mods' load-order rules and saves
-keep working. The research tab and the drugs' names don't change.
-
-Draft opening for the description:
-
-> *Take two and call me in the mourning.*
->
-> Antibiotics, medicaments and curatives for the ailing colonist, from humble penicillin to
-> glitterworld miracles. None of them replaces a good doctor, but they might buy your colonists
-> enough time to pull through.
->
-> Use them wisely: what doesn't kill the bacteria makes them stronger, too. And should a trader
-> offer you snake oil, we make no claims.
+The `packageId` stays `subitan.antibiotics`, so subscriptions, other mods' load-order rules and saves
+keep working. The research tab and the drugs keep their names.
 
 ### Antibiotic resistance (done)
 
