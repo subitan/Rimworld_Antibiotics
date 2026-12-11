@@ -34,7 +34,7 @@
     <HediffDef ParentName="AntibioticsBaseHediff">
         <defName>Antibiotics_VitaminCEffect</defName>
         <label>vitamin C</label>
-        <description>While this vitamin is in the body, it clears {vitaminCPerDay} of toxic buildup a day, on top of what the body clears alone.\n\nIt keeps working while they're still taking in toxins, such as out in toxic fallout. (With Biotech, the body's own clearing stops there, and on polluted ground.)</description>
+        <description>While this vitamin is in the body, it clears {vitaminCPerDay} of toxic buildup a day, on top of what the body clears alone.\n\nIt keeps working while they're still taking in toxins, such as out in toxic fallout. (With Biotech, the body's own clearing stops there, and on polluted ground.) There, it barely slows the buildup.</description>
         <comps>
             <li Class="HediffCompProperties_SeverityPerDay">
                 <showHoursToRecover>true</showHoursToRecover>
