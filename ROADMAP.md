@@ -16,7 +16,7 @@ A new name, antibiotic resistance, options, and snake oil. The resistance number
 
 ### The new name (done)
 
-**What Doesn't Kill You: Antibiotics & Medicines**, with the tagline *"Take two and call me in the
+**What Doesn't Kill You: Antibiotics & Other Medicines**, with the tagline *"Take two and call me in the
 mourning."* It has two meanings: the drugs keep colonists alive long enough to get stronger, and
 resistance does the same for the bacteria.
 
