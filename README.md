@@ -1,4 +1,4 @@
-# What Doesn't Kill You: Antibiotics & Medicines
+# What Doesn't Kill You: Antibiotics & Other Medicines
 
 *Take two and call me in the mourning.*
 
