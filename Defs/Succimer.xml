@@ -5,7 +5,7 @@
         <label>succimer</label>
         <description>A chelating drug that binds poisons in the blood, so the body can flush them out. Taken daily, it makes toxic buildup clear several times as fast.
 
-It can't help while someone is still exposed to toxins, and it does nothing for diseases.</description>
+With Biotech, the body stops clearing toxins on polluted ground or outdoors in toxic fallout, and then this drug can't help either. It does nothing for diseases.</description>
         <descriptionHyperlinks><HediffDef>Antibiotics_SuccimerEffect</HediffDef></descriptionHyperlinks>
         <techLevel>Industrial</techLevel>
         <graphicData>
@@ -39,7 +39,7 @@ It can't help while someone is still exposed to toxins, and it does nothing for 
         <label>succimer</label>
         <description>While this drug is in the body, toxic buildup clears {succimer}.
 
-The body stops clearing toxins while it's still taking them in, such as on polluted ground or out in toxic fallout, and then this drug can't help either.</description>
+With Biotech, the body stops clearing toxins on polluted ground or outdoors in toxic fallout, and then this drug can't help either.</description>
         <comps>
             <li Class="HediffCompProperties_SeverityPerDay">
                 <showHoursToRecover>true</showHoursToRecover>
@@ -87,7 +87,7 @@ The body stops clearing toxins while it's still taking them in, such as on pollu
         <recipeUsers>
             <li>DrugLab</li>
         </recipeUsers>
-        <displayPriority>2121</displayPriority>
+        <displayPriority>2111</displayPriority>
     </RecipeDef>
 
     <RecipeDef ParentName="AntibioticsRecipeBase">
@@ -129,6 +129,6 @@ The body stops clearing toxins while it's still taking them in, such as on pollu
         <recipeUsers>
             <li>DrugLab</li>
         </recipeUsers>
-        <displayPriority>2131</displayPriority>
+        <displayPriority>2122</displayPriority>
     </RecipeDef>
 </Defs>

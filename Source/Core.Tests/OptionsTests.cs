@@ -44,6 +44,8 @@ namespace Antibiotics.Core.Tests
             Assert.That(options.Succimer.Unit, Is.EqualTo(OptionUnit.Times));
             Assert.That(options.Succimer.Default, Is.EqualTo(3));
             Assert.That(options.Succimer.Min, Is.EqualTo(1));
+            Assert.That(options.Succimer.Max, Is.EqualTo(10));
+            Assert.That(options.Succimer.Step, Is.EqualTo(0.5));
         }
 
         [Test]

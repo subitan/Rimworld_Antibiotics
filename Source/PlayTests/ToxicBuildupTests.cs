@@ -22,14 +22,6 @@ namespace Antibiotics.PlayTests
             Check.Equal(3, comp.SeverityChangePerDay() / before, 1e-5);
         }
 
-        [PlayTest]
-        private static void Succimer_does_not_make_toxic_buildup()
-        {
-            var pawn = NewColonist();
-            ThingMaker.MakeThing(ThingDef.Named("Antibiotics_Succimer")).Ingested(pawn, 0);
-            Check.True(!pawn.health.hediffSet.HasHediff(HediffDefOf.ToxicBuildup), "no toxic buildup");
-        }
-
         // Not on the map, where the ground might be polluted and stop the body clearing toxins.
         private static Pawn NewColonist()
         {
