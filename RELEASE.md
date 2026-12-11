@@ -153,7 +153,8 @@ reported on one is tested there. Static checks and the tooling's own tests run i
      has been "cleared out". It's random, so it can take a week or more. Use several
      colonists to see it sooner.
    - **Succimer:** indoors, on clean ground, add toxic buildup, give a dose, and check that it drops
-     by about 24 points over a day, such as from 50% to 26% (16 from succimer, 8 from the body).
+     by about 24 points over a day, such as from 50% to 26% (16 from succimer, 8 from the body). Vitamin C
+     instead: about 12 points (4 from it).
    - Give a colonist a Legacy drug: it should raise their immunity gain speed.
    - The debug log must show no errors.
 5. Tag the commit (`git tag v<version>`), push the tag, and create the GitHub release with the

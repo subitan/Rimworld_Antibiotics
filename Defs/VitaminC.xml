@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <ThingDef ParentName="AntibioticsBase">
+        <defName>Antibiotics_VitaminC</defName>
+        <label>vitamin C</label>
+        <description>Vitamin C, pressed into tablets from the juice of berries. It binds a little of the poison in the blood, so the body can flush it out. Taken daily, it helps clear toxic buildup slightly faster, even while someone is still taking in toxins.\n\nIt's no match for succimer, but it's easy to make. It does nothing for diseases.</description>
+        <descriptionHyperlinks><HediffDef>Antibiotics_VitaminCEffect</HediffDef></descriptionHyperlinks>
+        <techLevel>Neolithic</techLevel>
+        <graphicData>
+            <texPath>Things/Item/Drug/VitaminC</texPath>
+            <graphicClass>Graphic_StackCount</graphicClass>
+        </graphicData>
+        <statBases>
+            <WorkToMake>500</WorkToMake>
+            <MarketValue>15</MarketValue>
+            <Mass>0.005</Mass>
+            <Flammability>0.7</Flammability>
+        </statBases>
+        <ingestible>
+            <outcomeDoers>
+                <li Class="IngestionOutcomeDoer_GiveHediff">
+                    <hediffDef>Antibiotics_VitaminCEffect</hediffDef>
+                    <severity>1.0</severity>
+                </li>
+            </outcomeDoers>
+        </ingestible>
+        <comps>
+            <li Class="CompProperties_Drug">
+                <listOrder>1015</listOrder>
+            </li>
+        </comps>
+    </ThingDef>
+
+    <HediffDef ParentName="AntibioticsBaseHediff">
+        <defName>Antibiotics_VitaminCEffect</defName>
+        <label>vitamin C</label>
+        <description>While this vitamin is in the body, it clears {vitaminCPerDay} of toxic buildup a day, on top of what the body clears alone.\n\nIt keeps working while they're still taking in toxins, such as out in toxic fallout. (With Biotech, the body's own clearing stops there, and on polluted ground.)</description>
+        <comps>
+            <li Class="HediffCompProperties_SeverityPerDay">
+                <showHoursToRecover>true</showHoursToRecover>
+                <severityPerDay>-1</severityPerDay>
+            </li>
+            <!-- The options page replaces the number: keep it the same as the default in
+                 Source/Core/Options.cs. -->
+            <li Class="Antibiotics.Game.HediffCompProperties_ClearsToxicBuildup">
+                <severityPerDay>0.04</severityPerDay>
+            </li>
+        </comps>
+    </HediffDef>
+
+    <RecipeDef ParentName="AntibioticsRecipeBase">
+        <defName>Make_Antibiotics_VitaminC</defName>
+        <label>make vitamin C</label>
+        <description>Make vitamin C.</description>
+        <jobString>Making vitamin C.</jobString>
+        <descriptionHyperlinks><ThingDef>Antibiotics_VitaminC</ThingDef></descriptionHyperlinks>
+        <workAmount>500</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>RawBerries</li>
+                    </thingDefs>
+                </filter>
+                <count>10</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>RawBerries</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Antibiotics_VitaminC>1</Antibiotics_VitaminC>
+        </products>
+        <targetCountAdjustment>1</targetCountAdjustment>
+        <researchPrerequisite>Antibiotics_VitaminCExtraction</researchPrerequisite>
+        <recipeUsers>
+            <li>CraftingSpot</li>
+            <li>DrugLab</li>
+        </recipeUsers>
+        <displayPriority>2112</displayPriority>
+    </RecipeDef>
+
+    <RecipeDef ParentName="AntibioticsRecipeBase">
+        <defName>Make_Antibiotics_VitaminCBulk</defName>
+        <label>make vitamin C x4</label>
+        <description>Make vitamin C x4.</description>
+        <jobString>Making vitamin C x4.</jobString>
+        <descriptionHyperlinks><ThingDef>Antibiotics_VitaminC</ThingDef></descriptionHyperlinks>
+        <workAmount>2000</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>RawBerries</li>
+                    </thingDefs>
+                </filter>
+                <count>40</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>RawBerries</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Antibiotics_VitaminC>4</Antibiotics_VitaminC>
+        </products>
+        <targetCountAdjustment>4</targetCountAdjustment>
+        <researchPrerequisite>Antibiotics_VitaminCExtraction</researchPrerequisite>
+        <recipeUsers>
+            <li>CraftingSpot</li>
+            <li>DrugLab</li>
+        </recipeUsers>
+        <displayPriority>2124</displayPriority>
+    </RecipeDef>
+</Defs>

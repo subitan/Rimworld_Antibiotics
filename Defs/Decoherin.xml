@@ -143,6 +143,6 @@
         <recipeUsers>
             <li>FabricationBench</li>
         </recipeUsers>
-        <displayPriority>2120</displayPriority>
+        <displayPriority>2121</displayPriority>
     </RecipeDef>
 </Defs>

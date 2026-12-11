@@ -15,6 +15,7 @@ not medical advice.
 | Albendazole | A standard drug for [gut worms](https://www.cdc.gov/sth/hcp/clinical-care/index.html) and for trichinellosis, where it's [less reliable once the larvae settle in muscle](https://www.cdc.gov/trichinellosis/hcp/clinical-care/). | Clears gut worms faster than muscle parasites |
 | Decoherin | Invented. The game calls mechanites "semi-coherent". | Breaks up what coherence they have |
 | Succimer | A chelator, [taken by mouth for lead poisoning](https://www.ncbi.nlm.nih.gov/books/NBK548099/): it binds the metal so the body can pass it out. | Clears toxic buildup on top of the body's own clearing, even while exposed |
+| Vitamin C | [Linked to lower blood lead](https://pubmed.ncbi.nlm.nih.gov/10812921/), perhaps by binding lead in the gut, though the evidence is mixed. | A weak chelator anyone can make |
 
 The base game's penoxycyline, which prevents malaria, sleeping sickness and plague, is much like
 doxycycline, which does [prevent malaria](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3062442/).

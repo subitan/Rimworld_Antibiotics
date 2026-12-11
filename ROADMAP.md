@@ -12,7 +12,7 @@ mod works today.
 
 ## 0.4: What Doesn't Kill You
 
-A new name, antibiotic resistance, options, snake oil and succimer. The resistance numbers are starting guesses.
+A new name, antibiotic resistance, options, snake oil, succimer and vitamin C. The resistance numbers are starting guesses.
 
 ### The new name (done)
 
@@ -42,6 +42,10 @@ An expensive cure-all that does next to nothing. It doesn't count toward resista
 
 A chelator for toxic buildup: it clears some every day, on top of the body's own clearing, and keeps
 working while the colonist is still exposed.
+
+### Vitamin C (done)
+
+A weak chelator that tribes can make from berries.
 
 ### Optional
 

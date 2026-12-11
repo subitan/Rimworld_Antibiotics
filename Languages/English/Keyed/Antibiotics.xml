@@ -48,9 +48,11 @@
     <Antibiotics_Options_SnakeOil>Snake oil</Antibiotics_Options_SnakeOil>
     <Antibiotics_Option_snakeOil>Immunity builds faster by</Antibiotics_Option_snakeOil>
 
-    <Antibiotics_Options_Succimer>Succimer</Antibiotics_Options_Succimer>
-    <Antibiotics_Option_succimerPerDay>Toxic buildup cleared each day</Antibiotics_Option_succimerPerDay>
+    <Antibiotics_Options_ToxicBuildup>Toxic buildup cleared each day</Antibiotics_Options_ToxicBuildup>
+    <Antibiotics_Option_succimerPerDay>Succimer</Antibiotics_Option_succimerPerDay>
     <Antibiotics_Option_succimerPerDay_Tip>On top of what the body clears alone (8% a day), and even while it's still taking in toxins.</Antibiotics_Option_succimerPerDay_Tip>
+    <Antibiotics_Option_vitaminCPerDay>Vitamin C</Antibiotics_Option_vitaminCPerDay>
+    <Antibiotics_Option_vitaminCPerDay_Tip>On top of what the body clears alone (8% a day), and even while it's still taking in toxins.</Antibiotics_Option_vitaminCPerDay_Tip>
 
     <Antibiotics_Options_Default>Default: {0}</Antibiotics_Options_Default>
     <Antibiotics_Options_Reset>Reset all</Antibiotics_Options_Reset>
