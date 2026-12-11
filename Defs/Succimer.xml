@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <ThingDef ParentName="AntibioticsBase">
+        <defName>Antibiotics_Succimer</defName>
+        <label>succimer</label>
+        <description>A chelating drug that binds poisons in the blood, so the body can flush them out. Taken daily, it makes toxic buildup clear faster.
+
+With Biotech, the body stops clearing toxins on polluted ground or outdoors in toxic fallout, and then this drug can't help either. It does nothing for diseases.</description>
+        <descriptionHyperlinks><HediffDef>Antibiotics_SuccimerEffect</HediffDef></descriptionHyperlinks>
+        <techLevel>Industrial</techLevel>
+        <graphicData>
+            <texPath>Things/Item/Drug/Succimer</texPath>
+            <graphicClass>Graphic_StackCount</graphicClass>
+        </graphicData>
+        <statBases>
+            <WorkToMake>1200</WorkToMake>
+            <MarketValue>55</MarketValue>
+            <Mass>0.005</Mass>
+            <Flammability>0.7</Flammability>
+        </statBases>
+        <ingestible>
+            <outcomeDoers>
+                <li Class="IngestionOutcomeDoer_GiveHediff">
+                    <hediffDef>Antibiotics_SuccimerEffect</hediffDef>
+                    <severity>1.0</severity>
+                </li>
+            </outcomeDoers>
+        </ingestible>
+        <comps>
+            <li Class="CompProperties_Drug">
+                <listOrder>1011</listOrder>
+            </li>
+        </comps>
+    </ThingDef>
+
+    <!-- How much faster toxic buildup clears is set in Patches/ToxicBuildup.xml. -->
+    <HediffDef ParentName="AntibioticsBaseHediff">
+        <defName>Antibiotics_SuccimerEffect</defName>
+        <label>succimer</label>
+        <description>While this drug is in the body, toxic buildup clears {succimer}.
+
+With Biotech, the body stops clearing toxins on polluted ground or outdoors in toxic fallout, and then this drug can't help either.</description>
+        <comps>
+            <li Class="HediffCompProperties_SeverityPerDay">
+                <showHoursToRecover>true</showHoursToRecover>
+                <severityPerDay>-1</severityPerDay>
+            </li>
+        </comps>
+    </HediffDef>
+
+    <RecipeDef ParentName="AntibioticsRecipeBase">
+        <defName>Make_Antibiotics_Succimer</defName>
+        <label>make succimer</label>
+        <description>Make succimer.</description>
+        <jobString>Making succimer.</jobString>
+        <descriptionHyperlinks><ThingDef>Antibiotics_Succimer</ThingDef></descriptionHyperlinks>
+        <workAmount>1200</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Chemfuel</li>
+                    </thingDefs>
+                </filter>
+                <count>5</count>
+            </li>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Neutroamine</li>
+                    </thingDefs>
+                </filter>
+                <count>3</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>Chemfuel</li>
+                <li>Neutroamine</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Antibiotics_Succimer>1</Antibiotics_Succimer>
+        </products>
+        <targetCountAdjustment>1</targetCountAdjustment>
+        <researchPrerequisite>Antibiotics_SuccimerProduction</researchPrerequisite>
+        <recipeUsers>
+            <li>DrugLab</li>
+        </recipeUsers>
+        <displayPriority>2111</displayPriority>
+    </RecipeDef>
+
+    <RecipeDef ParentName="AntibioticsRecipeBase">
+        <defName>Make_Antibiotics_SuccimerBulk</defName>
+        <label>make succimer x4</label>
+        <description>Make succimer x4.</description>
+        <jobString>Making succimer x4.</jobString>
+        <descriptionHyperlinks><ThingDef>Antibiotics_Succimer</ThingDef></descriptionHyperlinks>
+        <workAmount>4800</workAmount>
+        <ingredients>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Chemfuel</li>
+                    </thingDefs>
+                </filter>
+                <count>20</count>
+            </li>
+            <li>
+                <filter>
+                    <thingDefs>
+                        <li>Neutroamine</li>
+                    </thingDefs>
+                </filter>
+                <count>12</count>
+            </li>
+        </ingredients>
+        <fixedIngredientFilter>
+            <thingDefs>
+                <li>Chemfuel</li>
+                <li>Neutroamine</li>
+            </thingDefs>
+        </fixedIngredientFilter>
+        <products>
+            <Antibiotics_Succimer>4</Antibiotics_Succimer>
+        </products>
+        <targetCountAdjustment>4</targetCountAdjustment>
+        <researchPrerequisite>Antibiotics_SuccimerProduction</researchPrerequisite>
+        <recipeUsers>
+            <li>DrugLab</li>
+        </recipeUsers>
+        <displayPriority>2122</displayPriority>
+    </RecipeDef>
+</Defs>

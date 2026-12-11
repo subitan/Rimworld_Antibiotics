@@ -14,7 +14,7 @@ Antibiotics slow down bacterial diseases, so a colonist has time to develop immu
 [*][b]Luminomycin[/b]: all bacterial diseases, 55% slower, for 4 days. Usually clears out parasites, too.
 [/list]
 
-Other drugs treat other diseases:
+Other drugs treat other ailments:
 
 [list]
 [*][b]Quinine[/b] and [b]artemisinin[/b]: slow malaria.
@@ -22,6 +22,7 @@ Other drugs treat other diseases:
 [*][b]Oseltamivir[/b]: slows flu a little, but can cause vomiting.
 [*][b]Albendazole[/b]: clears out gut worms and muscle parasites, in a few days.
 [*][b]Decoherin[/b]: clears out mechanites, in a few days.
+[*][b]Succimer[/b]: makes toxic buildup clear three times as fast.
 [/list]
 
 Drugs that slow a disease slow recovery too, so stop once the colonist is immune. You research them in the Antibiotics tab.

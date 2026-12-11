@@ -35,8 +35,18 @@ namespace Antibiotics.Core.Tests
         }
 
         [Test]
-        public void There_are_twenty_options_with_resistance() =>
-            Assert.That(options.All, Has.Count.EqualTo(19));
+        public void There_are_twenty_one_options_with_resistance() =>
+            Assert.That(options.All, Has.Count.EqualTo(20));
+
+        [Test]
+        public void Succimer_makes_toxic_buildup_clear_three_times_as_fast()
+        {
+            Assert.That(options.Succimer.Unit, Is.EqualTo(OptionUnit.Times));
+            Assert.That(options.Succimer.Default, Is.EqualTo(3));
+            Assert.That(options.Succimer.Min, Is.EqualTo(1));
+            Assert.That(options.Succimer.Max, Is.EqualTo(10));
+            Assert.That(options.Succimer.Step, Is.EqualTo(0.5));
+        }
 
         [Test]
         public void Names_are_unique() =>

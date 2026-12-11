@@ -21,6 +21,8 @@ namespace Antibiotics.Game
                     return Plural("Antibiotics_Days", value, number);
                 case OptionUnit.Years:
                     return Plural("Antibiotics_Years", value, number);
+                case OptionUnit.Times:
+                    return "Antibiotics_Times".Translate(number);
                 default:
                     return number;
             }

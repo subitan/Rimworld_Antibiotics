@@ -13,6 +13,7 @@ namespace Antibiotics.PlayTests
         private const string Tetracycline = "Antibiotics_Tetracycline";
         private const string Luminomycin = "Antibiotics_Luminomycin";
         private const string SnakeOil = "Antibiotics_SnakeOil";
+        private const string Succimer = "Antibiotics_Succimer";
 
         private static ResistanceTracker Tracker => Current.Game.GetComponent<ResistanceTracker>();
 
@@ -90,6 +91,7 @@ namespace Antibiotics.PlayTests
         {
             Check.Equal(0, DosesCounted(NewColonist(), Luminomycin));
             Check.Equal(0, DosesCounted(NewColonist(), SnakeOil));
+            Check.Equal(0, DosesCounted(NewColonist(), Succimer));
             Check.Equal(0, DosesCounted(NewOutsider(), Penicillin));
         }
 
