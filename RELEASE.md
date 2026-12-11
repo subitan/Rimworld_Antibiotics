@@ -186,7 +186,7 @@ reported on one is tested there. Static checks and the tooling's own tests run i
    both commands show how it differs from the one on the page now.
 
    Fallback, if the script can't reach Steam: in game with dev mode on, open **Mods**, open the
-   menu on **Antibiotics** and choose **Update on Steam Workshop**. Untick **Build asset pack**
+   menu on **What Doesn't Kill You** and choose **Update on Steam Workshop**. Untick **Build asset pack**
    (the gate tests the plain files, and packs are 1.7 only), leave the other boxes unticked, and
    confirm. That upload never changes the description and writes an auto-generated change note,
    so fix both on the Workshop page. `release.py describe` shows the description to paste.

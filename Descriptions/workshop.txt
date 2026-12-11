@@ -1,6 +1,10 @@
 [b]Version {version}[/b]
 
-Give your sick colonists a fighting chance. This mod adds nine drugs, from humble penicillin to glitterworld miracles, and a snake oil that does next to nothing.
+[i]Take two and call me in the mourning.[/i]
+
+Antibiotics, medicaments and curatives for the ailing colonist, from humble penicillin to glitterworld miracles. None of them replaces a good doctor, but they might buy your colonists enough time to pull through.
+
+Use them wisely: what doesn't kill the bacteria makes them stronger, too. And should a trader offer you snake oil, we make no claims.
 
 Antibiotics slow down bacterial diseases, so a colonist has time to develop immunity:
 
@@ -20,11 +24,11 @@ Other drugs treat other diseases:
 [*][b]Decoherin[/b]: clears out mechanites, in a few days.
 [/list]
 
-They work best alongside a good doctor, but they might save a colonist who doesn't have one. Drugs that slow a disease slow recovery too, so stop once the colonist is immune. You research them in the Antibiotics tab.
+Drugs that slow a disease slow recovery too, so stop once the colonist is immune. You research them in the Antibiotics tab.
 
-[b]Resistance:[/b] use penicillin and tetracycline sparingly. The more your colony takes, the likelier a new bacterial disease is to resist them. You can turn that off in the mod options, or change how strong each drug is.
+[b]Resistance:[/b] the more penicillin and tetracycline your colony takes, the likelier a new bacterial disease is to resist them. You can turn that off in the mod options, or change how strong each drug is.
 
-[b]Updating from an older version?[/b] Allow the new drugs in your stockpiles. Antibiotics made before 0.3 become "(Legacy)" versions, which work as before but can't be made or bought any more.
+[b]Updating from an older version?[/b] This mod used to be called Antibiotics, and it still works with your saves. Allow the new drugs in your stockpiles. Antibiotics made before 0.3 become "(Legacy)" versions, which work as before but can't be made or bought any more.
 
 Supports RimWorld 1.4 to 1.7, but only tested on 1.7. No DLC or other mods needed.
 
@@ -34,7 +38,6 @@ Supports RimWorld 1.4 to 1.7, but only tested on 1.7. No DLC or other mods neede
 
 [h2]Roadmap[/h2]
 [list]
-[*][b]Next:[/b] a new name.
 [*][b]Later:[/b] optional support for diseases from other mods.
 [/list]
 
