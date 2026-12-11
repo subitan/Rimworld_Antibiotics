@@ -34,7 +34,7 @@
     <HediffDef ParentName="AntibioticsBaseHediff">
         <defName>Antibiotics_SuccimerEffect</defName>
         <label>succimer</label>
-        <description>While this drug is in the body, it clears {succimerPerDay} of toxic buildup a day, on top of what the body clears alone.\n\nIt keeps working while they're still taking in toxins, such as out in toxic fallout. (With Biotech, the body's own clearing stops there, and on polluted ground.) There, it slows the buildup rather than reversing it, unless they also resist toxins.</description>
+        <description>While this drug is in the body, it clears {succimerPerDay} of toxic buildup a day, on top of what the body clears alone.\n\nIt keeps working while they're still taking in toxins, such as out in toxic fallout. (With Biotech, the body's own clearing stops there, and on polluted ground.) There, it slows the buildup rather than reversing it, unless they also resist toxins well.</description>
         <comps>
             <li Class="HediffCompProperties_SeverityPerDay">
                 <showHoursToRecover>true</showHoursToRecover>
