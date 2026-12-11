@@ -25,7 +25,8 @@ The scripts have their own tests, outside Bazel: `py -3 scripts/test_release.py`
 changing `Source/Game`. Close the game first, then run `py -3 scripts/playtest.py` on Windows, or
 `python3 scripts/playtest.py` on macOS. It starts the game on a new colony and takes about half a
 minute. It gives the game a save folder of its own, so it doesn't touch your saves, settings or mod
-list, but it does replace the game's log. It leaves the mod in dev mode.
+list, but it does replace the game's log. It leaves the mod in dev mode. Run it again with
+`--include-expansions`, to turn on the expansions you own: blood rot is only tested with Royalty.
 
 ## How the game sees the mod
 
