@@ -88,7 +88,7 @@ Workshop page's description, and the Workshop change note. All three come from t
 
 | File | Holds |
 | --- | --- |
-| `Version.txt` | the version. It ends in `-dev`, such as `0.5.0-dev`, until that version is released, so players and testers can tell. |
+| `Version.txt` | the version. It ends in `-dev`, such as `0.5.0-dev`, until that version is being released, so players and testers can tell. |
 | `CHANGELOG.md` | what each version changes for players |
 | `Descriptions/in-game.txt` | the mod list's description, with `{version}` and `{changes}` where those go |
 | `Descriptions/workshop.txt` | the same for the Workshop page, in Steam's BBCode |
@@ -97,7 +97,7 @@ A pull request that changes something players would notice adds it to `CHANGELOG
 descriptions if they're no longer right or complete. After changing any of these files, run
 `release.py describe`, which puts the result into `About/About.xml` and shows the Workshop's, and
 commit that too. After cherry-picking a change to them onto a release branch, run it there again. Don't edit
-the description there by hand; CI and the release gate fail if it's out of date. `release.py upload`
+the description in `About.xml` by hand; CI and the release gate fail if it's out of date. `release.py upload`
 fills in the Workshop page, replacing any edits made there by hand.
 
 ## Releasing
@@ -114,7 +114,7 @@ reported on one is tested there. Static checks and the tooling's own tests run i
    there), and check it out. Then set `Version.txt` on `main` to the next version with `-dev`,
    and run `release.py describe`.
 
-   The gate and the upload don't accept a version that ends in `-dev`.
+   A gate run on a version that ends in `-dev` doesn't count, and `upload` refuses it.
 
    Before going on, review everything on the release branch since the last release's tag, as
    [docs/REVIEW.md](docs/REVIEW.md) describes. Fix BLOCKING findings on `main` and cherry-pick them

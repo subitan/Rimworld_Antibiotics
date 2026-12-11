@@ -618,9 +618,9 @@ def check(args):
         raise Fail(f"{backup} exists: a previous run did not finish. Check ModsConfig.xml, then delete the backup.")
 
     pid = our_package_id()
-    mod_version = (REPO / "Version.txt").read_text(encoding="utf-8").strip()
+    version = mod_version()
     commit = git("rev-parse", "--short", "HEAD").strip()
-    step(f"{pid} {mod_version} ({commit}) on RimWorld {game.version}")
+    step(f"{pid} {version} ({commit}) on RimWorld {game.version}")
 
     step("Working tree")
     dirty = dirty_shipped_paths()
@@ -748,7 +748,7 @@ def check(args):
     out_dir = Path(tempfile.gettempdir()) / "rimworld-release-check"
     out_dir.mkdir(exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    kept = out_dir / f"{stamp}-{pid}-{mod_version}-rw{game.version.split(' ')[0]}.log".replace(" ", "_")
+    kept = out_dir / f"{stamp}-{pid}-{version}-rw{game.version.split(' ')[0]}.log".replace(" ", "_")
     shutil.copy2(log, kept)
     entries = parse_log(kept.read_text(encoding="utf-8", errors="replace"))
     if not any(e["category"] == "Verse" for e in entries):
@@ -766,7 +766,7 @@ def check(args):
         return h if len(h) <= 300 else h[:300] + " ..."
 
     summary = [
-        f"mod: {pid} {mod_version} ({commit}){' DIRTY' if dirty else ''}",
+        f"mod: {pid} {version} ({commit}){' DIRTY' if dirty else ''}",
         f"game: {game.version}",
         f"mods: {', '.join(ids)}",
         f"log: {kept}",
@@ -783,8 +783,8 @@ def check(args):
         raise Fail("load errors found (see above)")
     if dirty:
         print("PASS (working tree build: not a release qualification)")
-    elif version_refusals(mod_version()):
-        print("PASS (not a release qualification: " + "".join(version_refusals(mod_version())) + ")")
+    elif version_refusals(version):
+        print("PASS (not a release qualification: " + "".join(version_refusals(version)) + ")")
     else:
         # Record the pass only for what was actually tested: the commit that was built, with
         # dist/ unchanged since, and nothing committed or edited meanwhile.
@@ -793,7 +793,7 @@ def check(args):
         if manifest_hash(dist_manifest()) != built["manifest_hash"]:
             raise Fail("dist/ changed while the gate ran; run it again")
         record_pass(built["commit"], built["manifest_hash"], game.version, args.include_expansions, kept)
-        print(f"PASS: {pid} {mod_version} ({commit}) loads cleanly on RimWorld {game.version}")
+        print(f"PASS: {pid} {version} ({commit}) loads cleanly on RimWorld {game.version}")
 
 
 # --- gate records ---------------------------------------------------------------------------

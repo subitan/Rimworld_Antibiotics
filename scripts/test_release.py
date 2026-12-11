@@ -8,8 +8,10 @@ import io
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
+import types
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -323,6 +325,84 @@ class GateRecords(unittest.TestCase):
         self.assertEqual({p["expansions"] for p in release.load_passes()}, {False, True})
         release.record_pass("bbb", "h2", "1.7.1", False, "log3")  # a new commit drops the old records
         self.assertEqual([p["commit"] for p in release.load_passes()], ["bbb"])
+
+
+class Gate(unittest.TestCase):
+    """`release.py check`, with a stand-in for the game."""
+
+    LOG = ("2026-12-10 00:00:00.000  INFO [Verse] starting\n"
+           f"2026-12-10 00:00:00.000 ERROR [Verse] {release.MARKER_XML}\n"
+           f"2026-12-10 00:00:00.000 ERROR [Verse] {release.MARKER_CONFIG}\n")
+    MODS_CONFIG = ("<ModsConfigData><activeMods><li>someone.else</li></activeMods>"
+                   "<knownExpansions><li>ludeon.rimworld.royalty</li></knownExpansions></ModsConfigData>")
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.dir)
+        for name in ("Mods", "Data", "user/Config"):
+            (self.dir / name).mkdir(parents=True)
+        self.mods_config = self.dir / "user" / "Config" / "ModsConfig.xml"
+        self.mods_config.write_text(self.MODS_CONFIG, encoding="utf-8")
+        self.log = self.LOG
+        self.mods_in_game = None
+        game = types.SimpleNamespace(dir=self.dir, data=self.dir / "Data", mods=self.dir / "Mods",
+                                     version="1.7.1 rev1", exe=self.dir / "RimWorld.exe")
+        if release.CHECKS.exists():
+            release.CHECKS.unlink()
+        for name, value in [("locate_game", lambda arg: game),
+                            ("game_running", lambda exe: False),
+                            ("dirty_shipped_paths", lambda: []),
+                            ("version_refusals", lambda version: []),
+                            ("subprocess", types.SimpleNamespace(
+                                run=self.run_command, Popen=self.start_game,
+                                CalledProcessError=subprocess.CalledProcessError)),
+                            ("time", types.SimpleNamespace(time=release.time.time, sleep=lambda s: None))]:
+            p = mock.patch.object(release, name, value)
+            p.start()
+            self.addCleanup(p.stop)
+        p = mock.patch.object(release.tempfile, "gettempdir", lambda: str(_TMP))  # where check() keeps its logs
+        p.start()
+        self.addCleanup(p.stop)
+
+    def run_command(self, command, **kwargs):
+        if command[0] == "git":
+            return subprocess.run(command, **kwargs)
+        return types.SimpleNamespace(returncode=0)
+
+    def start_game(self, command, **kwargs):
+        self.mods_in_game = [li.text for li in ET.parse(self.mods_config).findall("activeMods/li")]
+        (self.dir / "Player.log").write_text(self.log, encoding="utf-8")
+        return types.SimpleNamespace(poll=lambda: None, kill=lambda: None, wait=lambda timeout: None)
+
+    def check(self, *args):
+        try:
+            return release.main(["check", "--user-dir", str(self.dir / "user"), "--settle", "0", "--timeout", "20",
+                                 "--log-file", str(self.dir / "Player.log"), *args])
+        finally:
+            release.remove_link(self.dir / "Mods" / release.LINK_NAME)
+            self.assertEqual(self.mods_config.read_text(encoding="utf-8"), self.MODS_CONFIG)
+
+    def test_a_pass_counts(self):
+        self.assertEqual(self.check(), 0)
+        self.assertEqual(self.mods_in_game, ["ludeon.rimworld", "subitan.antibiotics"])
+        self.assertEqual(self.check("--include-expansions"), 0)
+        self.assertEqual(self.mods_in_game, ["ludeon.rimworld", "ludeon.rimworld.royalty", "subitan.antibiotics"])
+        self.assertEqual([p["expansions"] for p in release.load_passes()], [False, True])
+
+    def test_an_error_fails(self):
+        self.log += "2026-12-10 00:00:00.000 ERROR [Verse] oops\n"
+        self.assertEqual(self.check(), 1)
+        self.assertEqual(release.load_passes(), [])
+
+    def test_a_pass_of_an_unfinished_version_does_not_count(self):
+        with mock.patch.object(release, "version_refusals", lambda version: ["not finished"]):
+            self.assertEqual(self.check(), 0)
+        self.assertEqual(release.load_passes(), [])
+
+    def test_a_pass_of_uncommitted_changes_does_not_count(self):
+        with mock.patch.object(release, "dirty_shipped_paths", lambda: [" M Defs/x.xml"]):
+            self.assertEqual(self.check("--allow-dirty"), 0)
+        self.assertEqual(release.load_passes(), [])
 
 
 class UploadRefusals(unittest.TestCase):
