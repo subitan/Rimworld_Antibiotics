@@ -3,7 +3,7 @@
     <ThingDef ParentName="AntibioticsBase">
         <defName>Antibiotics_Succimer</defName>
         <label>succimer</label>
-        <description>A chelating drug that binds poisons in the blood, so the body can flush them out. Taken daily, it makes toxic buildup clear several times as fast.
+        <description>A chelating drug that binds poisons in the blood, so the body can flush them out. Taken daily, it makes toxic buildup clear faster.
 
 With Biotech, the body stops clearing toxins on polluted ground or outdoors in toxic fallout, and then this drug can't help either. It does nothing for diseases.</description>
         <descriptionHyperlinks><HediffDef>Antibiotics_SuccimerEffect</HediffDef></descriptionHyperlinks>

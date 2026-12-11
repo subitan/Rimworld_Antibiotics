@@ -14,7 +14,7 @@ Antibiotics slow down bacterial diseases, so a colonist has time to develop immu
 [*][b]Luminomycin[/b]: all bacterial diseases, 55% slower, for 4 days. Usually clears out parasites, too.
 [/list]
 
-Other drugs treat other diseases:
+Other drugs treat other ailments:
 
 [list]
 [*][b]Quinine[/b] and [b]artemisinin[/b]: slow malaria.
