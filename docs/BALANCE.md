@@ -44,9 +44,9 @@ Limits that keep the game from getting too easy:
   1.4, penicillin and luminomycin stack too.
 - Taking several doses at once doesn't make them work any better or faster.
 - Curing mechanites also ends the benefits they bring, and decoherin is expensive.
-- Succimer can't outpace fresh toxins. Polluted ground or toxic fallout (with Biotech) adds 40% a day
-  and stops the body's own clearing, so succimer only slows the buildup there, unless the colonist
-  also resists toxins.
+- Succimer can't outpace fresh toxins. Toxic fallout, or polluted ground with Biotech, adds about 40%
+  a day, and with Biotech it also stops the body's own clearing. So there it only slows the buildup,
+  unless the colonist also resists toxins.
 - Snake oil sells for a lot, but it's slow to make. Flake is still the better earner, per hour of
   drug lab work.
 

@@ -58,6 +58,31 @@ namespace Antibiotics.PlayTests
         }
 
         [PlayTest]
+        private static void Succimer_works_as_the_game_ticks()
+        {
+            var pawn = NewColonist();
+            var toxins = AddToxins(pawn, 0.5f);
+            ThingMaker.MakeThing(ThingDef.Named("Antibiotics_Succimer")).Ingested(pawn, 0);
+            var effect = pawn.health.hediffSet.hediffs.Single(hediff => hediff.def.defName == "Antibiotics_SuccimerEffect");
+
+            var now = Find.TickManager.TicksGame;
+            try
+            {
+                for (var tick = now + 1; tick <= now + (GenDate.TicksPerDay / 2); tick++)
+                {
+                    Find.TickManager.DebugSetTicksGame(tick);
+                    effect.PostTick();
+                }
+            }
+            finally
+            {
+                Find.TickManager.DebugSetTicksGame(now);
+            }
+
+            Check.Equal(0.42, toxins.Severity, 1e-3, "half a day of succimer");
+        }
+
+        [PlayTest]
         private static void Succimer_ends_toxic_buildup()
         {
             var pawn = NewColonist();
