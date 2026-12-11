@@ -30,6 +30,8 @@ Drugs that slow a disease slow recovery too, so stop once the colonist is immune
 
 [b]Updating from an older version?[/b] This mod used to be called Antibiotics, and it still works with your saves. Allow the new drugs in your stockpiles. Antibiotics made before 0.3 become "(Legacy)" versions, which work as before but can't be made or bought any more.
 
+[b]Removing the mod?[/b] Back up your save first. The first time you load it without the mod, you may see red errors, and everything from this mod will be gone. Save and load again, and the errors should stop.
+
 Supports RimWorld 1.4 to 1.7, but only tested on 1.7. No DLC or other mods needed.
 
 {changes}

@@ -14,6 +14,8 @@ The more penicillin and tetracycline your colony takes, the likelier a new bacte
 
 Updating from an older version? This mod used to be called Antibiotics, and it still works with your saves. Allow the new drugs in your stockpiles. Antibiotics made before 0.3 become "(Legacy)" versions, which work as before but can't be made or bought any more.
 
+Removing the mod? Back up your save first. The first time you load it without the mod, you may see red errors, and everything from this mod will be gone. Save and load again, and the errors should stop.
+
 Tested on RimWorld 1.7 only. It should work on 1.4 to 1.6 too, so if something doesn't, please report it.
 
 {changes}

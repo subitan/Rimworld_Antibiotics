@@ -84,6 +84,12 @@ but the DLLs, except that 1.4 spells one setting differently, so it has its own
 Only 1.7 is tested in the game. 1.4-1.6 are supported on a best-effort basis: the C# is
 compiled against each of them on every pull request, and bugs reported on them are tested there.
 
+## Saves
+
+A save from 0.3 loads without errors. One from 0.4 also loads in 0.3 or without the mod: the game logs
+an error for each thing it no longer knows, such as a drug, a recipe or the resistance data, and drops
+it. Once the game is saved again, those errors are gone.
+
 ## Legacy drugs
 
 The original three drugs stay as "(Legacy)" items in `Defs/Legacy/`: same defNames, same effects (as
