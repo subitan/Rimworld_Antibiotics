@@ -23,7 +23,7 @@ namespace Antibiotics.Game
 
         public static Options Options { get; private set; } = new Options();
 
-        public override string SettingsCategory() => Content.Name;
+        public override string SettingsCategory() => Content.ModMetaData.ShortName;
 
         public override void WriteSettings()
         {

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
     <name>What Doesn't Kill You: Antibiotics &amp; Medicines</name>
+    <shortName>What Doesn't Kill You</shortName>
     <description>Version 0.4.0-dev (not released yet)
 
 "Take two and call me in the mourning."
