@@ -9,7 +9,7 @@ Steam Workshop change note, so keep entries short and leave out development-only
 - Options: in the game's mod options, change how much each drug helps and how resistance works, or turn resistance off.
 - Antibiotic resistance: the more penicillin and tetracycline your colony uses, the likelier a new bacterial disease is a resistant strain, up to 15%. Against one, penicillin does nothing and tetracycline only slows it by 20%. Luminomycin always works. A dose given to someone it can't help counts as three. The effect of past doses halves every year.
 - Snake oil: a pricey tonic that does next to nothing. Make it from beer and chemfuel, and sell it to someone else. In existing saves, allow it in your stockpiles, or it won't be stored.
-- Succimer: a new drug that makes toxic buildup clear three times as fast. Research it in the Antibiotics tab, after medicine production. In existing saves, allow it in your stockpiles, or it won't be stored.
+- Succimer: a new drug that clears toxic buildup three times as fast as the body alone, and still helps while a colonist is exposed. Research it in the Antibiotics tab, after medicine production. In existing saves, allow it in your stockpiles, or it won't be stored.
 - Going back to 0.3? Back up your save first. The first time you load it in 0.3, you may see red errors, and your snake oil, succimer and resistance will be gone. Save and load again, and the errors should stop.
 
 ## 0.3.0

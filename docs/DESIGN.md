@@ -2,8 +2,8 @@
 
 Each drug treats what it would in real life, or close to it, by slowing a disease or clearing it.
 (The exceptions are snake oil, which treats nothing, and the [Legacy drugs](#legacy-drugs).) They're all
-XML, apart from [antibiotic resistance](#resistance) and [the options](#options), which are
-[code](#code). The mod doesn't use
+XML, apart from [antibiotic resistance](#resistance), [the options](#options) and succimer's clearing
+of toxic buildup, which are [code](#code). The mod doesn't use
 Harmony.
 [BALANCE.md](BALANCE.md) lists what each drug does, and how strong it's meant to feel.
 [MEDICINE.md](MEDICINE.md) has the real medicine behind them.
@@ -21,7 +21,7 @@ Rules that every change keeps to:
 | Lung rot, blood rot | Steady worsening, then goes away | Slows it | Same; its `SeverityPerDay` comp is swapped for an `Immunizable` one with the same rate and no immunity |
 | Gut worms, muscle parasites | Go away after enough tending | Clears them sooner | The game's `RemoveIfOtherHediff`, after a random time |
 | Fibrous and sensory mechanites | Go away after 15-30 days | Clears them sooner | Same |
-| Toxic buildup | Clears slowly, unless still exposed | Clears it faster | The game's `severityFactorsFromHediffs`, with a factor above 1 |
+| Toxic buildup | Clears slowly, unless still exposed | Clears more of it, even while exposed | Code: a comp on the drug's effect takes away a set amount a day |
 
 Side effects:
 

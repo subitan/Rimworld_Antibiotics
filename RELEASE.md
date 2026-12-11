@@ -152,8 +152,8 @@ reported on one is tested there. Static checks and the tooling's own tests run i
      the colonist's medical care to none, then keep a dose active until a message says the disease
      has been "cleared out". It's random, so it can take a week or more. Use several
      colonists to see it sooner.
-   - **Succimer:** add toxic buildup the same way, and check that the `severity/day` under
-     `Immunizable` triples after a dose.
+   - **Succimer:** indoors, on clean ground, add toxic buildup, give a dose, and check that it drops
+     by about 24 points over a day, such as from 50% to 26% (16 from succimer, 8 from the body).
    - Give a colonist a Legacy drug: it should raise their immunity gain speed.
    - The debug log must show no errors.
 5. Tag the commit (`git tag v<version>`), push the tag, and create the GitHub release with the

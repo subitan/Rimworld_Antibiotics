@@ -39,13 +39,14 @@ namespace Antibiotics.Core.Tests
             Assert.That(options.All, Has.Count.EqualTo(20));
 
         [Test]
-        public void Succimer_makes_toxic_buildup_clear_three_times_as_fast()
+        public void Succimer_clears_sixteen_percent_of_toxic_buildup_a_day()
         {
-            Assert.That(options.Succimer.Unit, Is.EqualTo(OptionUnit.Times));
-            Assert.That(options.Succimer.Default, Is.EqualTo(3));
-            Assert.That(options.Succimer.Min, Is.EqualTo(1));
-            Assert.That(options.Succimer.Max, Is.EqualTo(10));
-            Assert.That(options.Succimer.Step, Is.EqualTo(0.5));
+            Assert.That(options.SuccimerPerDay.Name, Is.EqualTo("succimerPerDay"));
+            Assert.That(options.SuccimerPerDay.Unit, Is.EqualTo(OptionUnit.Percent));
+            Assert.That(options.SuccimerPerDay.Default, Is.EqualTo(16));
+            Assert.That(options.SuccimerPerDay.Min, Is.EqualTo(0));
+            Assert.That(options.SuccimerPerDay.Max, Is.EqualTo(100));
+            Assert.That(options.SuccimerPerDay.Step, Is.EqualTo(1));
         }
 
         [Test]

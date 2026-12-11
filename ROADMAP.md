@@ -40,7 +40,8 @@ An expensive cure-all that does next to nothing. It doesn't count toward resista
 
 ### Succimer (done)
 
-A chelator for toxic buildup: it speeds up the body's own clearing instead of curing.
+A chelator for toxic buildup: it clears some every day, on top of the body's own clearing, and keeps
+working while the colonist is still exposed.
 
 ### Optional
 

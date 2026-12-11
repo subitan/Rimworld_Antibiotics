@@ -3,9 +3,7 @@
     <ThingDef ParentName="AntibioticsBase">
         <defName>Antibiotics_Succimer</defName>
         <label>succimer</label>
-        <description>A chelating drug that binds poisons in the blood, so the body can flush them out. Taken daily, it makes toxic buildup clear faster.
-
-With Biotech, the body stops clearing toxins on polluted ground or outdoors in toxic fallout, and then this drug can't help either. It does nothing for diseases.</description>
+        <description>A chelating drug that binds poisons in the blood, so the body can flush them out. Taken daily, it clears toxic buildup faster than the body can alone, and keeps working while someone is still taking in toxins, though it may not keep up.\n\nIt does nothing for diseases.</description>
         <descriptionHyperlinks><HediffDef>Antibiotics_SuccimerEffect</HediffDef></descriptionHyperlinks>
         <techLevel>Industrial</techLevel>
         <graphicData>
@@ -33,17 +31,19 @@ With Biotech, the body stops clearing toxins on polluted ground or outdoors in t
         </comps>
     </ThingDef>
 
-    <!-- How much faster toxic buildup clears is set in Patches/ToxicBuildup.xml. -->
     <HediffDef ParentName="AntibioticsBaseHediff">
         <defName>Antibiotics_SuccimerEffect</defName>
         <label>succimer</label>
-        <description>While this drug is in the body, toxic buildup clears {succimer}.
-
-With Biotech, the body stops clearing toxins on polluted ground or outdoors in toxic fallout, and then this drug can't help either.</description>
+        <description>While this drug is in the body, it clears {succimerPerDay} of toxic buildup a day, on top of what the body clears alone.\n\nIt keeps working while they're still taking in toxins, such as out in toxic fallout. (With Biotech, the body's own clearing stops there, and on polluted ground.) There, it slows the buildup rather than reversing it, unless they also resist toxins well.</description>
         <comps>
             <li Class="HediffCompProperties_SeverityPerDay">
                 <showHoursToRecover>true</showHoursToRecover>
                 <severityPerDay>-1</severityPerDay>
+            </li>
+            <!-- The options page replaces the number: keep it the same as the default in
+                 Source/Core/Options.cs. -->
+            <li Class="Antibiotics.Game.HediffCompProperties_ClearsToxicBuildup">
+                <severityPerDay>0.16</severityPerDay>
             </li>
         </comps>
     </HediffDef>

@@ -86,7 +86,7 @@ namespace Antibiotics.Game
 
             page.GapLine();
             Title(page, "Antibiotics_Options_Succimer");
-            Sliders(page, Options.Succimer);
+            Sliders(page, Options.SuccimerPerDay);
 
             page.GapLine();
             if (page.ButtonText("Antibiotics_Options_Reset".Translate()))

@@ -31,7 +31,7 @@ the real medicine behind each one.
 | Albendazole | Gut worms | Clears them in 2 days on average | 1 day |
 | | Muscle parasites | Clears them in 4 days on average | |
 | Decoherin | Fibrous and sensory mechanites | Clears them in 3.5 days on average | 1 day |
-| Succimer | Toxic buildup | Clears 3× as fast | 1 day |
+| Succimer | Toxic buildup | Clears 16% a day, on top of the body's 8% | 1 day |
 | Snake oil | Nothing | Immunity builds 2% faster | 1 day |
 
 The bacterial diseases are wound infection, scaria infection, plague, lung rot and (with Royalty)
@@ -44,8 +44,9 @@ Limits that keep the game from getting too easy:
   1.4, penicillin and luminomycin stack too.
 - Taking several doses at once doesn't make them work any better or faster.
 - Curing mechanites also ends the benefits they bring, and decoherin is expensive.
-- Succimer only multiplies the body's own clearing. With Biotech, that stops on polluted ground or
-  outdoors in toxic fallout, so succimer does nothing there.
+- Succimer can't outpace fresh toxins. Toxic fallout, or polluted ground with Biotech, adds about 40%
+  a day, and with Biotech it also stops the body's own clearing. So there it only slows the buildup,
+  unless the colonist also resists toxins.
 - Snake oil sells for a lot, but it's slow to make. Flake is still the better earner, per hour of
   drug lab work.
 

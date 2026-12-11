@@ -39,23 +39,19 @@ namespace Antibiotics.Game
 
             SetImmunityGain(options.SnakeOil, "Antibiotics_SnakeOilEffect");
 
-            SetFactor((float)options.Succimer.EffectiveValue, "Antibiotics_SuccimerEffect", "ToxicBuildup");
+            SetToxinClearing(options.SuccimerPerDay, "Antibiotics_SuccimerEffect");
 
             Describe(options);
         }
 
-        private static void SetSlowing(Option option, string drug, params string[] diseases) =>
-            SetFactor(Factor(option), drug, diseases);
-
-        // How many times as fast a disease's severity changes while a drug is in the body.
-        private static void SetFactor(float value, string drug, params string[] diseases)
+        private static void SetSlowing(Option option, string drug, params string[] diseases)
         {
             foreach (var factor in CompsOf<HediffCompProperties_Immunizable>(diseases)
                 .Where(comp => comp.severityFactorsFromHediffs != null)
                 .SelectMany(comp => comp.severityFactorsFromHediffs)
                 .Where(factor => factor.HediffDef?.defName == drug))
             {
-                SetPrivate(factor, "factor", value);
+                SetPrivate(factor, "factor", Factor(option));
             }
         }
 
@@ -72,6 +68,14 @@ namespace Antibiotics.Game
             foreach (var comp in CompsOf<HediffCompProperties_Clearable>(diseases))
             {
                 comp.mtbHours = (int)Math.Round(option.Value * GenDate.HoursPerDay);
+            }
+        }
+
+        private static void SetToxinClearing(Option option, string effect)
+        {
+            foreach (var comp in CompsOf<HediffCompProperties_ClearsToxicBuildup>(effect))
+            {
+                comp.severityPerDay = (float)(option.EffectiveValue / 100);
             }
         }
 

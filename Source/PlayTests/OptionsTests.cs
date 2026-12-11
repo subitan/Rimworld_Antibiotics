@@ -70,14 +70,11 @@ namespace Antibiotics.PlayTests
         [PlayTest]
         private static void Succimer_can_be_changed() => WithDefaultsAfter(() =>
         {
-            Check.Equal(3, SuccimerFactor(), 1e-6);
-            Options.Succimer.Value = 5.5;
+            var comp = HediffDef.Named("Antibiotics_SuccimerEffect").CompProps<HediffCompProperties_ClearsToxicBuildup>();
+            Check.Equal(0.16, comp.severityPerDay, 1e-6);
+            Options.SuccimerPerDay.Value = 55;
             Mod.WriteSettings();
-            Check.Equal(5.5, SuccimerFactor(), 1e-6);
-
-            static double SuccimerFactor() =>
-                HediffDef.Named("ToxicBuildup").CompProps<HediffCompProperties_Immunizable>().severityFactorsFromHediffs
-                    .Single(factor => factor.HediffDef.defName == "Antibiotics_SuccimerEffect").Factor;
+            Check.Equal(0.55, comp.severityPerDay, 1e-6);
         });
 
         [PlayTest]
@@ -98,7 +95,7 @@ namespace Antibiotics.PlayTests
             CheckText("Tetracycline", "35% more slowly (a resistant strain, 20%), and malaria 5%");
             CheckText("Luminomycin", "Gut worms take about 2 days on average, and muscle parasites about 4 days");
             CheckText("Decoherin", "about 3.5 days");
-            CheckText("Succimer", "clears 3× as fast");
+            CheckText("Succimer", "clears 16% of toxic buildup a day");
 
             Options.Tetracycline.Value = 41;
             Options.GutWorms.Value = 1;
@@ -183,12 +180,9 @@ namespace Antibiotics.PlayTests
                 Check.Equal(1 - (option.Default / 100), (double)factor, 1e-9, drug);
             }
 
-            var toxins = XDocument.Load(Path.Combine(folder, "ToxicBuildup.xml")).Descendants("factor").ToList();
-            Check.True(toxins.Count > 0, "found succimer's factors");
-            foreach (var factor in toxins)
-            {
-                Check.Equal(Options.Succimer.Default, (double)factor, 1e-9, "succimer");
-            }
+            var succimer = XDocument.Load(Path.Combine(Mod.Content.RootDir, "Defs", "Succimer.xml"))
+                .Descendants("li").Single(li => (string?)li.Attribute("Class") == "Antibiotics.Game.HediffCompProperties_ClearsToxicBuildup");
+            Check.Equal(Options.SuccimerPerDay.Default / 100, (double)succimer.Element("severityPerDay")!, 1e-9, "succimer");
 
             var hours = patches.SelectMany(patch => patch.Descendants("mtbHours")).Select(element => (double)element / 24).ToList();
             var days = new[] { Options.GutWorms, Options.MuscleParasites, Options.Mechanites, Options.Mechanites, Options.Mechanites };

@@ -33,7 +33,7 @@ namespace Antibiotics.Core
 
             SnakeOil = Add("snakeOil", OptionUnit.Percent, 2, 0, 50, 1);
 
-            Succimer = Add("succimer", OptionUnit.Times, 3, 1, 10, 0.5);
+            SuccimerPerDay = Add("succimerPerDay", OptionUnit.Percent, 16, 0, 100, 1);
         }
 
         /// <summary>Whether bacteria can be resistant at all.</summary>
@@ -87,8 +87,8 @@ namespace Antibiotics.Core
         /// <summary>How much faster snake oil makes immunity build.</summary>
         public Option SnakeOil { get; }
 
-        /// <summary>How many times as fast toxic buildup clears while succimer works.</summary>
-        public Option Succimer { get; }
+        /// <summary>How much toxic buildup succimer clears in a day, on top of the body's own clearing.</summary>
+        public Option SuccimerPerDay { get; }
 
         /// <summary>Every option but <see cref="Resistance"/>.</summary>
         public IReadOnlyList<Option> All => all;
