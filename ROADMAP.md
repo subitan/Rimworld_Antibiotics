@@ -12,7 +12,7 @@ mod works today.
 
 ## 0.4: What Doesn't Kill You
 
-A new name, antibiotic resistance, options, and snake oil. The resistance numbers are starting guesses.
+A new name, antibiotic resistance, options, snake oil and succimer. The resistance numbers are starting guesses.
 
 ### The new name (done)
 
@@ -38,12 +38,14 @@ A page in the game's mod options to change how strong the drugs are and how resi
 
 An expensive cure-all that does next to nothing. It doesn't count toward resistance.
 
+### Succimer (done)
+
+A chelator for toxic buildup: it speeds up the body's own clearing instead of curing.
+
 ### Optional
 
 - **Recovery:** the resistance code could also stop drugs slowing recovery once a colonist is immune.
   Decide after play-testing.
-- **A chelator for toxic buildup:** pricey, and speeds up the body's own clearing instead of curing.
-  Likely data only.
 
 ## Later
 

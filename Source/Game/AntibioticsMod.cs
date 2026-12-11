@@ -85,6 +85,10 @@ namespace Antibiotics.Game
             Sliders(page, Options.SnakeOil);
 
             page.GapLine();
+            Title(page, "Antibiotics_Options_Succimer");
+            Sliders(page, Options.Succimer);
+
+            page.GapLine();
             if (page.ButtonText("Antibiotics_Options_Reset".Translate()))
             {
                 Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(

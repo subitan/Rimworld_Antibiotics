@@ -21,6 +21,7 @@ Rules that every change keeps to:
 | Lung rot, blood rot | Steady worsening, then goes away | Slows it | Same; its `SeverityPerDay` comp is swapped for an `Immunizable` one with the same rate and no immunity |
 | Gut worms, muscle parasites | Go away after enough tending | Clears them sooner | The game's `RemoveIfOtherHediff`, after a random time |
 | Fibrous and sensory mechanites | Go away after 15-30 days | Clears them sooner | Same |
+| Toxic buildup | Clears slowly, unless still exposed | Clears it faster | The game's `severityFactorsFromHediffs`, with a factor above 1 |
 
 Side effects:
 

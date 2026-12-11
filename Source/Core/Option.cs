@@ -8,6 +8,9 @@ namespace Antibiotics.Core
         Percent,
         Days,
         Years,
+
+        /// <summary>A multiple, such as three times as fast.</summary>
+        Times,
     }
 
     /// <summary>A number that the player can change.</summary>

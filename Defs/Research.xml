@@ -144,4 +144,18 @@
         <researchViewX>2</researchViewX>
         <researchViewY>1</researchViewY>
     </ResearchProjectDef>
+
+    <ResearchProjectDef>
+        <defName>Antibiotics_SuccimerProduction</defName>
+        <label>Succimer Production</label>
+        <description>Produce succimer, to clear toxic buildup faster.</description>
+        <baseCost>800</baseCost>
+        <techLevel>Industrial</techLevel>
+        <tab>Antibiotics</tab>
+        <prerequisites>
+            <li>MedicineProduction</li>
+        </prerequisites>
+        <researchViewX>1</researchViewX>
+        <researchViewY>3</researchViewY>
+    </ResearchProjectDef>
 </Defs>

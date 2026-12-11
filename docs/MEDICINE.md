@@ -14,6 +14,7 @@ not medical advice.
 | Oseltamivir | Tamiflu. Shortens flu by [about 17 hours](https://pmc.ncbi.nlm.nih.gov/articles/PMC3981975), and causes nausea and vomiting. | A small help, with vomiting |
 | Albendazole | A standard drug for [gut worms](https://www.cdc.gov/sth/hcp/clinical-care/index.html) and for trichinellosis, where it's [less reliable once the larvae settle in muscle](https://www.cdc.gov/trichinellosis/hcp/clinical-care/). | Clears gut worms faster than muscle parasites |
 | Decoherin | Invented. The game calls mechanites "semi-coherent". | Breaks up what coherence they have |
+| Succimer | A chelator, [taken by mouth for lead poisoning](https://www.ncbi.nlm.nih.gov/books/NBK548099/): it binds the metal so the body can pass it out. | Speeds up the body's own clearing of toxic buildup |
 
 The base game's penoxycyline, which prevents malaria, sleeping sickness and plague, is much like
 doxycycline, which does [prevent malaria](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3062442/).
