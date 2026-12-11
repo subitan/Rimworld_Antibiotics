@@ -95,7 +95,8 @@ Workshop page's description, and the Workshop change note. All three come from t
 
 A pull request that changes something players would notice adds it to `CHANGELOG.md`, and updates both
 descriptions if they're no longer right or complete. After changing any of these files, run
-`release.py describe`, which puts the result into `About/About.xml`, and commit that too. Don't edit
+`release.py describe`, which puts the result into `About/About.xml` and shows the Workshop's, and
+commit that too. After cherry-picking a change to them onto a release branch, run it there again. Don't edit
 the description there by hand; CI and the release gate fail if it's out of date. `release.py upload`
 fills in the Workshop page, replacing any edits made there by hand.
 
@@ -112,6 +113,8 @@ reported on one is tested there. Static checks and the tooling's own tests run i
    `release/<major>.<minor>` from `main` and push it (for a patch release, use the branch that's
    there), and check it out. Then set `Version.txt` on `main` to the next version with `-dev`,
    and run `release.py describe`.
+
+   The gate and the upload don't accept a version that ends in `-dev`.
 
    Before going on, review everything on the release branch since the last release's tag, as
    [docs/REVIEW.md](docs/REVIEW.md) describes. Fix BLOCKING findings on `main` and cherry-pick them
@@ -185,7 +188,7 @@ reported on one is tested there. Static checks and the tooling's own tests run i
    menu on **Antibiotics** and choose **Update on Steam Workshop**. Untick **Build asset pack**
    (the gate tests the plain files, and packs are 1.7 only), leave the other boxes unticked, and
    confirm. That upload never changes the description and writes an auto-generated change note,
-   so fix both on the Workshop page.
+   so fix both on the Workshop page. `release.py describe` shows the description to paste.
 7. Check the Workshop page: version, description, tags, preview and visibility.
 8. Run `release.py link dev` to go back to everyday work.
 

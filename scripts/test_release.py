@@ -3,6 +3,8 @@
 CI runs these on Windows, macOS and Linux:  python scripts/test_release.py
 """
 
+import contextlib
+import io
 import os
 import re
 import shutil
@@ -256,11 +258,10 @@ class DirtyPaths(unittest.TestCase):
     def test_reads_on_after_a_rename(self):
         self.assertEqual(self.dirty("R  notes/b\0notes/a\0 M MODULE.bazel\0"), [" M MODULE.bazel"])
 
-    def test_code_counts_as_shipped(self):
-        def git(*args):
-            return " M Source/Game/a.cs\0"
-        with mock.patch.object(release, "git", git):
-            self.assertEqual(release.dirty_shipped_paths(), [" M Source/Game/a.cs"])
+    def test_code_and_descriptions_count_as_shipped(self):
+        for path in ("Source/Game/a.cs", "CHANGELOG.md", "Descriptions/in-game.txt", "Descriptions/workshop.txt"):
+            with mock.patch.object(release, "git", lambda *args: f" M {path}\0 M ROADMAP.md\0"):
+                self.assertEqual(release.dirty_shipped_paths(), [f" M {path}"])
 
 
 class Link(unittest.TestCase):
@@ -474,6 +475,21 @@ class Descriptions(unittest.TestCase):
         with mock.patch.object(release, "ABOUT", about):
             self.assertEqual(release.main(["describe"]), 0)
         self.assertEqual(about.read_bytes(), release.ABOUT.read_bytes())
+
+    def test_describe_shows_the_workshop_description(self):
+        about = _TMP / "About.xml"
+        about.write_bytes(release.ABOUT.read_bytes())
+        out = io.StringIO()
+        with mock.patch.object(release, "ABOUT", about), contextlib.redirect_stdout(out):
+            release.main(["describe"])
+        self.assertIn(release.workshop_description(release.read_text), out.getvalue())
+
+    def test_an_outdated_description_is_refused(self):
+        self.assertEqual(release.description_refusals(), [])
+        about = _TMP / "About.xml"
+        about.write_bytes(release.ABOUT.read_bytes().replace(b"</modVersion>", b"9</modVersion>"))
+        with mock.patch.object(release, "ABOUT", about):
+            self.assertEqual(len(release.description_refusals()), 1)
 
     def test_only_finished_versions_are_uploaded(self):
         self.assertEqual(release.version_refusals("0.4.0"), [])

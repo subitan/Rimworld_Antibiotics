@@ -16,7 +16,8 @@ Commands:
   release.py link off        remove the link
   release.py build           copy the shipped files of HEAD into dist/, and build the mod's DLLs
   release.py assemblies      rebuild the checkout's DLLs, for dev mode, after changing the code
-  release.py describe        put the version and its changes into the mod's in-game description
+  release.py describe        put the version and its changes into the mod's in-game description,
+                             and show the Workshop's
   release.py upload          upload dist/ to the Workshop through the running Steam client
   release.py check           the release gate: build HEAD, switch to release mode, load the
                              game with only Core (or Core and the expansions with
@@ -56,6 +57,7 @@ ABOUT = REPO / "About" / "About.xml"
 # new in it.
 IN_GAME_TEMPLATE = "Descriptions/in-game.txt"
 WORKSHOP_TEMPLATE = "Descriptions/workshop.txt"
+DESCRIPTION_FILES = {IN_GAME_TEMPLATE, WORKSHOP_TEMPLATE, "CHANGELOG.md"}
 
 # What ships: these top-level folders and files, version folders such as 1.6/, and any folder
 # LoadFolders.xml names. Everything else in the repo (scripts, docs, CI, .git) stays out.
@@ -165,10 +167,10 @@ def dirty_paths(wanted):
 
 
 def dirty_shipped_paths():
-    """Uncommitted changes to the shipped files, or to the code they're built from."""
+    """Uncommitted changes to the shipped files, or to the code or descriptions they're made from."""
     extra = load_folder_dirs((REPO / "LoadFolders.xml").read_text(encoding="utf-8")
                              if (REPO / "LoadFolders.xml").is_file() else "")
-    return dirty_paths(lambda path: is_shipped(path, extra) or is_code(path))
+    return dirty_paths(lambda path: is_shipped(path, extra) or is_code(path) or path in DESCRIPTION_FILES)
 
 
 # --- build ----------------------------------------------------------------------------------
@@ -633,8 +635,8 @@ def check(args):
         print("  clean")
 
     step("Descriptions")
-    if about_text() != ABOUT.read_bytes().decode("utf-8"):
-        raise Fail("About.xml's description is out of date. Run `release.py describe`, and commit it.")
+    for refusal in description_refusals():
+        raise Fail(refusal)
     print("  up to date")
 
     step("Build")
@@ -781,6 +783,8 @@ def check(args):
         raise Fail("load errors found (see above)")
     if dirty:
         print("PASS (working tree build: not a release qualification)")
+    elif version_refusals(mod_version()):
+        print("PASS (not a release qualification: " + "".join(version_refusals(mod_version())) + ")")
     else:
         # Record the pass only for what was actually tested: the commit that was built, with
         # dist/ unchanged since, and nothing committed or edited meanwhile.
@@ -881,9 +885,17 @@ def about_text():
 
 
 def describe():
-    """Update About.xml's version and description."""
+    """Update About.xml's version and description, and show the Workshop page's."""
     ABOUT.write_bytes(about_text().encode("utf-8"))
     print(f"  {ABOUT} describes {mod_version()}")
+    print("  The Workshop page's description, which `release.py upload` sets:\n")
+    print(workshop_description(read_text))
+
+
+def description_refusals():
+    if about_text() != ABOUT.read_bytes().decode("utf-8"):
+        return ["About.xml's description is out of date. Run `release.py describe`, and commit it."]
+    return []
 
 
 def version_refusals(version):
@@ -1010,7 +1022,8 @@ def upload(args):
     tag = f"v{version}"
 
     step("Release state")
-    refusals = version_refusals(version) + build_refusals(head, game.version) + tag_refusals(head, tag)
+    refusals = (version_refusals(version) + description_refusals() + build_refusals(head, game.version)
+                + tag_refusals(head, tag))
     info = json.loads(BUILD_INFO.read_text(encoding="utf-8")) if BUILD_INFO.is_file() else None
     if game.exe and game_running(game.exe):
         refusals.append("RimWorld is running; close it first")
@@ -1073,10 +1086,7 @@ def upload(args):
             try:
                 details = sw.published_file_details(file_id)
                 print(f"  item: \"{details.get('title')}\", owner {details.get('creator')}")
-                diff = difflib.unified_diff(details.get("description", "").splitlines(), description.splitlines(),
-                                            "description now on the Workshop", "description to upload", lineterm="")
-                for line in diff:
-                    print(f"    {line}".rstrip())
+                current = details.get("description", "")
                 if str(details.get("creator")) != str(sid):
                     refusals.append(f"this Steam account ({sid}) does not own item {file_id} "
                                     f"(owner {details.get('creator')})")
@@ -1084,6 +1094,12 @@ def upload(args):
                     refusals.append(f"item {file_id} is not a RimWorld item")
             except Exception as e:  # fail closed: never upload to an item we couldn't verify
                 refusals.append(f"could not verify who owns item {file_id}: {e}")
+            else:
+                diff = list(difflib.unified_diff(current.strip().splitlines(), description.splitlines(),
+                                                 "description now on the Workshop", "description to upload",
+                                                 lineterm=""))
+                for line in diff or ["the description on the Workshop stays the same"]:
+                    print(f"    {line}".rstrip())
 
         if refusals:
             raise Fail("not uploading:\n  " + "\n  ".join(refusals))

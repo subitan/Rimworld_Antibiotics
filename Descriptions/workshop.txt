@@ -34,6 +34,7 @@ Supports RimWorld 1.4 to 1.7, but only tested on 1.7. No DLC or other mods neede
 
 [h2]Roadmap[/h2]
 [list]
+[*][b]Next:[/b] a new name.
 [*][b]Later:[/b] optional support for diseases from other mods.
 [/list]
 
