@@ -135,7 +135,7 @@ namespace Antibiotics.PlayTests
         [PlayTest]
         private static void Every_option_has_a_name()
         {
-            Check.True(Mod.SettingsCategory() == "What Doesn't Kill You", Mod.SettingsCategory());
+            Check.True(Mod.SettingsCategory() == "What Doesn't Kill You: Antibiotics", Mod.SettingsCategory());
             foreach (var option in Options.All)
             {
                 Check.True(("Antibiotics_Option_" + option.Name).CanTranslate(), option.Name);
