@@ -158,7 +158,7 @@ namespace Antibiotics.PlayTests
             }
         }
 
-        // The options replace the numbers in Patches/, which would otherwise be misleading.
+        // The options replace numbers in Patches/, 1.4/Patches/ and Defs/, which would otherwise be misleading.
         [PlayTest]
         private static void Defaults_match_the_patches()
         {
