@@ -158,12 +158,13 @@ namespace Antibiotics.PlayTests
             }
         }
 
-        // The options replace the numbers in Patches/, which would otherwise be misleading.
+        // The options replace numbers in Patches/, 1.4/Patches/ and Defs/, which would otherwise be misleading.
         [PlayTest]
         private static void Defaults_match_the_patches()
         {
             var folder = Path.Combine(Mod.Content.RootDir, "Patches");
             var patches = new[] { "Diseases.xml", "Removals.xml" }.Select(file => XDocument.Load(Path.Combine(folder, file))).ToList();
+            var removals14 = XDocument.Load(Path.Combine(Mod.Content.RootDir, "1.4", "Patches", "Removals.xml"));
             var slowing = new Dictionary<string, Option>
             {
                 ["Antibiotics_PenicillinEffect"] = Options.Penicillin,
@@ -187,10 +188,16 @@ namespace Antibiotics.PlayTests
 
             CheckToxinClearing("Succimer.xml", Options.SuccimerPerDay);
             CheckToxinClearing("VitaminC.xml", Options.VitaminCPerDay);
+            CheckDefNumber("Penicillin.xml", "resistantFactor", 1 - (Options.PenicillinResistant.Default / 100));
+            CheckDefNumber("Tetracycline.xml", "resistantFactor", 1 - (Options.TetracyclineResistant.Default / 100));
+            CheckDefNumber("SnakeOil.xml", "ImmunityGainSpeed", Options.SnakeOil.Default / 100);
 
-            var hours = patches.SelectMany(patch => patch.Descendants("mtbHours")).Select(element => (double)element / 24).ToList();
             var days = new[] { Options.GutWorms, Options.MuscleParasites, Options.Mechanites, Options.Mechanites, Options.Mechanites };
-            Check.True(hours.SequenceEqual(days.Select(option => option.Default)), string.Join(", ", hours));
+            foreach (var (name, removals) in new[] { ("Patches/Removals.xml", patches[1]), ("1.4/Patches/Removals.xml", removals14) })
+            {
+                var hours = removals.Descendants("mtbHours").Select(element => (double)element / 24).ToList();
+                Check.True(hours.SequenceEqual(days.Select(option => option.Default)), $"{name}: " + string.Join(", ", hours));
+            }
         }
 
         private static void CheckSlowing(Option option, string drug, params string[] diseases) => WithDefaultsAfter(() =>
@@ -216,6 +223,13 @@ namespace Antibiotics.PlayTests
                 }
             }
         });
+
+        private static void CheckDefNumber(string file, string element, double expected)
+        {
+            var found = XDocument.Load(Path.Combine(Mod.Content.RootDir, "Defs", file)).Descendants(element).ToList();
+            Check.Equal(1, found.Count, 0, $"{element} in {file}");
+            Check.Equal(expected, (double)found[0], 1e-9, $"{element} in {file}");
+        }
 
         private static void CheckToxinClearing(string file, Option option)
         {
