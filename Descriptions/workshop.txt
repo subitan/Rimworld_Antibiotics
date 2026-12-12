@@ -26,7 +26,7 @@ Other drugs treat other ailments:
 [*][b]Vitamin C[/b]: pressed from berries, even by tribes. Clears a little toxic buildup.
 [/list]
 
-Drugs that slow a disease slow recovery too, so stop once the colonist is immune. You research them in the Antibiotics tab.
+Drugs that slow a disease slow recovery too, so stop once the colonist is immune. You research most of them in the Antibiotics tab.
 
 [b]Resistance:[/b] the more penicillin and tetracycline your colony takes, the likelier a new bacterial disease is to resist them. You can turn that off in the mod options, or change how strong each drug is.
 
