@@ -9,43 +9,8 @@ mod works today.
 - **0.1.2:** support for RimWorld 1.6 and 1.7.
 - **0.2:** descriptions that match what the drugs do, art for each drug, and a balance pass.
 - **0.3:** drugs that treat particular diseases instead of boosting immunity, and six new drugs.
-
-## 0.4: What Doesn't Kill You
-
-A new name, antibiotic resistance, options, snake oil, succimer and vitamin C. The resistance numbers are starting guesses.
-
-### The new name (done)
-
-**What Doesn't Kill You: Antibiotics & Other Medicines**, with the tagline *"Take two and call me in the
-mourning."* It has two meanings: the drugs keep colonists alive long enough to get stronger, and
-resistance does the same for the bacteria.
-
-The `packageId` stays `subitan.antibiotics`, so subscriptions, other mods' load-order rules and saves
-keep working. The research tab and the drugs keep their names.
-
-### Antibiotic resistance (done)
-
-Using a lot of penicillin and tetracycline makes some new bacterial diseases resistant to them.
-[docs/BALANCE.md](docs/BALANCE.md#resistance) has the numbers. Drug-resistant malaria is real, but
-left out to keep this simple.
-
-### Options (done)
-
-A page in the game's mod options to change how strong the drugs are and how resistance works.
-[docs/DESIGN.md](docs/DESIGN.md#options) says how it works.
-
-### Snake oil (done)
-
-An expensive cure-all that does next to nothing. It doesn't count toward resistance.
-
-### Succimer (done)
-
-A chelator for toxic buildup: it clears some every day, on top of the body's own clearing, and keeps
-working while the colonist is still exposed.
-
-### Vitamin C (done)
-
-A weak chelator that tribes can make from berries.
+- **0.4:** a new name (What Doesn't Kill You), antibiotic resistance, an options page, snake oil, and
+  succimer and vitamin C for toxic buildup.
 
 ## Later
 

@@ -1,10 +1,10 @@
 # How the mod works
 
 Each drug treats what it would in real life, or close to it, by slowing a disease or clearing it.
-(The exceptions are snake oil, which treats nothing, and the [Legacy drugs](#legacy-drugs).) They're all
-XML, apart from [antibiotic resistance](#resistance), [the options](#options) and the clearing
-of toxic buildup by succimer and vitamin C, which are [code](#code). The mod doesn't use
-Harmony.
+(The exceptions are snake oil, which treats nothing, and the [Legacy drugs](#legacy-drugs).) The drugs
+are XML. [Antibiotic resistance](#resistance), [the options](#options), and succimer's and vitamin C's
+clearing of toxic buildup are [code](#code), as are the comp classes that the XML names. The mod
+doesn't use Harmony.
 [BALANCE.md](BALANCE.md) lists what each drug does, and how strong it's meant to feel.
 [MEDICINE.md](MEDICINE.md) has the real medicine behind them.
 
@@ -15,13 +15,13 @@ Rules that every change keeps to:
 
 ## Drugs and diseases
 
-| Disease | How the game runs it | What a drug does | How (in `Patches/`) |
+| Disease | How the game runs it | What a drug does | How |
 | --- | --- | --- | --- |
-| Wound infection, scaria infection, plague, malaria, sleeping sickness, flu | Races against immunity | Slows it | The game's `severityFactorsFromHediffs` |
+| Wound infection, scaria infection, plague, malaria, sleeping sickness, flu | Races against immunity | Slows it | The game's `severityFactorsFromHediffs`, in `Patches/` |
 | Lung rot, blood rot | Steady worsening, then goes away | Slows it | Same; its `SeverityPerDay` comp is swapped for an `Immunizable` one with the same rate and no immunity |
-| Gut worms, muscle parasites | Go away after enough tending | Clears them sooner | The game's `RemoveIfOtherHediff`, after a random time |
+| Gut worms, muscle parasites | Go away after enough tending | Clears them sooner | `HediffCompProperties_Clearable`, the mod's own subclass of the game's `RemoveIfOtherHediff`, in `Patches/`: clears after a random time |
 | Fibrous and sensory mechanites | Go away after 15-30 days | Clears them sooner | Same |
-| Toxic buildup | Clears slowly, unless still exposed | Clears more of it, even while exposed | Code: a comp on the drug's effect takes away a set amount a day |
+| Toxic buildup | Clears slowly, unless still exposed | Clears more of it, even while exposed | `HediffCompProperties_ClearsToxicBuildup` on the drug's effect, in `Defs/`: takes away a set amount a day |
 
 Side effects:
 
