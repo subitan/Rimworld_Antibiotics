@@ -12,6 +12,7 @@ Steam Workshop change note, so keep entries short and leave out development-only
 - Succimer: a new drug that clears toxic buildup three times as fast as the body alone, and still helps while a colonist is exposed. Research it in the Antibiotics tab, after medicine production. In existing saves, allow it in your stockpiles, or it won't be stored.
 - Vitamin C: a cheap tablet pressed from berries at a crafting spot or drug lab, with its own early research. It clears a little toxic buildup each day, even while exposed. In existing saves, allow it in your stockpiles, or it won't be stored.
 - Going back to 0.3? Back up your save first. The first time you load it in 0.3, you may see red errors, and your snake oil, succimer, vitamin C and resistance will be gone. Save and load again, and the errors should stop.
+- Only tested on RimWorld 1.7. It should work on 1.4 to 1.6 too; if something doesn't, please report it.
 
 ## 0.3.0
 
