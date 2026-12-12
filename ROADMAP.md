@@ -60,7 +60,8 @@ A weak chelator that tribes can make from berries.
   and whether tech levels limit it; tune with `tradeTags` or `TraderKindDef` patches if needed.
 - Work with drug policies, so sick colonists are dosed automatically.
 - Translations (move player-facing strings into `Languages/`).
-- Recovery: stop drugs slowing recovery once a colonist is immune. The resistance code already
-  watches doses, so it could do this too.
+- Recovery: drugs slow recovery too, by design (see [docs/BALANCE.md](docs/BALANCE.md)), so players
+  have to stop dosing once a colonist is immune. Code could make that automatic; if so, update
+  BALANCE.md, DESIGN.md and the descriptions to match.
 - Scurvy: a new disease from a diet without fruit or vegetables, which vitamin C and berries
   prevent and cure.
